@@ -25,18 +25,21 @@
   - OUT：`/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1`  
   - `large_chair_000`：预算 500/474 生效；`metric_version=mm_v1`；`mm_success=false`（`no_confirmed_stop`）；`online_target_confirmed=false`；demo/third 帧数=0；`spawn_status=invalid_initial_penetration`，`sum_moved_m=0`，`termination=planner_action_timeout`（malloc abort rc134）。**单集 spawn 非法，尚未判定为全批系统性错误**——继续观察后续 episode。  
   - 已进入 `large_chair_001`（同配置 CLI）。
-- **小物体 400**：离线 ObjectNav 起点填充脚本就位；Habitat 合法性验证须等仿真锁空闲。
+- **小物体 400（离线）**：`build_mm_small_starts_offline.py` 已填满 400 个 ObjectNav 起点（`start_position` 无 null）；**尚未** Habitat 合法化 → `gap_vs_400_legal=400`。  
+  - small400 SHA `8c3cd9d9…13e6ae`；统一清单（含离线填）`3ddc4a98…fed984f`；large600 哈希未变。  
+  - 统计：`reports/mm_objectnav_1000_v1/small_starts_offline_summary.json`（cup 7 景/12 实例 max18；remote 6/12 max15）。  
+  - Habitat 验证脚本：`validate_mm_small_starts_habitat.py`（持锁则拒绝启动）。
 
 ## 阻塞 / 缺口
 
-1. 小物体：Habitat 验证（构型合法、首帧不可见、可达观察位）排队等锁。  
-2. cup/remote 实例稀少 → 多起点；相关披露见清单/stats。  
-3. host `/` 盘 95%（D 盘 38% 充足）；GPU ~10 GiB / 49 GiB。
+1. 小物体：Habitat 验证（构型合法、首帧不可见、可达观察位）排队等锁；**合法任务数仍为 0/400**。  
+2. cup/remote 实例稀少 → 多起点相关；见 summary。  
+3. host `/` 盘 95%（D 盘 38%）；GPU ~10 GiB。
 
 ## 下一步（最多 5）
 
-1. 监控 large600 前几完成轮（预算/STOP/MM-SR/demo/GT 隔离）；若系统性错误再暂停。  
-2. 跑通 `build_mm_small_starts_offline.py`，统计缺口。  
-3. 锁空闲后 Habitat 验证 + 每类 1 冒烟。  
-4. 冻结 small400 哈希 + 统一 1000 清单。  
-5. 正式小物体 400（同配置）。
+1. 继续监控 large600（尤其 spawn 合法率）；系统性错误再暂停。  
+2. 锁空闲后跑 Habitat 验证；不足 400 则报告缺口不降标。  
+3. 每类 1 冒烟 → 冻结 small+1000 哈希。  
+4. 正式小物体 400（同配置）。  
+5. 汇总 MM-SR。

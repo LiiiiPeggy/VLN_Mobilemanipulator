@@ -1,9 +1,10 @@
 {
   "list_path": "/home/ubuntu/locomani/VLN_Mobilemanipulator/adapters/habitat_rangercr10/evaluation/lists/mm_objectnav_1000_v1.json",
-  "list_sha256": "59115a88a052f5d6cdceae20d639f1b67678871342e9f7aa4dc46947d7725edc",
-  "gt_path": "/home/ubuntu/locomani/VLN_Mobilemanipulator/adapters/habitat_rangercr10/evaluation/lists/mm_objectnav_1000_v1_gt.json",
-  "gt_sha256": "2b545df4e75c0c8e8d92bdd2f9c03d925c0d5cf7aed5648a21fa0d5c42431ce8",
+  "list_sha256": "3ddc4a98e365ec797e2b87e20a8fed53ef5a3b83ca02ddafffe5415d8fed984f",
+  "small_path": "/home/ubuntu/locomani/VLN_Mobilemanipulator/adapters/habitat_rangercr10/evaluation/lists/mm_objectnav_1000_v1_small400.json",
+  "small_sha256": "8c3cd9d9a71eaa4551b03989b5250150034ed9fa7e9ff8cd2a9824ec9b13e6ae",
   "n_total": 1000,
   "n_large": 600,
-  "n_small": 400
+  "n_small": 400,
+  "n_small_filled_offline": 400
 }
