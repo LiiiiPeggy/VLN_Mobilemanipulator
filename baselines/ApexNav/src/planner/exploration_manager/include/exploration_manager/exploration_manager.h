@@ -141,6 +141,12 @@ private:
   std::string plan_diag_dir_;
   int plan_diag_seq_ = 0;
   std::string plan_diag_mode_tag_;
+  // ################################
+  // VLN adapt: D455 forward offset vs chassis → inflate object approach stand-off
+  // so camera (not base) reaches ~1 m observation envelope. ROS:
+  // object/camera_forward_offset_m (default 0.65).
+  // ################################
+  double camera_forward_offset_m_ = 0.65;
   void writePlanDiagLine(const std::string& line);
   void appendCandidateDiag(const std::string& mode, const Vector2d& candidate, int ret_code,
       double search_time, double path_len, bool success);

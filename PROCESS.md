@@ -1380,3 +1380,32 @@
 **操作**：新增默认档 `inf020_soft030`（硬 0.20 + soft R=0.30/w=2.0 + lock）；保留 `inf020_soft010` 历史复现；同 HY1 spawn 重跑验收。  
 
 **相关**：`overlay_inf020_soft030.yaml`；`run_integrate_defaults.env`
+
+---
+
+## 2026-11-29 MM ObjectNav 1000-v1 工程收敛与冒烟
+
+**模块**：habitat_rangercr10 / ApexNav FSM / 评估  
+
+**问题**：需统一大小物体 ObjectNav、相机对齐接近、视觉确认 STOP、MM-SR，并准备 1000 轮。  
+
+**操作**：
+
+- 新增 `observation_metrics` / `target_confirm` / `mm_evaluator` / `episode_loader`；正式 env `run_mm_formal_defaults.env`。
+- C++：接近距离 +`camera_forward_offset_m`；`/habitat/target_confirmed`；REACH 确认 LOOK≤6。
+- Python：2/3 预测确认、GT 仅离线评分、`SAVE_DEMO_FRAMES` 关帧存盘、小物体 detect_label。
+- 清单 1000 + large600 子集；单测 10/10；HY1 plant 冒烟 `metric_version=mm_v1`。
+
+**实测结果**：冒烟 `status=ok`，短预算耗尽；`enable_visual_confirm_stop=true`、`camera_forward_offset_m=0.65` 生效；demo 帧 0。小物体起点待 spawn 填充。
+
+**结论**：正式 MM 管线可跑大物体；小 400 需先完成合法起点验证再计入。
+
+**相关**：`reports/mm_objectnav_1000_v1/`；`evaluation/lists/mm_objectnav_1000_v1*.json`
+
+## 2026-11-29 — MM formal freeze + large600 start disclosure
+
+- 落地 MM-SR / 视觉确认 STOP / 相机偏置 / formal env / 1000 清单构建器。
+- `mm_large600_20261129_221053` 于 22:10 启动时 Git 仍脏；exploration_node 22:02 已编。
+- 版本披露：`reports/mm_objectnav_1000_v1/VERSION_DISCLOSURE.md`；不得宣称全批单一 preexisting SHA。
+- chair_000：invalid_initial_penetration + 全阻 + planner_action_timeout；配置核验通过（500/474、mm_v1、demo=0）。
+- 持锁期间禁改共享导航；小物体起点离线构建不占仿真。

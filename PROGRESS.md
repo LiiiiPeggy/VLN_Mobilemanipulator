@@ -1,33 +1,42 @@
 # PROGRESS.md — 当前状态
 
-更新时间：2026-11-26（默认 **C + inf020_soft030**；评估 dtg=相机→VIEW_POINT 3D；在线 STOP 仍为 ApexNav）  
+更新时间：2026-11-29（正式版冻结推送；large600 运行中；小物体离线起点构建中）  
 证据优先于本文；冲突时以代码、`reports/`、`runs/`、容器实测为准。
 
 ## 研究目标与阶段
 
-**目标**：六套 VLN/ObjectNav baseline 可复现评测 → 再适配 RangerBox-CR10（0.7× + 固定夹爪）。
-
-**当前阶段**：默认导航 = PPO LOOK/EXEC + ApexNav + **方案 C** + **硬 0.20 / soft R=0.30·w=2.0·lock**。  
+**目标**：六套 VLN/ObjectNav baseline 可复现评测 → RangerBox-CR10（0.7×）移动机械臂 ObjectNav baseline。  
+**当前阶段**：正式套件 **`mm_objectnav_1000_v1`**（MM-SR + 视觉确认 STOP + C/soft030）。  
 **唯一工作区**：`/home/ubuntu/locomani/VLN_Mobilemanipulator`（分支 `cursor/habitat-rangercr10-scale070`）。  
-**容器**：`vln-rangercr10-integrate`。
+**容器**：`vln-rangercr10-integrate`；规划器 `/workspace/ApexNav/devel`（mtime 22:02，早于 batch 22:10）。
 
 ## 已完成（本轮）
 
-- 正式默认：`REVERSE_PLANNING_MODE=C`，`INFLATION_PROFILE=inf020_soft030`；`inf020_soft010`/`legacy018`/`A|B` 仅复现。
-- Demo：**`PLAN_DIAG_ENABLE=true`** → 紫 A* + 红目标（`native_plan_diag.jsonl`）。
-- 评估：`near_goal`/`SR_proxy` 的 dtg = **相机→最近 VIEW_POINT 三维距**；底盘水平/POINT 诊断；**不改在线 STOP**。
-- HY1 soft030：`hy1_defC_inf020_soft030_attach_20261126_205757_hy1_plant_0`  
-  - `planner_stop`，steps=73，moved≈5.76，blocked=25；路径离墙观感改善；STOP 时检测弱（`n_detections=0`）。
-- 设计共识（未实现）：若要「相机到视点附近再 STOP」，优先 **视点→底盘停靠点偏置** \(p_{vp}-R\cdot t_{cam}\)，而非只改评估。
+- 正式配置源：`scripts/run_mm_formal_defaults.env`（C + inf020_soft030 + PPO + 500/474）。
+- MM 评估核：`observation_metrics.py` / `target_confirm.py` / `mm_evaluator.py`；单测 10/10。
+- 在线 STOP：预测 Mask+Depth 2/3；相机偏置 0.65 m；`SAVE_DEMO_FRAMES=0` 生效。
+- **Git 冻结**：见 `reports/mm_objectnav_1000_v1/freeze_manifest.json` + `VERSION_DISCLOSURE.md`。  
+  **披露**：batch 启动时工作树相对 `3170546` 仍脏；**不能**宣称整个 600 轮对应单一 preexisting SHA。exploration_node 在启动前已编好；启动后禁改共享导航代码。
+- 哈希钉扎：large600 list `63f130fb…`；formal env `b4fff67b…`；PPO `94ffb7af…7ce5`；raise json `68d49848…`。
 
-## 默认保持
+## 正式跑（进行中）
 
-ObjectHold=3.0，**inf020_soft030**，recovery=legacy，LOOK=`ppo_ee_rpy`，EXEC=`ppo_chassis`，raise z040，**REVERSE=C**，**PLAN_DIAG=true**，Demo 2fps。
+- **大物体 600**：`BATCH_ID=mm_large600_20261129_221053`（不中断、不改参）。  
+  - OUT：`/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1`  
+  - `large_chair_000`：预算 500/474 生效；`metric_version=mm_v1`；`mm_success=false`（`no_confirmed_stop`）；`online_target_confirmed=false`；demo/third 帧数=0；`spawn_status=invalid_initial_penetration`，`sum_moved_m=0`，`termination=planner_action_timeout`（malloc abort rc134）。**单集 spawn 非法，尚未判定为全批系统性错误**——继续观察后续 episode。  
+  - 已进入 `large_chair_001`（同配置 CLI）。
+- **小物体 400**：离线 ObjectNav 起点填充脚本就位；Habitat 合法性验证须等仿真锁空闲。
+
+## 阻塞 / 缺口
+
+1. 小物体：Habitat 验证（构型合法、首帧不可见、可达观察位）排队等锁。  
+2. cup/remote 实例稀少 → 多起点；相关披露见清单/stats。  
+3. host `/` 盘 95%（D 盘 38% 充足）；GPU ~10 GiB / 49 GiB。
 
 ## 下一步（最多 5）
 
-1. （用户点名）实现相机对齐 STOP：视点反解底盘目标 / 或适配层相机距强制 STOP。  
-2. 正式入口重跑 HY1（含 plan_diag）验收紫路径+红目标与 soft030。  
-3. 评估改 3D 后旧 run 的 SR_proxy 不可混比；新跑才可比。  
-4. 大批量暂缓。  
-5. 未经要求勿改回 soft010/A/legacy018。
+1. 监控 large600 前几完成轮（预算/STOP/MM-SR/demo/GT 隔离）；若系统性错误再暂停。  
+2. 跑通 `build_mm_small_starts_offline.py`，统计缺口。  
+3. 锁空闲后 Habitat 验证 + 每类 1 冒烟。  
+4. 冻结 small400 哈希 + 统一 1000 清单。  
+5. 正式小物体 400（同配置）。

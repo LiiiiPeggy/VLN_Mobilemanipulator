@@ -17,6 +17,8 @@
 #include <sys/stat.h>
 #include <sstream>
 #include <iomanip>
+#include <algorithm>
+#include <cmath>
 
 using namespace Eigen;
 
@@ -198,6 +200,11 @@ void ExplorationManager::initialize(ros::NodeHandle& nh)
       mkdir(plan_diag_dir_.c_str(), 0755);
     ROS_WARN("[ExplorationManager] plan_diag_enable=true dir=%s", plan_diag_dir_.c_str());
   }
+  // ################################
+  // VLN adapt: camera-forward offset for chassis approach stand-off.
+  // ################################
+  nh.param("object/camera_forward_offset_m", camera_forward_offset_m_, 0.65);
+  ROS_WARN("[ExplorationManager] camera_forward_offset_m=%.2f", camera_forward_offset_m_);
   // ################################
 
   // Get map parameters for ray casting initialization
@@ -757,15 +764,26 @@ bool ExplorationManager::searchObjectPath(const Vector3d& start,
   if (object_pose.x() < -999.0)
     return false;  // Error indicator from findNearestObjectPoint
 
-  // Try different safety distances in order of preference
-  const std::vector<double> distances = { 0.5, 0.70, 0.85 };
-  const std::vector<std::string> debug_messages = { "I'm going to the object! dist = 0.5m!",
-    "I'm going to the object! dist = 0.70m!", "I'm going to the object! dist = 0.85m!" };
+  // ################################
+  // VLN adapt: base stand-offs {0.5,0.70,0.85} + camera_forward_offset so the
+  // optical center (not chassis) approaches the observation envelope.
+  // ################################
+  const std::vector<double> base_distances = { 0.5, 0.70, 0.85 };
+  std::vector<double> distances;
+  distances.reserve(base_distances.size());
+  for (double d : base_distances)
+    distances.push_back(d + std::max(0.0, camera_forward_offset_m_));
+  const std::vector<std::string> debug_messages = {
+    "I'm going to the object! cam-aware dist[0]!",
+    "I'm going to the object! cam-aware dist[1]!",
+    "I'm going to the object! cam-aware dist[2]!"
+  };
 
   // Attempt path planning with each safety distance
   for (size_t i = 0; i < distances.size(); ++i) {
     if (trySearchObjectPathWithDistance(start2d, object_pose, distances[i], max_search_time,
             refined_pos, refined_path, debug_messages[i])) {
+      ROS_WARN("Object approach stand-off=%.2fm (base+cam_off)", distances[i]);
       return true;
     }
   }

@@ -38,6 +38,14 @@ void ExplorationFSM::init(ros::NodeHandle& nh)
       fp_->soft_reach_on_any_stuck_ ? "true" : "false", FSMConstants::SOFT_REACH_DISTANCE,
       FSMConstants::REACH_DISTANCE);
   // ################################
+  // VLN adapt: visual-confirm STOP (default ON for Ranger MM ObjectNav).
+  // ################################
+  nh.param("enable_visual_confirm_stop", fp_->enable_visual_confirm_stop_, true);
+  nh.param("reach_confirm_look_max", fp_->reach_confirm_look_max_,
+      FSMConstants::MAX_REACH_CONFIRM_LOOK);
+  ROS_WARN("[VisualConfirm] enable=%s reach_look_max=%d",
+      fp_->enable_visual_confirm_stop_ ? "true" : "false", fp_->reach_confirm_look_max_);
+  // ################################
 
   state_ = ROS_STATE::INIT;
 
@@ -54,6 +62,11 @@ void ExplorationFSM::init(ros::NodeHandle& nh)
       nh.subscribe("/habitat/state", 10, &ExplorationFSM::habitatStateCallback, this);
   confidence_threshold_sub_ = node_.subscribe(
       "/detector/confidence_threshold", 10, &ExplorationFSM::confidenceThresholdCallback, this);
+  // ################################
+  // VLN adapt: Python publishes Bool when 2/3 visual confirm succeeds.
+  // ################################
+  target_confirmed_sub_ = node_.subscribe(
+      "/habitat/target_confirmed", 10, &ExplorationFSM::targetConfirmedCallback, this);
 
   /* ROS Publisher */
   ros_state_pub_ = nh.advertise<std_msgs::Int32>("/ros/state", 10);
@@ -132,17 +145,59 @@ void ExplorationFSM::FSMCallback(const ros::TimerEvent& e)
         std_msgs::Int32 expl_state_msg;
         expl_state_msg.data = fd_->final_result_;
         expl_state_pub_.publish(expl_state_msg);
-        if (fd_->final_result_ == FINAL_RESULT::EXPLORE ||
+        // ################################
+        // VLN adapt: Python visual confirm → FINISH→STOP (task-complete).
+        // ################################
+        if (fp_->enable_visual_confirm_stop_ && fd_->target_confirmed_) {
+          ROS_WARN("[VisualConfirm] target confirmed → FINISH/STOP");
+          fd_->reach_confirm_look_count_ = 0;
+          transitState(ROS_STATE::FINISH, "FSM");
+        } else if (fd_->final_result_ == FINAL_RESULT::EXPLORE ||
             fd_->final_result_ == FINAL_RESULT::SEARCH_OBJECT) {
           // ################################
           fd_->no_frontier_look_count_ = 0;
+          fd_->reach_confirm_look_count_ = 0;
           // ################################
           transitState(ROS_STATE::PUB_ACTION, "FSM");
         }
         // ################################
+        // VLN adapt: REACH without visual confirm → limited LOOK/TURN, then
+        // abandon approach (resume explore) instead of claiming success STOP.
+        // ################################
+        else if (fp_->enable_visual_confirm_stop_ &&
+                 fd_->final_result_ == FINAL_RESULT::REACH_OBJECT &&
+                 !fd_->target_confirmed_) {
+          if (fd_->reach_confirm_look_count_ < fp_->reach_confirm_look_max_) {
+            fd_->reach_confirm_look_count_++;
+            const int k = fd_->reach_confirm_look_count_;
+            if (k % 3 == 0)
+              fd_->newest_action_ = ACTION::TURN_DOWN;
+            else if (k % 3 == 1)
+              fd_->newest_action_ = ACTION::TURN_LEFT;
+            else
+              fd_->newest_action_ = ACTION::TURN_RIGHT;
+            ROS_WARN("[ReachConfirmLook] %d/%d — defer STOP for visual confirm, action=%d",
+                fd_->reach_confirm_look_count_, fp_->reach_confirm_look_max_,
+                fd_->newest_action_);
+            updateFrontierAndObject();
+            transitState(ROS_STATE::PUB_ACTION, "FSM");
+          } else {
+            // Give up this approach: clear hold so next plan can leave REACH.
+            ROS_WARN("[ReachConfirmLook] exhausted without confirm — resume explore");
+            fd_->reach_confirm_look_count_ = 0;
+            fd_->object_hold_miss_count_ = FSMConstants::MAX_OBJECT_HOLD_MISS;
+            fd_->last_next_pos_ = Eigen::Vector2d(-100.0, -100.0);
+            expl_manager_->ed_->next_pos_ = Eigen::Vector2d(-1000.0, -1000.0);
+            expl_manager_->ed_->next_best_path_.clear();
+            fd_->final_result_ = FINAL_RESULT::EXPLORE;
+            fd_->newest_action_ = ACTION::TURN_LEFT;
+            updateFrontierAndObject();
+            transitState(ROS_STATE::PUB_ACTION, "FSM");
+          }
+        }
+        // ################################
         // Defer FINISH on NO_FRONTIER: publish look/turn so Habitat can add
         // free space / detections instead of immediate STOP far from goal.
-        // REACH_OBJECT / STUCKING still finish immediately.
         // ################################
         else if (fp_->enable_no_frontier_look_ &&
                  fd_->final_result_ == FINAL_RESULT::NO_FRONTIER &&
@@ -850,6 +905,17 @@ void ExplorationFSM::confidenceThresholdCallback(const std_msgs::Float64ConstPtr
     return;
   fd_->have_confidence_ = true;
   expl_manager_->sdf_map_->object_map2d_->setConfidenceThreshold(msg->data);
+}
+
+// ################################
+// VLN adapt: latch Python visual-confirm (idempotent set-true).
+// ################################
+void ExplorationFSM::targetConfirmedCallback(const std_msgs::BoolConstPtr& msg)
+{
+  if (msg && msg->data) {
+    fd_->target_confirmed_ = true;
+    ROS_WARN_THROTTLE(1.0, "[VisualConfirm] latched target_confirmed=true");
+  }
 }
 
 // Transition FSM state and log the change

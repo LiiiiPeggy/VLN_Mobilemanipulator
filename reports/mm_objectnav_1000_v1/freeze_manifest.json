@@ -1,0 +1,51 @@
+{
+  "suite": "mm_objectnav_1000_v1",
+  "frozen_at_local": "2026-11-29T22:20:00+08:00",
+  "git_branch": "cursor/habitat-rangercr10-scale070",
+  "git_sha_parent": "317054684842540ddb26b5f2a6670317a0a45e60",
+  "git_sha_freeze": "FILL_AFTER_COMMIT",
+  "version_disclosure": "reports/mm_objectnav_1000_v1/VERSION_DISCLOSURE.md",
+  "batch_in_flight": {
+    "batch_id": "mm_large600_20261129_221053",
+    "list": "adapters/habitat_rangercr10/evaluation/lists/mm_objectnav_1000_v1_large600.json",
+    "list_sha256": "63f130fbe1b960f3c3e147432aebeb292d5ba0c6085d4ec79aa3453375443615",
+    "config": "adapters/habitat_rangercr10/scripts/run_mm_formal_defaults.env",
+    "config_sha256": "b4fff67b11335aedff6922b8573f0fa8fea7b724026beeb196e0b68d54d86404",
+    "exploration_node_mtime_local": "2026-11-29T22:02:11+08:00",
+    "batch_started_local": "2026-11-29T22:10:53+08:00",
+    "code_at_start": "working_tree_dirty_uncommitted_vs_3170546",
+    "claim_single_preexisting_sha_for_whole_batch": false
+  },
+  "ppo": {
+    "policy_path": "/home/ubuntu/locomani/LocoManip_Lab/models/ranger_cr10/model_9999.pt",
+    "policy_sha256": "94ffb7af2f9d0d8864920fb2a38f799938f2b7afffe8c7a75a1050057a5d7ce5",
+    "look_bundle": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_look_bundle_model9999",
+    "chassis_bundle": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_chassis_bundle_model9999",
+    "raise_json": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_raise_stage410d_z040.json",
+    "raise_json_sha256": "68d49848eb49df4cb0b20b1becdd1f375a6041972a7a41fd2d8147b20db06a5b"
+  },
+  "lists": {
+    "unified_1000_at_freeze_pre_small_fill": {
+      "path": "adapters/habitat_rangercr10/evaluation/lists/mm_objectnav_1000_v1.json",
+      "sha256": "59115a88a052f5d6cdceae20d639f1b67678871342e9f7aa4dc46947d7725edc",
+      "note": "small episodes still start_position=null at this freeze; offline fill follows without touching large600 file"
+    },
+    "large600": {
+      "path": "adapters/habitat_rangercr10/evaluation/lists/mm_objectnav_1000_v1_large600.json",
+      "sha256": "63f130fbe1b960f3c3e147432aebeb292d5ba0c6085d4ec79aa3453375443615"
+    }
+  },
+  "nav_defaults": {
+    "INFLATION_PROFILE": "inf020_soft030",
+    "REVERSE_PLANNING_MODE": "C",
+    "LOOK_BACKEND": "ppo_ee_rpy",
+    "EXEC_BACKEND": "ppo_chassis",
+    "MAX_STEPS": 500,
+    "MAX_EXPLORE_ACTIONS": 474,
+    "CAMERA_FORWARD_OFFSET_M": 0.65,
+    "ENABLE_VISUAL_CONFIRM_STOP": true,
+    "SAVE_DEMO_FRAMES": 0,
+    "METRIC_VERSION": "mm_v1"
+  },
+  "policy": "Do not modify shared navigation / exploration_manager / apexnav_real_episode while mm_large600_20261129_221053 holds the sim lock."
+}

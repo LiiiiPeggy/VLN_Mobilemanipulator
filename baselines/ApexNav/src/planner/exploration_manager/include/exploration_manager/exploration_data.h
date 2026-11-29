@@ -56,6 +56,9 @@ struct FSMData {
     object_hold_miss_count_ = 0;
     no_frontier_look_count_ = 0;
     // ################################
+    target_confirmed_ = false;
+    reach_confirm_look_count_ = 0;
+    // ################################
 
     local_pos_ = Eigen::Vector2d(0, 0);
   }
@@ -98,6 +101,11 @@ struct FSMData {
   // Consecutive NO_FRONTIER outcomes before allowing FINISH→STOP.
   // ################################
   int no_frontier_look_count_;
+  // ################################
+  // VLN adapt: Python visual-confirm latch + REACH confirm look budget.
+  // ################################
+  bool target_confirmed_;
+  int reach_confirm_look_count_;
 
   Eigen::Vector2d local_pos_;
   LocalTrajectory newest_traj_;  // Store latest planned trajectory
@@ -118,6 +126,11 @@ struct FSMParam {
     // Soft REACH: false=MOVE_FORWARD+XY stuck only; true=also TURN with yaw stuck
     // (not successful in-place turn / LOOK with XY unchanged).
     soft_reach_on_any_stuck_ = false;
+    // ################################
+    // VLN adapt: visual-confirm STOP (Python publishes /habitat/target_confirmed).
+    // ################################
+    enable_visual_confirm_stop_ = true;
+    reach_confirm_look_max_ = 6;
     // ################################
 
     const double step_length = 0.25;
@@ -151,6 +164,12 @@ struct FSMParam {
   //       LOOK (TURN_UP/DOWN) never counts as stuck from XY alone.
   // ################################
   bool soft_reach_on_any_stuck_;
+  // ################################
+  // VLN adapt: require Python visual confirm before accepting REACH as STOP;
+  // also FINISH immediately when /habitat/target_confirmed is true.
+  // ################################
+  bool enable_visual_confirm_stop_;
+  int reach_confirm_look_max_;
 };
 
 struct ExplorationData {

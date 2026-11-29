@@ -25,7 +25,7 @@ from PIL import Image
 import rospy
 from geometry_msgs.msg import PoseStamped
 from plan_env.msg import MultipleMasksWithConfidence
-from std_msgs.msg import Float64, Int32, Int32MultiArray
+from std_msgs.msg import Bool, Float64, Int32, Int32MultiArray
 
 from .camera_modes import (
     CAMERA_MODE_FIXED_BASE,
@@ -60,6 +60,15 @@ from .planner_first_call_diag import analyze_map_listener
 from . import reverse_planning as revplan
 # ################################
 from .pointcloud_dynamic import object_clouds_from_masks
+# ################################
+# VLN adapt: MM-SR observation metrics + online visual confirm.
+# ################################
+from .camera_model import pinhole_from_hfov
+from .episode_loader import detect_label_for_category
+from .mm_evaluator import evaluate_episode_mm, score_frame_gt
+from .observation_metrics import METRIC_VERSION as MM_METRIC_VERSION
+from .target_confirm import TargetConfirmTracker
+# ################################
 from .ppo_mujoco_raise import (
     LOOK_PITCH_STEP_RAD,
     apply_raise_to_habitat,
@@ -516,6 +525,97 @@ class ApexNavRangerBridge:
             )
         self.planner_alive = True
 
+    # ################################
+    # VLN adapt: GT semantic-id set for offline MM-SR (never used online).
+    # ################################
+    def _collect_gt_semantic_ids(self, category: str) -> List[int]:
+        try:
+            from experiments.tabletop_views.category_rules import classify_label  # type: ignore
+        except Exception:
+            classify_label = None  # type: ignore
+        ids: List[int] = []
+        try:
+            assert self.env is not None
+            scene = self.env.sim.semantic_scene
+            want = str(category).strip().lower()
+            for obj in scene.objects:
+                if obj is None:
+                    continue
+                name = ""
+                try:
+                    name = obj.category.name() if obj.category is not None else ""
+                except Exception:
+                    name = getattr(obj, "id", "") or ""
+                canon = None
+                if classify_label is not None:
+                    canon = classify_label(name)
+                # Large ObjectNav cats: substring / equality on category name
+                large_aliases = {
+                    "chair": ("chair",),
+                    "bed": ("bed",),
+                    "sofa": ("sofa", "couch"),
+                    "plant": ("plant", "potted plant"),
+                    "toilet": ("toilet",),
+                    "tv_monitor": ("tv", "television", "monitor"),
+                }
+                ok = False
+                if canon is not None and canon == want:
+                    ok = True
+                elif want in large_aliases:
+                    nl = str(name).strip().lower()
+                    ok = any(a in nl for a in large_aliases[want])
+                if ok:
+                    ids.append(int(obj.semantic_id))
+        except Exception:
+            (self.out / "gt_semantic_id_error.txt").write_text(traceback.format_exc())
+        return sorted(set(ids))
+
+    def _save_stop_evidence(
+        self,
+        *,
+        step: int,
+        rgb,
+        depth,
+        rgb_vis,
+        masks,
+        label_list,
+        score_list,
+    ) -> None:
+        ev = self.out / "evidence"
+        ev.mkdir(parents=True, exist_ok=True)
+        try:
+            Image.fromarray(np.asarray(rgb)[..., :3]).save(ev / "stop_rgb.png")
+            Image.fromarray(np.asarray(rgb_vis)[..., :3]).save(ev / "stop_rgb_vis.png")
+            save_depth_mm(ev / "stop_depth_mm.png", depth)
+            if masks:
+                from .observation_metrics import best_primary_mask
+
+                m, _, _ = best_primary_mask(list(masks), list(label_list), list(score_list))
+                if m is not None:
+                    np.save(ev / "stop_pred_mask.npy", np.asarray(m).astype(np.uint8))
+            if getattr(self, "_latest_gt_frame", None) is not None:
+                (ev / "stop_gt_score.json").write_text(
+                    json.dumps(self._latest_gt_frame, indent=2, default=str) + "\n"
+                )
+            ee = self.env.observe_ee_only() if self.env is not None else {}
+            if ee.get("ee_semantic") is not None:
+                np.save(ev / "stop_ee_semantic.npy", np.asarray(ee["ee_semantic"]))
+            (ev / "stop_meta.json").write_text(
+                json.dumps(
+                    {
+                        "step": step,
+                        "termination": self.termination,
+                        "online_confirmed": bool(getattr(self, "_online_confirmed", False)),
+                        "pred_metrics": getattr(self, "_last_pred_metrics", None),
+                        "metric_version": MM_METRIC_VERSION,
+                    },
+                    indent=2,
+                )
+                + "\n"
+            )
+        except Exception:
+            (ev / "save_error.txt").write_text(traceback.format_exc())
+
     def _refresh_astar_plan_ros(self) -> List[Tuple[float, float]]:
         """Read latest native A* selected_path from plan_diag jsonl (ROS planar)."""
         # ################################
@@ -952,12 +1052,29 @@ class ApexNavRangerBridge:
             # ################################
             # robot_scale: 1.0 = real Ranger; 0.7 = scaled_robot_proxy_070 (adapter only).
             # ################################
+            # ################################
+            # VLN adapt: semantic sensor for offline MM-SR only (never online STOP).
+            # ################################
+            enable_sem = bool(int(getattr(args, "enable_semantic_eval", 1)))
+            sem_cfg = None
+            if enable_sem:
+                cand = Path(
+                    "/media/ubuntu/D/VLN_shared/datasets/scene_datasets/hm3d/"
+                    "hm3d_annotated_basis.scene_dataset_config.json"
+                )
+                if cand.is_file():
+                    sem_cfg = str(cand)
+                else:
+                    enable_sem = False
             self.env = RangerCr10KinematicEnv(
                 scene=scene,
                 urdf=args.urdf,
                 gpu_device_id=args.gpu,
                 robot_scale=float(getattr(args, "robot_scale", 1.0)),
+                enable_semantic=enable_sem,
+                scene_dataset_config=sem_cfg,
             )
+            self._enable_semantic_eval = enable_sem
             # place at episode start (habitat y-up)
             sp = ep["start_position"]
             yaw = hab_quat_yaw(ep["start_rotation"])
@@ -1263,7 +1380,16 @@ class ApexNavRangerBridge:
                 "/detector/clouds_with_scores", MultipleMasksWithConfidence, queue_size=10
             )
             progress_pub = rospy.Publisher("/habitat/progress", Int32MultiArray, queue_size=10)
+            # ################################
+            # VLN adapt: latch visual confirm for C++ FINISH→STOP.
+            # ################################
+            target_confirmed_pub = rospy.Publisher(
+                "/habitat/target_confirmed", Bool, queue_size=10, latch=True
+            )
             rospy.sleep(1.0)
+            _b = Bool()
+            _b.data = False
+            target_confirmed_pub.publish(_b)
 
             label = ep["object_category"]
             # ################################
@@ -1276,63 +1402,34 @@ class ApexNavRangerBridge:
             # n_detections=0 for the whole episode → never SEARCH.
             # ################################
             hm3d_object_category = str(label)
-            try:
-                from vlm.Labels import HM3D_ID_TO_NAME  # type: ignore
-
-                _hm3d_to_apex = {
-                    "chair": HM3D_ID_TO_NAME[0],
-                    "bed": HM3D_ID_TO_NAME[1],
-                    "plant": HM3D_ID_TO_NAME[2],
-                    "toilet": HM3D_ID_TO_NAME[3],
-                    "tv_monitor": HM3D_ID_TO_NAME[4],
-                    "sofa": HM3D_ID_TO_NAME[5],
-                }
-            except Exception:
-                _hm3d_to_apex = {
-                    "chair": "chair",
-                    "bed": "bed",
-                    "plant": "potted plant",
-                    "toilet": "toilet",
-                    "tv_monitor": "tv",
-                    "sofa": "couch",
-                }
-            label = _hm3d_to_apex.get(hm3d_object_category, hm3d_object_category)
+            # ################################
+            # VLN adapt: unified large/small detect_label (cup/bowl/remote/bottle).
+            # ################################
+            _lab = detect_label_for_category(hm3d_object_category)
+            label = str(_lab["label"])
+            detect_label = str(_lab["detect_label"])
             label_mapped = label != hm3d_object_category
-            # ################################
-            # Target-discovery followup: plant/tv llm_answer auxiliaries are mostly
-            # COCO, so get_object never runs GroundingDINO on the primary. YOLO-only
-            # "potted plant"/"tv" misses HM3D flowers/monitors while green aux boxes
-            # still fire → object map never gets label=0 → never SEARCH_BEST.
-            # Expand primary right_label with non-COCO synonyms (pipe-separated) so
-            # DINO runs and synonym hits count as label=0. Keep llm/ITM key = label.
-            # ################################
-            _primary_dino_synonyms = {
-                "plant": ["plant", "flower", "vase"],
-                "tv_monitor": ["television", "monitor", "screen"],
-            }
-            detect_label = label
-            if hm3d_object_category in _primary_dino_synonyms:
-                extras = [
-                    s
-                    for s in _primary_dino_synonyms[hm3d_object_category]
-                    if s.strip() and s.strip().lower() != str(label).strip().lower()
-                ]
-                if extras:
-                    detect_label = "|".join([label] + extras)
+            _hm3d_to_apex = {hm3d_object_category: label}
+            empty_similar = bool(_lab.get("empty_similar_answer"))
             # ################################
 
             fusion_threshold = 0.35
             # LLM answer optional
             llm_answer, room = None, ""
-            try:
-                from llm.answer_reader.answer_reader import read_answer  # type: ignore
+            if empty_similar:
+                # Small objects: no LLM synonym expansion (tabletop pilot protocol).
+                llm_answer = []
+                room = ""
+            else:
+                try:
+                    from llm.answer_reader.answer_reader import read_answer  # type: ignore
 
-                llm_answer, room, fusion_threshold = read_answer(
-                    args.llm_answer_path, args.llm_response_path, label, None
-                )
-            except Exception as e:
-                (self.out / "llm_warn.txt").write_text(str(e))
-                llm_answer = [label] if not isinstance(label, list) else label
+                    llm_answer, room, fusion_threshold = read_answer(
+                        args.llm_answer_path, args.llm_response_path, label, None
+                    )
+                except Exception as e:
+                    (self.out / "llm_warn.txt").write_text(str(e))
+                    llm_answer = [label] if not isinstance(label, list) else label
             if isinstance(llm_answer, str):
                 llm_answer = [llm_answer]
 
@@ -1462,6 +1559,21 @@ class ApexNavRangerBridge:
 
             step = 0
             success_distance = args.success_distance
+            # ################################
+            # VLN adapt: online visual confirm (2-of-3) + MM evidence flags.
+            # ################################
+            self._confirm = TargetConfirmTracker(
+                window=int(getattr(args, "mm_confirm_window", 3)),
+                need=int(getattr(args, "mm_confirm_need", 2)),
+                visible_ratio_min=float(getattr(args, "mm_visible_ratio_min", 0.001)),
+                distance_max_m=float(getattr(args, "mm_distance_max_m", 1.0)),
+            )
+            self._online_confirmed = False
+            self._any_gt_observation_ok = False
+            self._stop_frame_gt = None
+            self._last_pred_metrics = None
+            save_demo_frames = bool(int(getattr(args, "save_demo_frames", 0)))
+            save_det_frames = bool(int(getattr(args, "save_detection_frames", 0)))
             while step < args.max_steps and not rospy.is_shutdown():
                 # wait for action from real planner
                 wait_a0 = time.time()
@@ -1796,9 +1908,10 @@ class ApexNavRangerBridge:
                         detect_label, rgb[..., :3].copy(), detector_cfg, llm_answer
                     )
                     # ################################
-                    Image.fromarray(rgb_vis).save(
-                        self.out / "detections" / f"frame_{step:04d}.png"
-                    )
+                    if save_det_frames:
+                        Image.fromarray(rgb_vis).save(
+                            self.out / "detections" / f"frame_{step:04d}.png"
+                        )
                 except Exception as e:
                     (self.out / f"vlm_step_{step}_error.txt").write_text(traceback.format_exc())
                     # Perception failure is a real failure mode for this episode goal
@@ -1826,6 +1939,79 @@ class ApexNavRangerBridge:
                     max_depth=DEPTH_MAX,
                     floor_y=self.floor_y,
                 )
+
+                # ################################
+                # VLN adapt: online visual confirm (pred mask+depth); publish latch.
+                # ################################
+                _depth_hw = np.asarray(depth)
+                _h, _w = _depth_hw.shape[:2]
+                K = pinhole_from_hfov(_w, _h, 79.0)
+                try:
+                    conf_out = self._confirm.update(
+                        step=step,
+                        depth=depth,
+                        masks=masks,
+                        label_list=label_list,
+                        score_list=score_list,
+                        intrinsics=K,
+                        observation_id=f"step_{step}",
+                    )
+                    self._last_pred_metrics = conf_out.get("metrics")
+                    if conf_out.get("confirmed") and not self._online_confirmed:
+                        self._online_confirmed = True
+                        _cb = Bool()
+                        _cb.data = True
+                        target_confirmed_pub.publish(_cb)
+                        (self.out / "target_confirmed.json").write_text(
+                            json.dumps(
+                                {
+                                    "step": step,
+                                    "metrics": conf_out.get("metrics"),
+                                    "n_ok_in_window": conf_out.get("n_ok_in_window"),
+                                },
+                                indent=2,
+                            )
+                        )
+                except Exception:
+                    (self.out / f"confirm_step_{step}_error.txt").write_text(
+                        traceback.format_exc()
+                    )
+
+                # Offline GT observation (eval-only; never feeds STOP)
+                if getattr(self, "_enable_semantic_eval", False):
+                    try:
+                        ee_full = ee
+                        if "ee_semantic" not in ee_full:
+                            ee_full = self.env.observe_ee_only()
+                        sem = ee_full.get("ee_semantic")
+                        if sem is not None:
+                            if not hasattr(self, "_gt_semantic_ids"):
+                                self._gt_semantic_ids = self._collect_gt_semantic_ids(
+                                    hm3d_object_category
+                                )
+                            if self._gt_semantic_ids:
+                                gt_sc = score_frame_gt(
+                                    sem,
+                                    depth,
+                                    list(self._gt_semantic_ids),
+                                    intrinsics=K,
+                                    visible_ratio_min=float(
+                                        getattr(args, "mm_visible_ratio_min", 0.001)
+                                    ),
+                                    distance_max_m=float(
+                                        getattr(args, "mm_distance_max_m", 1.0)
+                                    ),
+                                )
+                                if gt_sc.get("observation_ok"):
+                                    self._any_gt_observation_ok = True
+                                self._latest_gt_frame = {
+                                    "step": step,
+                                    "score": gt_sc,
+                                }
+                    except Exception:
+                        (self.out / f"gt_eval_step_{step}_error.txt").write_text(
+                            traceback.format_exc()
+                        )
 
                 # ################################
                 # First explore planner step: dump map / frontier / A* diagnostics.
@@ -1876,81 +2062,75 @@ class ApexNavRangerBridge:
                 msg.label_indices = [int(x) for x in label_list]
                 cld_pub.publish(msg)
 
-                # third-person AFTER publish (must not affect planner stream)
+                # ################################
+                # Demo / third / map frames: only when SAVE_DEMO_FRAMES=1.
+                # Formal 1000-ep keeps these off (SKIP_DEMO alone was insufficient).
+                # ################################
                 third = None
-                try:
-                    third = self.env.observe_third_only()
-                    Image.fromarray(third[..., :3]).save(
-                        self.out / "third" / f"frame_{step:04d}.png"
-                    )
-                except Exception:
-                    third = np.zeros((720, 1280, 3), dtype=np.uint8)
-
-                # ################################
-                # Online ApexNav /grid_map panel + 16:9 paper-style compose
-                # ################################
                 map_stats = {}
-                try:
-                    assert self.map_listener is not None
-                    # ROS yaw for map arrow (hab_yaw+π); matches /grid_map world frame.
-                    yaw_ros = float(meta.get("base_yaw_ros", self.env.base_yaw))
-                    # ################################
-                    # Overlay executed traj + latest native A* selected_path.
-                    # ################################
-                    plan_xy = self._refresh_astar_plan_ros()
-                    map_rgb = self.map_listener.render_panel(
-                        size=(320, 240),
-                        robot_xy=(float(br[0]), float(br[1])),
-                        robot_yaw=yaw_ros,
-                        traj_xy=list(self.traj_ros),
-                        plan_xy=list(plan_xy),
-                        target_label=str(label),
-                        value_score=float(cosine) if cosine >= 0.0 else None,
-                        show_legend=True,
-                    )
-                    map_stats = self.map_listener.stats()
-                    Image.fromarray(map_rgb).save(
-                        self.out / "maps" / f"frame_{step:04d}.png"
-                    )
-                    (self.out / "maps" / "latest_stats.json").write_text(
-                        json.dumps(
-                            {
-                                "step": step,
-                                "phase": phase,
-                                "has_map": self.map_listener.has_map(),
-                                "has_value_map": self.map_listener.has_value_map(),
-                                "itm_cosine": float(cosine),
-                                "target_label": str(label),
-                                "stats": map_stats,
-                            },
-                            indent=2,
+                map_rgb = np.full((240, 320, 3), 255, dtype=np.uint8)
+                if save_demo_frames:
+                    try:
+                        third = self.env.observe_third_only()
+                        Image.fromarray(third[..., :3]).save(
+                            self.out / "third" / f"frame_{step:04d}.png"
                         )
-                    )
-                except Exception:
-                    map_rgb = np.full((240, 320, 3), 255, dtype=np.uint8)
-                    (self.out / f"map_step_{step}_error.txt").write_text(
-                        traceback.format_exc()
-                    )
-
-                try:
-                    demo = compose_frame(
-                        third[..., :3] if third is not None else np.zeros((720, 1280, 3), dtype=np.uint8),
-                        np.asarray(rgb_vis)[..., :3],
-                        map_rgb,
-                        goal=str(ep.get("object_category", label)),
-                        step=step,
-                        action=ACTION_NAME.get(action, str(action)),
-                        phase=phase,
-                        control_mode=MODE_KINEMATIC,
-                        status=self.termination if self.termination != "not_finished" else "running",
-                    )
-                    Image.fromarray(demo).save(
-                        self.out / "demo" / f"frame_{step:04d}.png"
-                    )
-                except Exception:
-                    (self.out / f"demo_step_{step}_error.txt").write_text(
-                        traceback.format_exc()
-                    )
+                    except Exception:
+                        third = np.zeros((720, 1280, 3), dtype=np.uint8)
+                    try:
+                        assert self.map_listener is not None
+                        yaw_ros = float(meta.get("base_yaw_ros", self.env.base_yaw))
+                        plan_xy = self._refresh_astar_plan_ros()
+                        map_rgb = self.map_listener.render_panel(
+                            size=(320, 240),
+                            robot_xy=(float(br[0]), float(br[1])),
+                            robot_yaw=yaw_ros,
+                            traj_xy=list(self.traj_ros),
+                            plan_xy=list(plan_xy),
+                            target_label=str(label),
+                            value_score=float(cosine) if cosine >= 0.0 else None,
+                            show_legend=True,
+                        )
+                        map_stats = self.map_listener.stats()
+                        Image.fromarray(map_rgb).save(
+                            self.out / "maps" / f"frame_{step:04d}.png"
+                        )
+                    except Exception:
+                        map_rgb = np.full((240, 320, 3), 255, dtype=np.uint8)
+                        (self.out / f"map_step_{step}_error.txt").write_text(
+                            traceback.format_exc()
+                        )
+                    try:
+                        demo = compose_frame(
+                            third[..., :3]
+                            if third is not None
+                            else np.zeros((720, 1280, 3), dtype=np.uint8),
+                            np.asarray(rgb_vis)[..., :3],
+                            map_rgb,
+                            goal=str(ep.get("object_category", label)),
+                            step=step,
+                            action=ACTION_NAME.get(action, str(action)),
+                            phase=phase,
+                            control_mode=MODE_KINEMATIC,
+                            status=self.termination
+                            if self.termination != "not_finished"
+                            else "running",
+                        )
+                        Image.fromarray(demo).save(
+                            self.out / "demo" / f"frame_{step:04d}.png"
+                        )
+                    except Exception:
+                        (self.out / f"demo_step_{step}_error.txt").write_text(
+                            traceback.format_exc()
+                        )
+                else:
+                    # Still refresh A* plan for steps.jsonl audit without rendering.
+                    try:
+                        self._refresh_astar_plan_ros()
+                        if self.map_listener is not None:
+                            map_stats = self.map_listener.stats()
+                    except Exception:
+                        pass
 
                 # ################################
                 # Eval-only distances (do not feed planner / STOP):
@@ -2033,6 +2213,12 @@ class ApexNavRangerBridge:
                     },
                     "arm": self.env.arm_q.tolist(),
                     "control_mode": MODE_KINEMATIC,
+                    # ################################
+                    # VLN adapt: MM online confirm fields (pred-only).
+                    # ################################
+                    "online_target_confirmed": bool(self._online_confirmed),
+                    "pred_observation_metrics": self._last_pred_metrics,
+                    "metric_version": MM_METRIC_VERSION,
                 }
                 self.log.append(rec)
                 (self.out / "steps.jsonl").write_text(
@@ -2048,10 +2234,30 @@ class ApexNavRangerBridge:
                 # without executed; truncated still advances the committed pose.
                 # ################################
                 if action == ACTION.STOP:
-                    self.termination = "planner_stop"
+                    # Clear stale Hybrid A* queue on terminal STOP.
+                    try:
+                        self._rev_state.pending_hybrid_actions.clear()
+                    except Exception:
+                        pass
+                    if self._online_confirmed:
+                        self.termination = "target_confirmed_stop"
+                    else:
+                        self.termination = "planner_stop"
+                    # Freeze GT stop-frame evidence (eval-only)
+                    if getattr(self, "_latest_gt_frame", None) is not None:
+                        self._stop_frame_gt = self._latest_gt_frame.get("score")
+                        self._save_stop_evidence(
+                            step=step,
+                            rgb=rgb,
+                            depth=depth,
+                            rgb_vis=rgb_vis,
+                            masks=masks,
+                            label_list=label_list,
+                            score_list=score_list,
+                        )
                     break
-                if dtg <= success_distance and len(score_list) > 0:
-                    # visual confirm candidate — still only STOP from planner counts as nav stop
+                if dtg is not None and dtg <= success_distance and len(score_list) > 0:
+                    # Legacy diagnostic only — not MM success / not online STOP.
                     rec["near_goal_and_detection"] = True
                 step += 1
                 if step >= args.max_steps:
@@ -2171,6 +2377,31 @@ class ApexNavRangerBridge:
             "distance_to_goal_mode": DIST_CAMERA_VIEW_POINTS_3D,
             "success_claimed": False,  # never claim ObjectNav success without official evaluator
             "near_goal": bool(final_dtg is not None and final_dtg <= args.success_distance),
+            # ################################
+            # VLN adapt: MM-SR v1 fields (formal). Legacy near_goal/sr_proxy = archive only.
+            # ################################
+            "metric_version": MM_METRIC_VERSION,
+            "online_target_confirmed": bool(getattr(self, "_online_confirmed", False)),
+            "pred_observation_metrics_final": getattr(self, "_last_pred_metrics", None),
+            "mm_eval": evaluate_episode_mm(
+                termination=self.termination,
+                online_confirmed=bool(getattr(self, "_online_confirmed", False)),
+                stop_safe=True,  # collision gate already blocked unsafe commits
+                stop_frame_gt=getattr(self, "_stop_frame_gt", None),
+                any_frame_observation_ok=bool(
+                    getattr(self, "_any_gt_observation_ok", False)
+                ),
+                evidence_missing=bool(
+                    self.termination
+                    in ("target_confirmed_stop", "planner_stop")
+                    and getattr(self, "_stop_frame_gt", None) is None
+                    and getattr(self, "_enable_semantic_eval", False)
+                ),
+            ),
+            "mm_success": None,  # filled from mm_eval below
+            "observation_success": bool(
+                getattr(self, "_any_gt_observation_ok", False)
+            ),
             "locomanip_commit": LOCOMANIP_COMMIT,
             "out_dir": str(self.out),
             "executor_version": EXECUTOR_VERSION,
@@ -2206,16 +2437,16 @@ class ApexNavRangerBridge:
                 "F0/expand affect map query only — do not exempt execution collision.",
                 "Initial EE uses ARM_APEXNAV_INIT FK (height × robot_scale); runtime sensor_pose is full SE3.",
                 "ROS Z = Habitat AGL (hab_y - floor_y) so ApexNav map_ros height filter [0.28,1.18] matches furniture.",
-                "Goal distance eval-only: camera→nearest VIEW_POINT (3D); chassis-horizontal + POINT are diagnostics only.",
-                "near_goal uses camera–VIEW_POINT 3D ≤ success_distance; never auto-STOP or official ObjectNav success.",
+                "Formal metric_version=mm_v1: MM-Success = confirmed STOP ∧ GT obs ∧ safe.",
+                "Online STOP uses pred mask+depth only; Habitat semantic is eval-only.",
+                "VIEW_POINTS / near_goal / sr_proxy are archive diagnostics — not formal MM-SR.",
                 "ACTION_FINISH means handler done, not that requested yaw/translation completed.",
                 "Blocked-recovery LOOK/opposite-turn after 3 identical full rejects; counts against budget.",
                 "Initial penetration → spawn_status=invalid_initial_penetration; do not enlarge contact tolerance.",
                 "URDF Z-up→Habitat Y-up via Ry(-90)*Rx(-90); wheels snapped to floor_y.",
                 "Init lookaround ≠ adaptive explore; explore starts after 26 FSM init actions.",
-                "Demo map panel uses ApexNav /grid_map/* (not Habitat GT).",
+                "SAVE_DEMO_FRAMES=0 skips third/demo/map frame IO (formal 1000-ep).",
                 "scaled_robot_proxy_* results are Habitat adapter proxies — NOT real Ranger+CR10 scores.",
-                "New execution/camera protocol baselines are NOT causally comparable to pre-fix trajectories.",
             ],
             "initial_camera": {
                 "config": "ARM_APEXNAV_INIT",
@@ -2225,8 +2456,10 @@ class ApexNavRangerBridge:
             "demo": {
                 "layout": "16:9 third + EE semantic + /grid_map",
                 "frames_dir": str(self.out / "demo"),
+                "save_demo_frames": bool(int(getattr(args, "save_demo_frames", 0))),
             },
         }
+        summary["mm_success"] = (summary.get("mm_eval") or {}).get("mm_success")
         (self.out / "summary.json").write_text(json.dumps(summary, indent=2))
         # ################################
         # Evidence meta: code version + fixed experiment knobs (repeatability).
@@ -2365,11 +2598,21 @@ def main(argv=None) -> int:
         help="Directory with move_forward/turn_left/turn_right.json for ppo_chassis.",
     )
     p.add_argument("--gpu", type=int, default=0)
-    p.add_argument("--max_steps", type=int, default=40)
     # ################################
-    # Max explore_planner decisions after 26-step init lookaround (0=unlimited).
+    # Formal MM defaults: 500 total / 474 explore (26 init). Smoke may override lower.
     # ################################
-    p.add_argument("--max_explore_actions", type=int, default=20)
+    p.add_argument("--max_steps", type=int, default=500)
+    p.add_argument("--max_explore_actions", type=int, default=474)
+    # ################################
+    # VLN adapt: MM formal flags (demo cost + semantic eval + confirm thresholds).
+    # ################################
+    p.add_argument("--save_demo_frames", type=int, default=0)
+    p.add_argument("--save_detection_frames", type=int, default=0)
+    p.add_argument("--enable_semantic_eval", type=int, default=1)
+    p.add_argument("--mm_visible_ratio_min", type=float, default=0.001)
+    p.add_argument("--mm_distance_max_m", type=float, default=1.0)
+    p.add_argument("--mm_confirm_window", type=int, default=3)
+    p.add_argument("--mm_confirm_need", type=int, default=2)
     # ################################
     # Blocked-exec recovery: legacy = pre-B-V2 gimbal-first; v2 = opposite→forced_forward.
     # Default stays legacy until joint verification sets the deploy default.

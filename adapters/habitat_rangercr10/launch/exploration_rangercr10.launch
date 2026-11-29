@@ -54,6 +54,12 @@
     Soft REACH when SEARCH+near next_pos+pose stuck on any action (default false).
   ################################ -->
   <arg name="soft_reach_on_any_stuck" default="false"/>
+  <!-- ################################
+    VLN adapt: MM visual-confirm STOP + camera-forward approach offset.
+  ################################ -->
+  <arg name="enable_visual_confirm_stop" default="true"/>
+  <arg name="reach_confirm_look_max" default="6"/>
+  <arg name="camera_forward_offset_m" default="0.65"/>
 
   <group unless="$(arg is_real_world)">
     <rosparam file="$(find exploration_manager)/../../../config/habitat_eval_hm3dv2.yaml" command="load"/>
@@ -97,6 +103,10 @@
     <arg name="enable_no_frontier_look_" value="$(arg enable_no_frontier_look)"/>
     <arg name="object_hold_max_dist_" value="$(arg object_hold_max_dist)"/>
     <arg name="soft_reach_on_any_stuck_" value="$(arg soft_reach_on_any_stuck)"/>
+    <!-- ################################ -->
+    <arg name="enable_visual_confirm_stop_" value="$(arg enable_visual_confirm_stop)"/>
+    <arg name="reach_confirm_look_max_" value="$(arg reach_confirm_look_max)"/>
+    <arg name="camera_forward_offset_m_" value="$(arg camera_forward_offset_m)"/>
     <!-- ################################ -->
   </include>
 </launch>

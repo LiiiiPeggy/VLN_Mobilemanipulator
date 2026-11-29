@@ -53,6 +53,12 @@
       Soft REACH on any stuck action while SEARCH (hy1 ON stop fix). Default false.
     ################################ -->
     <arg name="soft_reach_on_any_stuck_" default="false"/>
+    <!-- ################################
+      VLN adapt: visual-confirm STOP + camera-forward approach offset.
+    ################################ -->
+    <arg name="enable_visual_confirm_stop_" default="true"/>
+    <arg name="reach_confirm_look_max_" default="6"/>
+    <arg name="camera_forward_offset_m_" default="0.65"/>
 
     <!-- main node -->
     <node pkg="exploration_manager" name="exploration_node" type="exploration_node" output="screen">
@@ -148,6 +154,12 @@
         ################################ -->
         <param name="object_hold_max_dist" value="$(arg object_hold_max_dist_)" type="double"/>
         <param name="soft_reach_on_any_stuck" value="$(arg soft_reach_on_any_stuck_)" type="bool"/>
+        <!-- ################################
+          VLN adapt: visual-confirm STOP + camera-aware approach.
+        ################################ -->
+        <param name="enable_visual_confirm_stop" value="$(arg enable_visual_confirm_stop_)" type="bool"/>
+        <param name="reach_confirm_look_max" value="$(arg reach_confirm_look_max_)" type="int"/>
+        <param name="object/camera_forward_offset_m" value="$(arg camera_forward_offset_m_)" type="double"/>
         <!-- ################################
           Gated native plan / map pipeline diagnostics (off unless dir set).
           Does not change planning or free-update decisions.

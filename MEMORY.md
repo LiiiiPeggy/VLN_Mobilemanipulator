@@ -293,9 +293,23 @@ VLN_Mobilemanipulator/
 | 现象 | over-depth SEARCH 的 `next_pos` 常约 5 m；`OBJECT_HOLD_MAX_DIST=3.0` 首 miss 即 drop |
 | 开关 | ROS/`OBJECT_HOLD_MAX_DIST`（launch→exploration_node）；默认 **3.0**；候选 **8.0** |
 | 证据 | hy1：hold 8.0 时 keep×26，dtg 0.485→0.167，moved↑；仍无 REACH/STOP（阻断见 soft_reach） |
-| 注意 | `success_claimed` 恒 False；SR_proxy=`planner_stop∧near_goal`；near_goal=相机–VIEW_POINT 3D；**不进在线 STOP** |
-| Demo 紫 A* / 红目标：`selected_path`（尾点=红目标）；**默认 `PLAN_DIAG_ENABLE=true`**；缺 `native_plan_diag.jsonl` 则无叠加（调试精简 launch 曾踩坑） | `exploration_rangercr10.launch`；`_refresh_astar_plan_ros` |
-| 机载 D455 相对底盘 XY≈0.65 m；检测用 EE；底盘到官方视点时相机易偏出→低检测。soft030 HY1：`planner_stop`、底盘水平 dtg≈0.015、`n_detections=0` | `hy1_defC_inf020_soft030_attach_20261126_205757_*` |
+| 注意 | 正式套件改用 **MM-SR (`metric_version=mm_v1`)**；旧 `SR_proxy`/VIEW_POINTS 仅历史复现 |
+| Demo 紫 A* / 红目标：`selected_path`（尾点=红目标）；**默认 `PLAN_DIAG_ENABLE=true`**；缺 `native_plan_diag.jsonl` 则无叠加 | `exploration_rangercr10.launch`；`_refresh_astar_plan_ros` |
+| 机载 D455 相对底盘 XY≈0.65 m；正式接近 stand-off = {0.5,0.70,0.85}+`camera_forward_offset_m`(0.65) | `exploration_manager.cpp`；launch `camera_forward_offset_m` |
+
+## MM ObjectNav 1000-v1（2026-11-29）
+
+| 项 | 内容 |
+|----|------|
+| 正式配置源 | `adapters/habitat_rangercr10/scripts/run_mm_formal_defaults.env` |
+| 单轮 / 批量入口 | `run_apexnav_real_episode.sh`；`evaluation/scripts/run_mm_objectnav_batch.sh` |
+| MM-Success | 自主确认 STOP ∧ GT 可见≥0.1% ∧ 表面中位距≤1.0 m ∧ 安全；同实例；`mm_success`∈{true,false,null} |
+| 在线 STOP | 预测 Mask+Depth；2/3 窗确认 → `/habitat/target_confirmed`；REACH 最多 6 LOOK；**禁止**真值进策略 |
+| 共享几何 | `src/observation_metrics.py`（在线/离线共用） |
+| 清单 | `evaluation/lists/mm_objectnav_1000_v1.json`（600+400）；小物体 val 语义实例 cup18/bowl56/remote15/bottle86 → 多起点相关 |
+| Demo 开销 | 正式 `SAVE_DEMO_FRAMES=0`（跳过 third/compose/map 存盘；不仅跳 ffmpeg） |
+| 冒烟证据 | `mm_objectnav_1000_v1/smoke/smoke_hy1_plant_20261129_220300` |
+| 协议 | `reports/mm_objectnav_1000_v1/evaluation_protocol.md` |
 
 ## soft REACH any-stuck（2026-11-23 stop_fix，yaw-aware 修正）
 
@@ -308,3 +322,16 @@ VLN_Mobilemanipulator/
 | 近期近成功 demo（云台 LOOK，非 PPO LOOK） | hy1 yaw-aware：`sr_proxy=true`，DTG≈0.48 m，`planner_stop`；视频 `apexnav_real_integrate/stop_fix_yaw_20261123_174959/.../demo/apexnav_ranger_paper_demo.mp4`；证据 `stop_fix/evidence_hy1_yaw_aware/` |
 | 相关 | `reports/integration_20261122/stop_fix/` |
 | 清理 | 已删 CONTAMINATED joint4、失败 dd4b 重试、重复 `*_clear` 副本、wrapper pid、look bundle `*.jsonl`；保留最终 `ppo_look_*` 与 hy1 demo |
+
+## MM ObjectNav 1000-v1 freeze
+
+| 项 | 值 | 证据 |
+|----|----|------|
+| 正式配置 | `run_mm_formal_defaults.env` SHA-256 `b4fff67b…d86404` | scripts/ |
+| large600 清单 | `mm_objectnav_1000_v1_large600.json` SHA-256 `63f130fb…443615` | evaluation/lists/ |
+| PPO model_9999 | SHA-256 `94ffb7af…7ce5` | LocoManip_Lab/models/ranger_cr10/ |
+| raise z040 | SHA-256 `68d49848…0db06a5b` | ppo_raise_stage410d_z040.json |
+| 在跑批次 | `mm_large600_20261129_221053`；启动时工作树未提交 → 见 VERSION_DISCLOSURE | reports/mm_objectnav_1000_v1/ |
+| 导航默认 | C + inf020_soft030 + 500/474 + cam_off 0.65 + vis_confirm 2/3 + SAVE_DEMO_FRAMES=0 | formal env |
+| 批间禁改 | 持锁期间禁止改 exploration_manager / apexnav_real_episode 共享导航 | AGENTS.md |
+

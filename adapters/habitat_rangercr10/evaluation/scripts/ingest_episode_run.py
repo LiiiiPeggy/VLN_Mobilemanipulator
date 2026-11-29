@@ -283,8 +283,44 @@ def ingest_run(
         "occlusion_bin": "unknown",
         "multi_instance_ambiguity": "unknown",
         "spl": "N/A",
+        # ################################
+        # VLN adapt: formal MM-SR v1 (do not fall back to sr_proxy for new suites).
+        # ################################
+        "metric_version": _get(summary, "metric_version") or "mm_v1",
+        "mm_success": _get(summary, "mm_success"),
+        "mm_eval": _get(summary, "mm_eval"),
+        "observation_success": _get(summary, "observation_success"),
+        "online_target_confirmed": _get(summary, "online_target_confirmed"),
+        "correct_confirmation": (
+            (_get(summary, "mm_eval") or {}).get("correct_confirmation")
+            if isinstance(_get(summary, "mm_eval"), dict)
+            else MISSING
+        ),
         "missing_fields": [],
     }
+
+    # Prefer MM fail bucket when mm_success is defined
+    mm_s = row.get("mm_success")
+    if mm_s is True:
+        row["fail_bucket"] = "mm_success"
+    elif mm_s is False:
+        reason = None
+        if isinstance(row.get("mm_eval"), dict):
+            reason = row["mm_eval"].get("reason")
+        if reason == "wrong_or_invalid_observation_at_stop":
+            row["fail_bucket"] = "wrong_target_stop"
+        elif reason == "observed_but_no_confirmed_stop":
+            row["fail_bucket"] = "observed_but_no_stop"
+        elif term in ("step_budget_exhausted", "explore_budget_exhausted"):
+            row["fail_bucket"] = "budget_exhausted"
+        elif term == "planner_stop" and not row.get("online_target_confirmed"):
+            row["fail_bucket"] = "unconfirmed_planner_stop"
+        elif reason == "no_confirmed_stop":
+            row["fail_bucket"] = "target_not_found"
+        else:
+            row["fail_bucket"] = row.get("fail_bucket") or "other_fail"
+    elif mm_s is None and _get(summary, "metric_version") == "mm_v1":
+        row["fail_bucket"] = "infrastructure_or_unscorable"
 
     # annotate missing critical fields
     for k in (
@@ -298,6 +334,7 @@ def ingest_run(
         "entered_search_best",
         "has_stop_action",
         "dtg_min",
+        "mm_success",
     ):
         if row[k] is MISSING:
             row["missing_fields"].append(k)

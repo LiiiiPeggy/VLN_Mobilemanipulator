@@ -15,6 +15,7 @@
 // ROS message types
 #include <geometry_msgs/PoseStamped.h>
 #include <nav_msgs/Odometry.h>
+#include <std_msgs/Bool.h>
 #include <std_msgs/Float64.h>
 #include <std_msgs/Int32.h>
 #include <visualization_msgs/Marker.h>
@@ -68,6 +69,10 @@ constexpr double OBJECT_HOLD_MAX_DIST = 3.0;  // fallback if param unset
 // before budget was spent. Allow a short look/turn burst to reopen coverage.
 // ################################
 constexpr int MAX_NO_FRONTIER_LOOK = 24;  // ~full yaw sweep at ACTION_ANGLE
+// ################################
+// VLN adapt: extra LOOK/TURN after chassis REACH while waiting visual confirm.
+// ################################
+constexpr int MAX_REACH_CONFIRM_LOOK = 6;
 
 // Cost weights
 constexpr double TARGET_WEIGHT = 150.0;
@@ -107,6 +112,10 @@ private:
   ros::NodeHandle node_;
   ros::Timer exec_timer_, vis_timer_, frontier_timer_;
   ros::Subscriber trigger_sub_, odom_sub_, habitat_state_sub_, confidence_threshold_sub_;
+  // ################################
+  // VLN adapt: Python visual-confirm latch (std_msgs/Bool).
+  // ################################
+  ros::Subscriber target_confirmed_sub_;
   ros::Publisher action_pub_, ros_state_pub_, expl_state_pub_, expl_result_pub_;
   ros::Publisher robot_marker_pub_;
 
@@ -138,6 +147,9 @@ private:
   void odometryCallback(const nav_msgs::OdometryConstPtr& msg);
   void habitatStateCallback(const std_msgs::Int32ConstPtr& msg);
   void confidenceThresholdCallback(const std_msgs::Float64ConstPtr& msg);
+  // ################################
+  void targetConfirmedCallback(const std_msgs::BoolConstPtr& msg);
+  // ################################
 
 public:
   ExplorationFSM() = default;

@@ -14,7 +14,10 @@ CATKIN_DEVEL_PREFIX="${CATKIN_DEVEL_PREFIX:-}"
 OUT_ROOT="${OUT_DIR:-/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/apexnav_real}"
 RUN_ID="${RUN_ID:-$(date +%Y%m%d_%H%M%S)}"
 OUT="$OUT_ROOT/$RUN_ID"
-MAX_STEPS="${MAX_STEPS:-40}"
+# ################################
+# Formal MM default 500 (=26 init + 474 explore); override for smoke/replay.
+# ################################
+MAX_STEPS="${MAX_STEPS:-500}"
 GPU="${GPU:-0}"
 ROS_PORT="${ROS_PORT:-11312}"
 LOGDIR="$OUT/launch_logs"
@@ -169,10 +172,16 @@ ENABLE_NO_FRONTIER_LOOK="${ENABLE_NO_FRONTIER_LOOK:-false}"
 BLOCKED_RECOVERY_MODE="${BLOCKED_RECOVERY_MODE:-legacy}"
 OBJECT_HOLD_MAX_DIST="${OBJECT_HOLD_MAX_DIST:-3.0}"
 SOFT_REACH_ON_ANY_STUCK="${SOFT_REACH_ON_ANY_STUCK:-false}"
+# ################################
+# VLN adapt: MM visual-confirm STOP + camera-forward approach (formal defaults).
+# ################################
+ENABLE_VISUAL_CONFIRM_STOP="${ENABLE_VISUAL_CONFIRM_STOP:-true}"
+REACH_CONFIRM_LOOK_MAX="${REACH_CONFIRM_LOOK_MAX:-6}"
+CAMERA_FORWARD_OFFSET_M="${CAMERA_FORWARD_OFFSET_M:-0.65}"
 
-echo "[2/4] start exploration_rangercr10.launch (container=$CONTAINER profile=$PROFILE overlay=$(basename "$OVERLAY") inflate=$OBSTACLES_INFLATION lock=$LOCK_OBSTACLES_INFLATION soft_R=$SOFT_COST_RANGE_M soft_w=$SOFT_COST_WEIGHT nf_look=$ENABLE_NO_FRONTIER_LOOK recovery=$BLOCKED_RECOVERY_MODE object_hold_max_dist=$OBJECT_HOLD_MAX_DIST soft_reach_any_stuck=$SOFT_REACH_ON_ANY_STUCK plan_diag=$PLAN_DIAG_ENABLE startup_prior=$STARTUP_PRIOR_MODE half=${STARTUP_PRIOR_HALF_L}x${STARTUP_PRIOR_HALF_W} expand_m=$STARTUP_PRIOR_EXPAND_M denoise=$OBSTACLE_DENOISE)"
+echo "[2/4] start exploration_rangercr10.launch (container=$CONTAINER profile=$PROFILE overlay=$(basename "$OVERLAY") inflate=$OBSTACLES_INFLATION lock=$LOCK_OBSTACLES_INFLATION soft_R=$SOFT_COST_RANGE_M soft_w=$SOFT_COST_WEIGHT nf_look=$ENABLE_NO_FRONTIER_LOOK recovery=$BLOCKED_RECOVERY_MODE object_hold_max_dist=$OBJECT_HOLD_MAX_DIST soft_reach_any_stuck=$SOFT_REACH_ON_ANY_STUCK vis_confirm=$ENABLE_VISUAL_CONFIRM_STOP cam_off=$CAMERA_FORWARD_OFFSET_M plan_diag=$PLAN_DIAG_ENABLE startup_prior=$STARTUP_PRIOR_MODE half=${STARTUP_PRIOR_HALF_L}x${STARTUP_PRIOR_HALF_W} expand_m=$STARTUP_PRIOR_EXPAND_M denoise=$OBSTACLE_DENOISE)"
 docker exec -d "$CONTAINER" bash -lc \
-  "$SRC_ROS; roslaunch $LAUNCH_FILE ranger_overlay:=$OVERLAY plan_diag_enable:=$PLAN_DIAG_ENABLE plan_diag_dir:=$DIAG_DIR pipeline_diag_enable:=$PIPELINE_DIAG_ENABLE pipeline_diag_dir:=$DIAG_DIR startup_prior_mode:=$STARTUP_PRIOR_MODE startup_prior_half_length:=$STARTUP_PRIOR_HALF_L startup_prior_half_width:=$STARTUP_PRIOR_HALF_W startup_prior_expand_m:=$STARTUP_PRIOR_EXPAND_M obstacle_denoise:=$OBSTACLE_DENOISE obstacles_inflation:=$OBSTACLES_INFLATION lock_obstacles_inflation:=$LOCK_OBSTACLES_INFLATION soft_cost_range_m:=$SOFT_COST_RANGE_M soft_cost_weight:=$SOFT_COST_WEIGHT enable_no_frontier_look:=$ENABLE_NO_FRONTIER_LOOK object_hold_max_dist:=$OBJECT_HOLD_MAX_DIST soft_reach_on_any_stuck:=$SOFT_REACH_ON_ANY_STUCK >$LOGDIR/exploration.log 2>&1"
+  "$SRC_ROS; roslaunch $LAUNCH_FILE ranger_overlay:=$OVERLAY plan_diag_enable:=$PLAN_DIAG_ENABLE plan_diag_dir:=$DIAG_DIR pipeline_diag_enable:=$PIPELINE_DIAG_ENABLE pipeline_diag_dir:=$DIAG_DIR startup_prior_mode:=$STARTUP_PRIOR_MODE startup_prior_half_length:=$STARTUP_PRIOR_HALF_L startup_prior_half_width:=$STARTUP_PRIOR_HALF_W startup_prior_expand_m:=$STARTUP_PRIOR_EXPAND_M obstacle_denoise:=$OBSTACLE_DENOISE obstacles_inflation:=$OBSTACLES_INFLATION lock_obstacles_inflation:=$LOCK_OBSTACLES_INFLATION soft_cost_range_m:=$SOFT_COST_RANGE_M soft_cost_weight:=$SOFT_COST_WEIGHT enable_no_frontier_look:=$ENABLE_NO_FRONTIER_LOOK object_hold_max_dist:=$OBJECT_HOLD_MAX_DIST soft_reach_on_any_stuck:=$SOFT_REACH_ON_ANY_STUCK enable_visual_confirm_stop:=$ENABLE_VISUAL_CONFIRM_STOP reach_confirm_look_max:=$REACH_CONFIRM_LOOK_MAX camera_forward_offset_m:=$CAMERA_FORWARD_OFFSET_M >$LOGDIR/exploration.log 2>&1"
 sleep 4
 # Record effective params
 docker exec "$CONTAINER" bash -lc \
@@ -250,13 +259,31 @@ if [[ -n "$PPO_CHASSIS_DIR" ]]; then
   SCALE_ARGS="$SCALE_ARGS --ppo_chassis_dir '$PPO_CHASSIS_DIR'"
 fi
 
-MAX_EXPLORE_ACTIONS="${MAX_EXPLORE_ACTIONS:-20}"
+# ################################
+# Formal MM: 474 explore + 26 init ≤ 500. Historical smoke used 20.
+# ################################
+MAX_EXPLORE_ACTIONS="${MAX_EXPLORE_ACTIONS:-474}"
 # ################################
 # Reverse planning: default C (PPO Hybrid A*). Historical: A|B.
 # ################################
 REVERSE_PLANNING_MODE="${REVERSE_PLANNING_MODE:-C}"
 SCALE_ARGS="$SCALE_ARGS --reverse_planning_mode $REVERSE_PLANNING_MODE"
-echo "[4/4] run real ApexNav episode → $OUT (robot_scale=$ROBOT_SCALE camera_mode=$CAMERA_MODE look_backend=$LOOK_BACKEND exec_backend=$EXEC_BACKEND max_explore=$MAX_EXPLORE_ACTIONS recovery=$BLOCKED_RECOVERY_MODE reverse=$REVERSE_PLANNING_MODE)"
+# ################################
+# VLN adapt: demo frame saves off by default when SKIP_DEMO=1 (not just ffmpeg).
+# ################################
+SKIP_DEMO="${SKIP_DEMO:-1}"
+SAVE_DEMO_FRAMES="${SAVE_DEMO_FRAMES:-0}"
+if [[ "$SKIP_DEMO" == "1" && -z "${SAVE_DEMO_FRAMES_SET:-}" ]]; then
+  SAVE_DEMO_FRAMES="${SAVE_DEMO_FRAMES:-0}"
+fi
+SAVE_DETECTION_FRAMES="${SAVE_DETECTION_FRAMES:-0}"
+ENABLE_SEMANTIC_EVAL="${ENABLE_SEMANTIC_EVAL:-1}"
+MM_VISIBLE_RATIO_MIN="${MM_VISIBLE_RATIO_MIN:-0.001}"
+MM_DISTANCE_MAX_M="${MM_DISTANCE_MAX_M:-1.0}"
+MM_CONFIRM_WINDOW="${MM_CONFIRM_WINDOW:-3}"
+MM_CONFIRM_NEED="${MM_CONFIRM_NEED:-2}"
+SCALE_ARGS="$SCALE_ARGS --save_demo_frames $SAVE_DEMO_FRAMES --save_detection_frames $SAVE_DETECTION_FRAMES --enable_semantic_eval $ENABLE_SEMANTIC_EVAL --mm_visible_ratio_min $MM_VISIBLE_RATIO_MIN --mm_distance_max_m $MM_DISTANCE_MAX_M --mm_confirm_window $MM_CONFIRM_WINDOW --mm_confirm_need $MM_CONFIRM_NEED"
+echo "[4/4] run real ApexNav episode → $OUT (robot_scale=$ROBOT_SCALE camera_mode=$CAMERA_MODE look_backend=$LOOK_BACKEND exec_backend=$EXEC_BACKEND max_steps=$MAX_STEPS max_explore=$MAX_EXPLORE_ACTIONS recovery=$BLOCKED_RECOVERY_MODE reverse=$REVERSE_PLANNING_MODE save_demo_frames=$SAVE_DEMO_FRAMES)"
 # ################################
 # Forward optional experimental chassis-look burst env (default none).
 # ################################
