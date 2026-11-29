@@ -3,7 +3,7 @@
   "frozen_at_local": "2026-11-29T22:20:00+08:00",
   "git_branch": "cursor/habitat-rangercr10-scale070",
   "git_sha_parent": "317054684842540ddb26b5f2a6670317a0a45e60",
-  "git_sha_freeze": "FILL_AFTER_COMMIT",
+  "git_sha_freeze": "2ad1124f0a638291da3b5b4cadfd1c4dde76850b",
   "version_disclosure": "reports/mm_objectnav_1000_v1/VERSION_DISCLOSURE.md",
   "batch_in_flight": {
     "batch_id": "mm_large600_20261129_221053",
