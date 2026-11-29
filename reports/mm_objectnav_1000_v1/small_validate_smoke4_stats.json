@@ -1,0 +1,10 @@
+{
+  "n_input": 4,
+  "n_habitat_ok": 1,
+  "gap_vs_400": 399,
+  "reject_reasons": {
+    "no_reachable_obs_pose": 1,
+    "illegal_pose": 2
+  },
+  "out_list": "reports/mm_objectnav_1000_v1/small_validate_smoke4_out.json"
+}

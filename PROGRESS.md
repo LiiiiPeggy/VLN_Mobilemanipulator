@@ -19,12 +19,11 @@
   **披露**：batch 启动时工作树相对 `3170546` 仍脏；**不能**宣称整个 600 轮对应单一 preexisting SHA。exploration_node 在启动前已编好；启动后禁改共享导航代码。
 - 哈希钉扎：large600 list `63f130fb…`；formal env `b4fff67b…`；PPO `94ffb7af…7ce5`；raise json `68d49848…`。
 
-## 正式跑（进行中）
+## 正式跑（已暂停）
 
-- **大物体 600**：`BATCH_ID=mm_large600_20261129_221053`（不中断、不改参）。  
-  - OUT：`/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1`  
-  - `large_chair_000`：预算 500/474 生效；`metric_version=mm_v1`；`mm_success=false`（`no_confirmed_stop`）；`online_target_confirmed=false`；demo/third 帧数=0；`spawn_status=invalid_initial_penetration`，`sum_moved_m=0`，`termination=planner_action_timeout`（malloc abort rc134）。**单集 spawn 非法，尚未判定为全批系统性错误**——继续观察后续 episode。  
-  - 已进入 `large_chair_001`（同配置 CLI）。
+- **大物体 600**：`BATCH_ID=mm_large600_20261129_221053` **已暂停**（系统性非法起点）。见 `reports/mm_objectnav_1000_v1/LARGE600_PAUSE_SYSTEMIC.md`。  
+  - `large_chair_000`/`001`：均 `invalid_initial_penetration`，**零位移**；配置核验通过（500/474、mm_v1、demo=0、soft030、vis_confirm）。  
+  - 仿真锁已释放。下一步须重采样合法 large 起点后再开正式批（禁止放宽碰撞阈值）。
 - **小物体 400（离线）**：`build_mm_small_starts_offline.py` 已填满 400 个 ObjectNav 起点（`start_position` 无 null）；**尚未** Habitat 合法化 → `gap_vs_400_legal=400`。  
   - small400 SHA `8c3cd9d9…13e6ae`；统一清单（含离线填）`3ddc4a98…fed984f`；large600 哈希未变。  
   - 统计：`reports/mm_objectnav_1000_v1/small_starts_offline_summary.json`（cup 7 景/12 实例 max18；remote 6/12 max15）。  

@@ -1,0 +1,149 @@
+{
+  "name": "small_validate_smoke4",
+  "episodes": [
+    {
+      "id": "small_cup_000",
+      "episode_id": "small_cup_000",
+      "scene_id": "a8BtkwhxdRV",
+      "scene_filter": "a8BtkwhxdRV",
+      "object_category": "cup",
+      "category": "cup",
+      "task_group": "small",
+      "dataset_source": "hm3d_semantic_small_v1",
+      "semantic_id_hint_eval_only": 597,
+      "label_name": "mug",
+      "floor_id": 5,
+      "start_position": [
+        0.92878,
+        -1.80919,
+        1.57689
+      ],
+      "start_rotation": [
+        0.0,
+        0.89838,
+        0.0,
+        -0.43922
+      ],
+      "random_seed": 20261129,
+      "min_start_dist_m": 2.0,
+      "shortfall_note": null,
+      "start_source": "objectnav_v2_start",
+      "start_source_episode_id": "2",
+      "horiz_dist_to_hint_m": 6.0556,
+      "validation_status": "pending_habitat",
+      "validation_pending": [
+        "ranger_cr10_pose_legal",
+        "first_frame_invisible_after_raise",
+        "reachable_mm_obs_pose"
+      ]
+    },
+    {
+      "id": "small_bowl_000",
+      "episode_id": "small_bowl_000",
+      "scene_id": "q5QZSEeHe5g",
+      "scene_filter": "q5QZSEeHe5g",
+      "object_category": "bowl",
+      "category": "bowl",
+      "task_group": "small",
+      "dataset_source": "hm3d_semantic_small_v1",
+      "semantic_id_hint_eval_only": 759,
+      "label_name": "bowl",
+      "floor_id": 5,
+      "start_position": [
+        6.36026,
+        0.05388,
+        1.10279
+      ],
+      "start_rotation": [
+        0.0,
+        0.9921,
+        0.0,
+        0.12548
+      ],
+      "random_seed": 20261129,
+      "min_start_dist_m": 2.0,
+      "shortfall_note": null,
+      "start_source": "objectnav_v2_start",
+      "start_source_episode_id": "3",
+      "horiz_dist_to_hint_m": 2.5162,
+      "validation_status": "pending_habitat",
+      "validation_pending": [
+        "ranger_cr10_pose_legal",
+        "first_frame_invisible_after_raise",
+        "reachable_mm_obs_pose"
+      ]
+    },
+    {
+      "id": "small_remote_000",
+      "episode_id": "small_remote_000",
+      "scene_id": "ziup5kvtCCR",
+      "scene_filter": "ziup5kvtCCR",
+      "object_category": "remote",
+      "category": "remote",
+      "task_group": "small",
+      "dataset_source": "hm3d_semantic_small_v1",
+      "semantic_id_hint_eval_only": 156,
+      "label_name": "remote control",
+      "floor_id": 1,
+      "start_position": [
+        -3.3509,
+        0.02122,
+        1.03723
+      ],
+      "start_rotation": [
+        0.0,
+        0.47401,
+        0.0,
+        0.88052
+      ],
+      "random_seed": 20261129,
+      "min_start_dist_m": 2.0,
+      "shortfall_note": null,
+      "start_source": "objectnav_v2_start",
+      "start_source_episode_id": "2",
+      "horiz_dist_to_hint_m": 6.2684,
+      "validation_status": "pending_habitat",
+      "validation_pending": [
+        "ranger_cr10_pose_legal",
+        "first_frame_invisible_after_raise",
+        "reachable_mm_obs_pose"
+      ]
+    },
+    {
+      "id": "small_bottle_000",
+      "episode_id": "small_bottle_000",
+      "scene_id": "7MXmsvcQjpJ",
+      "scene_filter": "7MXmsvcQjpJ",
+      "object_category": "bottle",
+      "category": "bottle",
+      "task_group": "small",
+      "dataset_source": "hm3d_semantic_small_v1",
+      "semantic_id_hint_eval_only": 389,
+      "label_name": "bottle of detergent",
+      "floor_id": 2,
+      "start_position": [
+        2.79494,
+        1.32964,
+        -3.44854
+      ],
+      "start_rotation": [
+        0.0,
+        0.04428,
+        0.0,
+        0.99902
+      ],
+      "random_seed": 20261129,
+      "min_start_dist_m": 2.0,
+      "shortfall_note": null,
+      "start_source": "objectnav_v2_start",
+      "start_source_episode_id": "4",
+      "horiz_dist_to_hint_m": 4.9887,
+      "validation_status": "pending_habitat",
+      "validation_pending": [
+        "ranger_cr10_pose_legal",
+        "first_frame_invisible_after_raise",
+        "reachable_mm_obs_pose"
+      ]
+    }
+  ]
+}

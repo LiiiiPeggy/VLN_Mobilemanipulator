@@ -1409,3 +1409,14 @@
 - 版本披露：`reports/mm_objectnav_1000_v1/VERSION_DISCLOSURE.md`；不得宣称全批单一 preexisting SHA。
 - chair_000：invalid_initial_penetration + 全阻 + planner_action_timeout；配置核验通过（500/474、mm_v1、demo=0）。
 - 持锁期间禁改共享导航；小物体起点离线构建不占仿真。
+
+## 2026-11-29 — large600 系统性非法起点暂停
+
+**现象**：`large_chair_000/001` 均为 `invalid_initial_penetration`，零位移；不是 STOP/MM-SR 配置错误。
+
+**决策**：暂停 `mm_large600_20261129_221053`，释放仿真锁。禁止放宽碰撞阈值凑数。
+
+**小物体**：ObjectNav 起点离线 400 已填满；Habitat 4 条冒烟 1 通过 / 2 非法构型 / 1 无可达观察位。全量 400 Habitat 验证进行中。
+
+**相关**：`reports/mm_objectnav_1000_v1/LARGE600_PAUSE_SYSTEMIC.md`
+

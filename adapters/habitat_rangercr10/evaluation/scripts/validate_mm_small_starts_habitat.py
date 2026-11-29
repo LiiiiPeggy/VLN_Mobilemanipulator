@@ -5,14 +5,11 @@
 """Validate offline ObjectNav-start candidates for small-object episodes.
 
 Checks (GT / sim offline only — never fed to the online navigator):
-  1) Ranger+CR10 initial pose legal (probe + report_initial_penetration)
-  2) After PPO raise pose (ARM from raise json / ARM_APEXNAV_INIT), first EE
-     frame must NOT see the hint semantic id (visible_ratio < MM threshold)
-  3) At least one navmesh-snapped pose within MM distance band facing the
-     instance center with clear footprint (reachable obs proxy)
+  1) Ranger+CR10 (0.7×) initial pose legal (probe + report_initial_penetration)
+  2) After raise/look_level arm, first EE frame must NOT see hint semantic id
+  3) At least one navmesh-snapped clear pose in MM distance band with path
 
-Refuses to start if /home/ubuntu/locomani/_sim_host_run.lock is held by
-another owner (e.g. mm_large600_*). Run only when large600 releases the lock.
+Refuses to start if /home/ubuntu/locomani/_sim_host_run.lock is held.
 """
 
 from __future__ import annotations
@@ -25,15 +22,18 @@ import sys
 import time
 from collections import Counter
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "adapters/habitat_rangercr10"))
 
 LOCK_PATH = Path("/home/ubuntu/locomani/_sim_host_run.lock")
-MIN_DIST_M = 2.0
 OBS_RADII = (0.55, 0.75, 0.95)
 N_ANGLES = 8
+HM3D_DATASET_CFG = (
+    "/media/ubuntu/D/VLN_shared/datasets/scene_datasets/hm3d/"
+    "hm3d_annotated_basis.scene_dataset_config.json"
+)
 
 
 def _lock_owner() -> Optional[str]:
@@ -50,7 +50,7 @@ def _acquire_lock(owner: str) -> None:
         raise SystemExit(
             f"sim lock held — refuse Habitat validation.\n"
             f"lock={LOCK_PATH}\ncontent={_lock_owner()}\n"
-            f"Queue behind large600; do not interrupt."
+            f"Queue behind other jobs; do not interrupt."
         )
     LOCK_PATH.write_text(
         f"owner={owner} host=ubun pid={os.getpid()} "
@@ -68,26 +68,6 @@ def _release_lock(owner: str) -> None:
 
 def _horiz(a, b) -> float:
     return math.hypot(float(a[0]) - float(b[0]), float(a[2]) - float(b[2]))
-
-
-def _quat_to_yaw(q: List[float]) -> float:
-    # Habitat quaternion [x,y,z,w]; yaw about +Y
-    import numpy as np
-
-    x, y, z, w = [float(v) for v in q]
-    # yaw from quaternion (y-up)
-    siny_cosp = 2.0 * (w * y + x * z)
-    cosy_cosp = 1.0 - 2.0 * (y * y + z * z)
-    # Actually habitat agent rotation often [0, sy, 0, cy] for yaw about Y
-    # Prefer atan2 of forward projected.
-    # For [x,y,z,w] with x=z=0: yaw = 2*atan2(y,w) is wrong for hab.
-    # Use rotation matrix column.
-    R00 = 1 - 2 * (y * y + z * z)
-    R02 = 2 * (x * z + w * y)
-    # Habitat forward is -Z in some frames; kinematic uses atan2(sin,cos)=atan2(R02?,)
-    # Match existing: yaw such that forward=(sin yaw, cos yaw) in xz
-    # From quat [0, sy, 0, cy]: sin=2*w*y? For [0,s,0,c]: forward z = c^2-s^2, x=2sc
-    return math.atan2(2 * (w * y + x * z), 1 - 2 * (y * y + z * z))
 
 
 def main() -> int:
@@ -110,16 +90,14 @@ def main() -> int:
         default=ROOT / "reports/mm_objectnav_1000_v1/small_starts_habitat_stats.json",
     )
     ap.add_argument("--gpu", type=int, default=0)
+    ap.add_argument("--robot_scale", type=float, default=0.7)
     ap.add_argument("--limit", type=int, default=0, help="0=all; >0 smoke subset")
     ap.add_argument("--owner", type=str, default="mm_small_starts_validate")
-    ap.add_argument("--force_lock", action="store_true", help="dangerous; unused by default")
+    ap.add_argument("--force_lock", action="store_true")
     args = ap.parse_args()
 
     if not args.force_lock:
         _acquire_lock(args.owner)
-    else:
-        print("[warn] --force_lock set; not recommended during large600")
-
     try:
         return _run(args)
     finally:
@@ -127,45 +105,10 @@ def main() -> int:
             _release_lock(args.owner)
 
 
-def _run(args: argparse.Namespace) -> int:
-    import numpy as np
-
+def _load_arm_q() -> List[float]:
     from src.constants import ARM_APEXNAV_INIT
-    from src.execution_collision import report_initial_penetration
-    from src.observation_metrics import observation_metrics
-    from src.spawn_utils import probe_pose_clearance
-    from experiments.tabletop_views.catalog import _load_semantic_only  # type: ignore
 
-    doc = json.loads(args.list.read_text())
-    eps = list(doc.get("episodes") or [])
-    if args.limit and args.limit > 0:
-        eps = eps[: int(args.limit)]
-
-    # Load raise arm if available
-    raise_json = Path(
-        os.environ.get(
-            "PPO_RAISE_JSON",
-            "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_raise_stage410d_z040.json",
-        )
-    )
-    arm_q = list(ARM_APEXNAV_INIT)
-    if raise_json.exists():
-        try:
-            rj = json.loads(raise_json.read_text())
-            # common keys
-            for k in ("arm_q", "q", "joint_positions", "look_level_arm_q"):
-                if isinstance(rj.get(k), list) and len(rj[k]) >= 6:
-                    arm_q = [float(x) for x in rj[k][:6]]
-                    break
-            # bundle-style nested
-            if "arm_q" not in rj and "final" in rj and isinstance(rj["final"], dict):
-                fq = rj["final"].get("arm_q")
-                if fq:
-                    arm_q = [float(x) for x in fq[:6]]
-        except Exception:
-            pass
-
-    # Prefer look_level from look bundle if present
+    arm_q = [float(x) for x in ARM_APEXNAV_INIT]
     look_dir = Path(
         os.environ.get(
             "PPO_LOOK_DIR",
@@ -176,13 +119,65 @@ def _run(args: argparse.Namespace) -> int:
     if ll.exists():
         try:
             ld = json.loads(ll.read_text())
-            aq = ld.get("arm_q") or ld.get("q")
+            aq = ld.get("arm_q") or ld.get("q") or ld.get("look_level_arm_q")
             if aq and len(aq) >= 6:
-                arm_q = [float(x) for x in aq[:6]]
+                return [float(x) for x in aq[:6]]
         except Exception:
             pass
+    # bundle_summary may embed look_level_arm_q
+    bs = look_dir / "bundle_summary.json"
+    if bs.exists():
+        try:
+            bd = json.loads(bs.read_text())
+            aq = bd.get("look_level_arm_q")
+            if aq and len(aq) >= 6:
+                return [float(x) for x in aq[:6]]
+        except Exception:
+            pass
+    return arm_q
 
-    reject = Counter()
+
+def _instance_center(env, semantic_id: int) -> Optional[List[float]]:
+    import numpy as np
+
+    try:
+        # Force AABB populate
+        env.observe_ee_only()
+        ss = env.sim.semantic_scene
+        for o in ss.objects or []:
+            if o is None:
+                continue
+            try:
+                sid = int(o.semantic_id)
+            except Exception:
+                continue
+            if sid != int(semantic_id):
+                continue
+            c = np.asarray(o.aabb.center, dtype=np.float64)
+            return [float(c[0]), float(c[1]), float(c[2])]
+    except Exception:
+        return None
+    return None
+
+
+def _run(args: argparse.Namespace) -> int:
+    import habitat_sim
+    import numpy as np
+
+    from experiments.tabletop_views.paths import scene_basis_glb
+    from src.apexnav_real_episode import hab_quat_yaw
+    from src.execution_collision import report_initial_penetration
+    from src.kinematic_demo import RangerCr10KinematicEnv
+    from src.observation_metrics import observation_metrics
+    from src.spawn_utils import probe_pose_clearance
+
+    doc = json.loads(args.list.read_text())
+    eps = list(doc.get("episodes") or [])
+    if args.limit and args.limit > 0:
+        eps = eps[: int(args.limit)]
+
+    arm_q = _load_arm_q()
+    reject: Counter = Counter()
     validated: List[dict] = []
     env = None
     cur_scene = None
@@ -192,9 +187,7 @@ def _run(args: argparse.Namespace) -> int:
         rot = e.get("start_rotation")
         scene = e.get("scene_filter")
         sid = e.get("semantic_id_hint_eval_only")
-        center = None
-        # center from catalog optional
-        if pos is None or rot is None:
+        if pos is None or rot is None or scene is None or sid is None:
             reject["null_start"] += 1
             e2 = dict(e)
             e2["validation_status"] = "reject_null_start"
@@ -207,34 +200,19 @@ def _run(args: argparse.Namespace) -> int:
                     env.close()
                 except Exception:
                     pass
-            env = _load_semantic_only(scene, gpu=int(args.gpu))
+            glb = str(scene_basis_glb(scene))
+            env = RangerCr10KinematicEnv(
+                scene=glb,
+                gpu_device_id=int(args.gpu),
+                robot_scale=float(args.robot_scale),
+                enable_semantic=True,
+                scene_dataset_config=HM3D_DATASET_CFG,
+            )
             cur_scene = scene
+            print(f"[scene] {scene}")
 
         assert env is not None
-        # Resolve instance center from semantic scene
-        center = None
-        try:
-            for obj in env.sim.semantic_scene.objects:
-                if obj is None:
-                    continue
-                if int(obj.id.split("_")[-1]) == int(sid) or int(getattr(obj, "semantic_id", -1)) == int(sid):
-                    # aabb center
-                    ab = obj.aabb
-                    c = ab.center
-                    center = [float(c[0]), float(c[1]), float(c[2])]
-                    break
-        except Exception as ex:
-            reject["semantic_center_fail"] += 1
-            e2 = dict(e)
-            e2["validation_status"] = "reject_semantic_center"
-            e2["validation_error"] = str(ex)
-            validated.append(e2)
-            continue
-        if center is None:
-            # fallback: keep horiz check skipped for obs, still pose checks
-            reject["semantic_id_missing"] += 1
-
-        yaw = _quat_to_yaw(rot)
+        yaw = float(hab_quat_yaw(rot))
         x, y, z = float(pos[0]), float(pos[1]), float(pos[2])
         try:
             probe = probe_pose_clearance(env, x, z, yaw, floor_y=y, arm_q=arm_q)
@@ -247,16 +225,16 @@ def _run(args: argparse.Namespace) -> int:
             validated.append(e2)
             continue
 
-        if not probe.get("ok") or pen.get("initial_penetration"):
+        if (not probe.get("ok")) or bool(pen.get("initial_penetration")):
             reject["illegal_pose"] += 1
             e2 = dict(e)
             e2["validation_status"] = "reject_illegal_pose"
-            e2["probe_ok"] = probe.get("ok")
-            e2["initial_penetration"] = pen.get("initial_penetration")
+            e2["probe_ok"] = bool(probe.get("ok"))
+            e2["initial_penetration"] = bool(pen.get("initial_penetration"))
             validated.append(e2)
             continue
 
-        # First-frame invisibility (category-level: any same-class id counts as visible)
+        # First-frame invisibility for hint instance
         try:
             obs = env.observe_ee_only()
             sem = obs.get("ee_semantic")
@@ -267,8 +245,7 @@ def _run(args: argparse.Namespace) -> int:
                 e2["validation_status"] = "reject_no_semantic_sensor"
                 validated.append(e2)
                 continue
-            # Build mask for hint id OR any object of same category — use hint only for strict start
-            mask = sem.astype(np.int64) == int(sid)
+            mask = np.asarray(sem).astype(np.int64) == int(sid)
             met = observation_metrics(mask, depth)
             if met.get("visible_ok"):
                 reject["first_frame_visible"] += 1
@@ -285,11 +262,11 @@ def _run(args: argparse.Namespace) -> int:
             validated.append(e2)
             continue
 
-        # Reachable MM obs pose proxy
+        center = _instance_center(env, int(sid))
         obs_ok = False
         obs_pose = None
-        if center is not None and env.sim.pathfinder is not None and env.sim.pathfinder.is_loaded:
-            pf = env.sim.pathfinder
+        pf = env.sim.pathfinder
+        if center is not None and pf is not None and pf.is_loaded:
             cx, cy, cz = center
             for r in OBS_RADII:
                 for k in range(N_ANGLES):
@@ -314,35 +291,34 @@ def _run(args: argparse.Namespace) -> int:
                         open_ = report_initial_penetration(env)
                     except Exception:
                         continue
-                    if op.get("ok") and not open_.get("initial_penetration"):
-                        # path exists from start?
-                        try:
-                            path = habitat_path = None
-                            import habitat_sim
-
-                            path = habitat_sim.ShortestPath()
-                            path.requested_start = np.array([x, y, z], dtype=np.float32)
-                            path.requested_end = np.array(
-                                [float(snapped[0]), float(snapped[1]), float(snapped[2])],
-                                dtype=np.float32,
-                            )
-                            found = pf.find_path(path)
-                        except Exception:
-                            found = True  # soft: clearance-only
-                        if found:
-                            obs_ok = True
-                            obs_pose = {
-                                "position": [
-                                    float(snapped[0]),
-                                    float(snapped[1]),
-                                    float(snapped[2]),
-                                ],
-                                "yaw": oyaw,
-                                "radius_m": r,
-                            }
-                            break
+                    if not op.get("ok") or open_.get("initial_penetration"):
+                        continue
+                    try:
+                        path = habitat_sim.ShortestPath()
+                        path.requested_start = np.array([x, y, z], dtype=np.float32)
+                        path.requested_end = np.array(
+                            [float(snapped[0]), float(snapped[1]), float(snapped[2])],
+                            dtype=np.float32,
+                        )
+                        found = bool(pf.find_path(path))
+                    except Exception:
+                        found = True
+                    if found:
+                        obs_ok = True
+                        obs_pose = {
+                            "position": [
+                                float(snapped[0]),
+                                float(snapped[1]),
+                                float(snapped[2]),
+                            ],
+                            "yaw": oyaw,
+                            "radius_m": r,
+                        }
+                        break
                 if obs_ok:
                     break
+        else:
+            reject["semantic_center_missing"] += 1
 
         if not obs_ok:
             reject["no_reachable_obs_pose"] += 1
@@ -351,7 +327,6 @@ def _run(args: argparse.Namespace) -> int:
             validated.append(e2)
             continue
 
-        # Pass
         e2 = dict(e)
         e2["validation_status"] = "habitat_ok"
         e2["validation_pending"] = []
@@ -359,9 +334,9 @@ def _run(args: argparse.Namespace) -> int:
         if center is not None:
             e2["horiz_dist_to_hint_m"] = round(_horiz(pos, center), 4)
         validated.append(e2)
-        if (i + 1) % 10 == 0:
-            print(f"[progress] {i+1}/{len(eps)} ok_so_far="
-                  f"{sum(1 for v in validated if v.get('validation_status')=='habitat_ok')}")
+        if (i + 1) % 5 == 0:
+            n_ok = sum(1 for v in validated if v.get("validation_status") == "habitat_ok")
+            print(f"[progress] {i+1}/{len(eps)} habitat_ok={n_ok} reject={dict(reject)}")
 
     if env is not None:
         try:
