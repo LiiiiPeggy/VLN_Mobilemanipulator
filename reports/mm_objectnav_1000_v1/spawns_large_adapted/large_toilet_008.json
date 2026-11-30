@@ -1,0 +1,37 @@
+{
+  "spawn": {
+    "x": -7.37066,
+    "z": -3.19502,
+    "yaw": -3.039489186540853,
+    "floor_y": 3.33651,
+    "base_y": 3.64583090171814,
+    "adapted_episode": false,
+    "ok": true,
+    "offset_from_episode_m": 0.0,
+    "arm_q_used": [
+      0.2645583850472145,
+      0.3174832537076751,
+      -1.8185084527513258,
+      -1.6109017903815641,
+      -1.286388091422162,
+      0.03989165155717931
+    ],
+    "spawn_source": "original_objectnav",
+    "initial_penetration": false
+  },
+  "original_start_position": [
+    -7.37066,
+    3.33651,
+    -3.19502
+  ],
+  "original_start_rotation": [
+    0,
+    0.9987,
+    0,
+    -0.05103
+  ],
+  "episode_id": "4",
+  "scene_filter": "DYehNKdT76V",
+  "object_category": "toilet",
+  "raise_json": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_raise_stage410d_z040.json"
+}

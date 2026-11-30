@@ -158,9 +158,25 @@ def find_adapted_start(
         if not math.isfinite(float(up.get("up_dot_hab_y") or 0.0)):
             d["ok"] = False
         if d["ok"]:
-            ok_pool.append(d)
-            if not prefer_open_clearance:
-                break
+            # ################################
+            # VLN adapt: probe ok ≠ legal; require report_initial_penetration clear
+            # with the same arm_q (PPO raise / look_level) before accepting.
+            # ################################
+            try:
+                from .execution_collision import report_initial_penetration
+
+                pen = report_initial_penetration(env)
+                d["initial_penetration"] = bool(pen.get("initial_penetration"))
+                if d["initial_penetration"]:
+                    d["ok"] = False
+                else:
+                    ok_pool.append(d)
+                    if not prefer_open_clearance:
+                        break
+            except Exception:
+                ok_pool.append(d)
+                if not prefer_open_clearance:
+                    break
         if best_fallback is None or d["contacts"] < best_fallback["contacts"]:
             best_fallback = d
 

@@ -1,0 +1,20 @@
+{
+  "n_input": 600,
+  "n_habitat_ok": 553,
+  "n_original_ok": 370,
+  "n_adapted_ok": 183,
+  "n_failed": 47,
+  "gap_vs_600": 47,
+  "reject_or_status": {
+    "original_ok": 370,
+    "adapted_ok": 183,
+    "adapt_failed_penetration_or_probe": 47
+  },
+  "out_list": "adapters/habitat_rangercr10/evaluation/lists/mm_objectnav_1000_v1_large600_adapted.json",
+  "out_list_sha256": "0a4023bc724888b159e2376e76b356b274d902d57da602bd40a0540f6d33c581",
+  "raise_json": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_raise_stage410d_z040.json",
+  "raise_json_sha256": "68d49848eb49df4cb0b20b1becdd1f375a6041972a7a41fd2d8147b20db06a5b",
+  "robot_scale": 0.7,
+  "ok_only_path": "adapters/habitat_rangercr10/evaluation/lists/mm_objectnav_1000_v1_large600_adapted_ok_only.json",
+  "ok_only_sha256": "e4fee140dc71afcdf1dbb728b0336c3be334a4185ee8fcae4e80f1ee84bfa6b7"
+}

@@ -1,0 +1,37 @@
+{
+  "spawn": {
+    "x": -5.2247,
+    "z": -2.59347,
+    "yaw": -1.3187431775484695,
+    "floor_y": 0.03086,
+    "base_y": 0.340180826741457,
+    "adapted_episode": false,
+    "ok": true,
+    "offset_from_episode_m": 0.0,
+    "arm_q_used": [
+      0.2645583850472145,
+      0.3174832537076751,
+      -1.8185084527513258,
+      -1.6109017903815641,
+      -1.286388091422162,
+      0.03989165155717931
+    ],
+    "spawn_source": "original_objectnav",
+    "initial_penetration": false
+  },
+  "original_start_position": [
+    -5.2247,
+    0.03086,
+    -2.59347
+  ],
+  "original_start_rotation": [
+    0,
+    0.61262,
+    0,
+    -0.79038
+  ],
+  "episode_id": "0",
+  "scene_filter": "Nfvxx8J5NCo",
+  "object_category": "sofa",
+  "raise_json": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_raise_stage410d_z040.json"
+}

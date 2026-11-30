@@ -600,6 +600,24 @@ class ApexNavRangerBridge:
             ee = self.env.observe_ee_only() if self.env is not None else {}
             if ee.get("ee_semantic") is not None:
                 np.save(ev / "stop_ee_semantic.npy", np.asarray(ee["ee_semantic"]))
+            # ################################
+            # VLN adapt: freeze third-person + map panel at the true STOP pose
+            # (no extra chassis/arm motion). Always for success evidence.
+            # ################################
+            try:
+                if self.env is not None:
+                    Image.fromarray(self.env.observe_third_only()[..., :3]).save(
+                        ev / "stop_third.png"
+                    )
+            except Exception:
+                pass
+            try:
+                # Reuse last composed demo frame if present; else skip.
+                demo_last = self.out / "demo" / "last_compose.png"
+                if demo_last.is_file():
+                    Image.open(demo_last).save(ev / "stop_compose.png")
+            except Exception:
+                pass
             (ev / "stop_meta.json").write_text(
                 json.dumps(
                     {
@@ -1080,6 +1098,19 @@ class ApexNavRangerBridge:
             yaw = hab_quat_yaw(ep["start_rotation"])
             # Habitat ObjectNav start_position y ≈ navmesh floor
             floor_y = float(sp[1])
+            # ################################
+            # VLN adapt: adapt/search with PPO raise final arm (formal z040), not
+            # ARM_APEXNAV_INIT alone — raise is what runs before explore.
+            # ################################
+            spawn_arm_q = list(ARM_APEXNAV_INIT)
+            _raise_path = getattr(args, "ppo_raise_json", "") or ""
+            if _raise_path and Path(_raise_path).is_file():
+                try:
+                    _rq = json.loads(Path(_raise_path).read_text()).get("arm_q_final")
+                    if _rq and len(_rq) >= 6:
+                        spawn_arm_q = [float(x) for x in _rq[:6]]
+                except Exception:
+                    pass
             force_spawn = getattr(args, "force_spawn_json", "") or ""
             if force_spawn and Path(force_spawn).is_file():
                 # ################################
@@ -1123,7 +1154,11 @@ class ApexNavRangerBridge:
                 spawn["wheels"] = self.env.wheel_link_heights()
             else:
                 spawn = find_adapted_start(
-                    self.env, (float(sp[0]), float(sp[2])), yaw, floor_y=floor_y
+                    self.env,
+                    (float(sp[0]), float(sp[2])),
+                    yaw,
+                    floor_y=floor_y,
+                    arm_q=spawn_arm_q,
                 )
                 spawn["robot_scale"] = float(self.env.robot_scale)
                 spawn["scale_tag"] = self.env.scale_tag
@@ -1358,6 +1393,19 @@ class ApexNavRangerBridge:
             (self.out / "initial_penetration.json").write_text(json.dumps(init_pen, indent=2))
             self._camera_mode_meta = cam_mode_meta
             self._initial_penetration = init_pen
+            # ################################
+            # VLN adapt: illegal full-robot spawn → abort immediately (no blocked burn).
+            # Do not enlarge contact tolerance to clear invalid starts.
+            # ################################
+            if bool(init_pen.get("initial_penetration")):
+                self.termination = "invalid_initial_penetration"
+                (self.out / "SPAWN_ABORT.txt").write_text(
+                    "initial_penetration=true after PPO raise / camera init; "
+                    "abort before explore (no full-block action burn).\n"
+                )
+                raise RuntimeError(
+                    "INVALID_INITIAL_PENETRATION: abort before explore"
+                )
 
             # ################################
             # Pass episode floor_y so ROS Z = AGL for ApexNav map_ros height filter.

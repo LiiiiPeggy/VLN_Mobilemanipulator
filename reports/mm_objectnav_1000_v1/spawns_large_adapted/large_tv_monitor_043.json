@@ -1,0 +1,37 @@
+{
+  "spawn": {
+    "x": 4.93812,
+    "z": -4.82495,
+    "yaw": 1.647944652858356,
+    "floor_y": -0.00098,
+    "base_y": 0.3083407972407341,
+    "adapted_episode": false,
+    "ok": true,
+    "offset_from_episode_m": 0.0,
+    "arm_q_used": [
+      0.2645583850472145,
+      0.3174832537076751,
+      -1.8185084527513258,
+      -1.6109017903815641,
+      -1.286388091422162,
+      0.03989165155717931
+    ],
+    "spawn_source": "original_objectnav",
+    "initial_penetration": false
+  },
+  "original_start_position": [
+    4.93812,
+    -0.00098,
+    -4.82495
+  ],
+  "original_start_rotation": [
+    0,
+    0.73385,
+    0,
+    0.67931
+  ],
+  "episode_id": "3",
+  "scene_filter": "h1zeeAwLh9Z",
+  "object_category": "tv_monitor",
+  "raise_json": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_raise_stage410d_z040.json"
+}

@@ -1,0 +1,39 @@
+{
+  "spawn": {
+    "x": -5.198740005493164,
+    "z": 8.94789981842041,
+    "yaw": 2.9931182535230074,
+    "floor_y": 0.01494,
+    "base_y": 0.3242607877767086,
+    "adapted_episode": true,
+    "ok": true,
+    "offset_from_episode_m": 0.4000000054932057,
+    "arm_q_used": [
+      0.2645583850472145,
+      0.3174832537076751,
+      -1.8185084527513258,
+      -1.6109017903815641,
+      -1.286388091422162,
+      0.03989165155717931
+    ],
+    "spawn_source": "navmesh_neighborhood",
+    "initial_penetration": false,
+    "nav_clearance_m": 0.48791882395744324,
+    "contacts": 7
+  },
+  "original_start_position": [
+    -4.79874,
+    0.01494,
+    8.9479
+  ],
+  "original_start_rotation": [
+    0,
+    0.99725,
+    0,
+    0.07417
+  ],
+  "episode_id": "2",
+  "scene_filter": "mv2HUxq3B53",
+  "object_category": "plant",
+  "raise_json": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_raise_stage410d_z040.json"
+}

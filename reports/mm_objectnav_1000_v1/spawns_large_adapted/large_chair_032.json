@@ -1,0 +1,37 @@
+{
+  "spawn": {
+    "x": -9.10168,
+    "z": 2.2742,
+    "yaw": -2.884563075057483,
+    "floor_y": 3.07216,
+    "base_y": 3.3814807199478145,
+    "adapted_episode": false,
+    "ok": true,
+    "offset_from_episode_m": 0.0,
+    "arm_q_used": [
+      0.2645583850472145,
+      0.3174832537076751,
+      -1.8185084527513258,
+      -1.6109017903815641,
+      -1.286388091422162,
+      0.03989165155717931
+    ],
+    "spawn_source": "original_objectnav",
+    "initial_penetration": false
+  },
+  "original_start_position": [
+    -9.10168,
+    3.07216,
+    2.2742
+  ],
+  "original_start_rotation": [
+    0,
+    0.99175,
+    0,
+    -0.12816
+  ],
+  "episode_id": "3",
+  "scene_filter": "cvZr5TUy5C5",
+  "object_category": "chair",
+  "raise_json": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_raise_stage410d_z040.json"
+}

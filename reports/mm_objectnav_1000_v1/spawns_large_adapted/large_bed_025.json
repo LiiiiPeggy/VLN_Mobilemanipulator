@@ -1,0 +1,39 @@
+{
+  "spawn": {
+    "x": 2.4782872200012207,
+    "z": -0.7949227094650269,
+    "yaw": -2.2659068736549384,
+    "floor_y": 3.44071,
+    "base_y": 3.7500307173728946,
+    "adapted_episode": true,
+    "ok": true,
+    "offset_from_episode_m": 0.4000000456186918,
+    "arm_q_used": [
+      0.2645583850472145,
+      0.3174832537076751,
+      -1.8185084527513258,
+      -1.6109017903815641,
+      -1.286388091422162,
+      0.03989165155717931
+    ],
+    "spawn_source": "navmesh_neighborhood",
+    "initial_penetration": false,
+    "nav_clearance_m": 0.4287897050380707,
+    "contacts": 2
+  },
+  "original_start_position": [
+    2.76113,
+    3.44071,
+    -0.51208
+  ],
+  "original_start_rotation": [
+    0,
+    0.90567,
+    0,
+    -0.42399
+  ],
+  "episode_id": "2",
+  "scene_filter": "LT9Jq6dN3Ea",
+  "object_category": "bed",
+  "raise_json": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_raise_stage410d_z040.json"
+}
