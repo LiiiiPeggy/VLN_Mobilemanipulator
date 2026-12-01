@@ -474,13 +474,14 @@ class RangerCr10KinematicEnv:
         """Follow cam behind-above robot; pull in / raise if eye would be in geometry."""
         # ################################
         # Scale look target with robot_scale so 0.7× proxy remains framed.
+        # Prefer closer mounts first + line-of-sight so robot stays in Demo frame
+        # (distant navmesh-clear eyes often sit in adjacent rooms → robot occluded).
         # ################################
         look_height = float(look_height) * float(self.robot_scale)
         fwd = mn.Vector3(math.sin(self.base_yaw), 0.0, math.cos(self.base_yaw))
         base = mn.Vector3(*self.base_xyz)
         target = base + mn.Vector3(0.0, look_height, 0.0)
         # ################################
-        # Prefer clear navmesh under eye; also try higher mounts to clear furniture.
         # Demo-only; never used for ApexNav EE / planner inputs.
         # ################################
         pf = None
@@ -511,19 +512,48 @@ class RangerCr10KinematicEnv:
                 pass
             return True
 
+        def _los_ok(cand: mn.Vector3) -> bool:
+            # ################################
+            # Require mostly clear eye→target so Ranger+CR10 is not behind a wall.
+            # ################################
+            try:
+                delta = target - cand
+                dist_t = float(delta.length())
+                if dist_t < 1e-3:
+                    return False
+                direction = delta.normalized()
+                hit = self.sim.cast_ray(
+                    habitat_sim.geo.Ray(cand, direction), max_distance=dist_t
+                )
+                if not getattr(hit, "has_hit", False):
+                    return True
+                # Allow hits very near the robot (mesh) — reject earlier walls.
+                return float(hit.ray.distance) >= dist_t * 0.72
+            except Exception:
+                return True
+
         eye = None
-        for h_off in (height, height + 0.5, height + 0.9, 1.6):
-            for trial in (dist, 2.8, 2.2, 1.8, min_dist):
+        # Closer first: keep robot large and reduce adjacent-room framing.
+        trial_dists = (2.2, 2.8, 1.8, dist, min_dist, 4.2)
+        for h_off in (height, height + 0.5, height + 0.9, 1.6, 2.8):
+            for trial in trial_dists:
                 if trial < min_dist or trial > max_dist:
                     continue
                 cand = base - fwd * float(trial) + mn.Vector3(0.0, float(h_off), 0.0)
-                if _clear(cand):
+                if _clear(cand) and _los_ok(cand):
                     eye = cand
                     break
             if eye is not None:
                 break
         if eye is None:
-            eye = base - fwd * min_dist + mn.Vector3(0.0, height + 0.6, 0.0)
+            # Elevated close fallback even if navmesh snap fails (still look at robot).
+            for trial in (1.6, 2.0, 2.5):
+                cand = base - fwd * float(trial) + mn.Vector3(0.0, height + 0.8, 0.0)
+                if _los_ok(cand):
+                    eye = cand
+                    break
+            if eye is None:
+                eye = base - fwd * min_dist + mn.Vector3(0.0, height + 0.6, 0.0)
         return mn.Matrix4.look_at(eye, target, mn.Vector3(0.0, 1.0, 0.0))
 
     def observe_ee_only(self) -> Dict[str, np.ndarray]:

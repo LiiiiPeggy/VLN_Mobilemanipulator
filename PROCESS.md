@@ -1420,3 +1420,23 @@
 
 **相关**：`reports/mm_objectnav_1000_v1/LARGE600_PAUSE_SYSTEMIC.md`
 
+## 2026-12-01 — Demo/STOP 修复 + large600_final 正式启动
+
+**模块**：Demo 渲染 / 视觉确认 STOP 握手 / MM-SR 证据 / 起点补齐
+
+**问题**：
+- 第三人称看不到完整 Ranger+CR10；四宫格风险。
+- plant_011：在线确认≥2 次仍未 `target_confirmed_stop`（hybrid 覆盖 STOP）。
+- STOP 证据缺失 → `mm_success=null`。
+- 合法起点 553/600，缺口 47。
+
+**操作**：
+- 恢复 16:9 第三人称+EE+地图；第三人称 LoS/近距跟随。
+- `online_confirmed_force_stop` + scheme_C 尊重 STOP/清 pending；`SAVE_STOP_EVIDENCE` 与 Demo 帧分离。
+- `fill_mm_large_starts_gap.py` 补齐 47 → `mm_objectnav_1000_v1_large600_final.json`。
+- 冒烟获 ≥5 真实 `mm_success`（plant/tv/chair/bed）。
+
+**实测**：正式批 `mm_large600_final_v1_20261201_104108` 已启动（OUT 在 D 盘 smoke6/formal600_*）。
+
+**相关**：`reports/mm_objectnav_1000_v1/smoke6_panels/`；`…/mm_large600_final_v1_20261201_104108_freeze.json`
+

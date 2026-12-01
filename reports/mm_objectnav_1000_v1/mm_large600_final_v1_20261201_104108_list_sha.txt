@@ -1,0 +1,1 @@
+19b248bc2c109a7be63e3444c305e7b91c65fa2d87dee3beb18d509d9323a7a4  /home/ubuntu/locomani/VLN_Mobilemanipulator/adapters/habitat_rangercr10/evaluation/lists/mm_objectnav_1000_v1_large600_final.json

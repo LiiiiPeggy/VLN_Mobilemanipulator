@@ -307,8 +307,10 @@ VLN_Mobilemanipulator/
 | 在线 STOP | 预测 Mask+Depth；2/3 窗确认 → `/habitat/target_confirmed`；REACH 最多 6 LOOK；**禁止**真值进策略 |
 | 共享几何 | `src/observation_metrics.py`（在线/离线共用） |
 | 清单 | `evaluation/lists/mm_objectnav_1000_v1.json`（600+400）；小物体 val 语义实例 cup18/bowl56/remote15/bottle86 → 多起点相关 |
-| Demo 开销 | 正式 `SAVE_DEMO_FRAMES=0`（跳过 third/compose/map 存盘；不仅跳 ffmpeg） |
-| 冒烟证据 | `mm_objectnav_1000_v1/smoke/smoke_hy1_plant_20261129_220300` |
+| Demo 开销 | 正式 `SAVE_DEMO_FRAMES=0`（跳过逐帧 Demo）；**STOP 证据**由独立 `SAVE_STOP_EVIDENCE=1` 保存 third/EE/map |
+| Demo 布局 | 16:9 单画布：第三人称全幅背景 + 左下 EE(检测/Mask) + 右下占据小地图（紫 A* / 橙轨迹） | `kinematic_demo.py`；`demo_compose` |
+| 在线确认→STOP | 2/3 确认后强制 `target_confirmed_stop`；scheme_C 清空 pending 且不得覆盖 STOP | `apexnav_real_episode.py`；`reverse_planning.py` |
+| 冒烟证据 | `reports/mm_objectnav_1000_v1/smoke6_panels/*_mm_success_*.png` |
 | 协议 | `reports/mm_objectnav_1000_v1/evaluation_protocol.md` |
 
 ## soft REACH any-stuck（2026-11-23 stop_fix，yaw-aware 修正）
@@ -327,11 +329,12 @@ VLN_Mobilemanipulator/
 
 | 项 | 值 | 证据 |
 |----|----|------|
-| 正式配置 | `run_mm_formal_defaults.env` SHA-256 `b4fff67b…d86404` | scripts/ |
-| large600 清单 | `mm_objectnav_1000_v1_large600.json` SHA-256 `63f130fb…443615` | evaluation/lists/ |
+| 正式配置 | `run_mm_formal_defaults.env`（含 `SAVE_STOP_EVIDENCE`） | scripts/ |
+| large600 正式清单 | `mm_objectnav_1000_v1_large600_final.json` SHA-256 `19b248bc…323a7a4`（六类×100；553 原合法 +47 fill） | evaluation/lists/ |
+| 历史 raw/ok | `…_large600.json` / `…_adapted_ok_only.json` 保留不覆盖 | evaluation/lists/ |
 | PPO model_9999 | SHA-256 `94ffb7af…7ce5` | LocoManip_Lab/models/ranger_cr10/ |
 | raise z040 | SHA-256 `68d49848…0db06a5b` | ppo_raise_stage410d_z040.json |
-| 在跑批次 | `mm_large600_20261129_221053`；启动时工作树未提交 → 见 VERSION_DISCLOSURE | reports/mm_objectnav_1000_v1/ |
-| 导航默认 | C + inf020_soft030 + 500/474 + cam_off 0.65 + vis_confirm 2/3 + SAVE_DEMO_FRAMES=0 | formal env |
+| 在跑批次 | `mm_large600_final_v1_20261201_104108`；OUT 在 D 盘 `…/mm_objectnav_1000_v1_smoke6/formal600_20261201_104108` | reports/ + freeze_manifest |
+| 导航默认 | C + inf020_soft030 + 500/474 + cam_off 0.65 + vis_confirm 2/3 + SAVE_DEMO_FRAMES=0 + SAVE_STOP_EVIDENCE=1 | formal env |
 | 批间禁改 | 持锁期间禁止改 exploration_manager / apexnav_real_episode 共享导航 | AGENTS.md |
 

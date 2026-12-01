@@ -580,7 +580,17 @@ class ApexNavRangerBridge:
         masks,
         label_list,
         score_list,
+        br=None,
+        meta=None,
+        label: str = "",
+        cosine: float = -1.0,
+        action_name: str = "STOP",
+        phase: str = "",
     ) -> None:
+        # ################################
+        # VLN adapt: freeze STOP evidence at the true stop pose (no remotion).
+        # Writes evidence/EVIDENCE_DONE after successful IO.
+        # ################################
         ev = self.out / "evidence"
         ev.mkdir(parents=True, exist_ok=True)
         try:
@@ -600,37 +610,135 @@ class ApexNavRangerBridge:
             ee = self.env.observe_ee_only() if self.env is not None else {}
             if ee.get("ee_semantic") is not None:
                 np.save(ev / "stop_ee_semantic.npy", np.asarray(ee["ee_semantic"]))
-            # ################################
-            # VLN adapt: freeze third-person + map panel at the true STOP pose
-            # (no extra chassis/arm motion). Always for success evidence.
-            # ################################
+                # ################################
+                # VLN adapt: always materialize stop_gt_score.json when semantic
+                # exists. Empty ID set → observation_ok=false (scorable fail),
+                # never leave mm_eval as evidence_missing.
+                # ################################
+                if getattr(self, "_stop_frame_gt", None) is None and ee.get("ee_depth") is not None:
+                    try:
+                        ids = list(getattr(self, "_gt_semantic_ids", None) or [])
+                        if not ids:
+                            cat = str(
+                                getattr(self, "_hm3d_object_category", None)
+                                or getattr(self, "_object_category", None)
+                                or ""
+                            )
+                            if cat:
+                                ids = self._collect_gt_semantic_ids(cat)
+                                self._gt_semantic_ids = ids
+                        _d = np.asarray(ee.get("ee_depth", depth))
+                        _h, _w = _d.shape[:2]
+                        _K = pinhole_from_hfov(_w, _h, 79.0)
+                        if ids:
+                            gt_sc = score_frame_gt(
+                                ee["ee_semantic"],
+                                _d,
+                                list(ids),
+                                intrinsics=_K,
+                                visible_ratio_min=0.001,
+                                distance_max_m=1.0,
+                            )
+                        else:
+                            gt_sc = {
+                                "metric_version": MM_METRIC_VERSION,
+                                "observation_ok": False,
+                                "best_instance": None,
+                                "per_instance": [],
+                                "n_visible_instances": 0,
+                                "reason": "no_gt_semantic_ids_for_category",
+                            }
+                        self._stop_frame_gt = gt_sc
+                        self._latest_gt_frame = {"step": step, "score": gt_sc}
+                        (ev / "stop_gt_score.json").write_text(
+                            json.dumps(self._latest_gt_frame, indent=2, default=str)
+                            + "\n"
+                        )
+                    except Exception:
+                        (ev / "stop_gt_rescore_error.txt").write_text(
+                            traceback.format_exc()
+                        )
+                        # Still mark a failed GT frame so evaluator can score.
+                        gt_sc = {
+                            "metric_version": MM_METRIC_VERSION,
+                            "observation_ok": False,
+                            "reason": "gt_rescore_exception",
+                        }
+                        self._stop_frame_gt = gt_sc
+                        (ev / "stop_gt_score.json").write_text(
+                            json.dumps({"step": step, "score": gt_sc}, indent=2)
+                            + "\n"
+                        )
+            third = None
+            map_rgb = np.full((240, 320, 3), 255, dtype=np.uint8)
             try:
                 if self.env is not None:
-                    Image.fromarray(self.env.observe_third_only()[..., :3]).save(
-                        ev / "stop_third.png"
-                    )
-            except Exception:
-                pass
+                    third = self.env.observe_third_only()
+                    Image.fromarray(third[..., :3]).save(ev / "stop_third.png")
+            except Exception as e:
+                (ev / "stop_third_error.txt").write_text(traceback.format_exc())
+                third = np.zeros((720, 1280, 3), dtype=np.uint8)
             try:
-                # Reuse last composed demo frame if present; else skip.
-                demo_last = self.out / "demo" / "last_compose.png"
-                if demo_last.is_file():
-                    Image.open(demo_last).save(ev / "stop_compose.png")
+                if self.map_listener is not None and br is not None:
+                    yaw_ros = float(
+                        (meta or {}).get("base_yaw_ros", self.env.base_yaw)
+                    )
+                    plan_xy = self._refresh_astar_plan_ros()
+                    map_rgb = self.map_listener.render_panel(
+                        size=(320, 240),
+                        robot_xy=(float(br[0]), float(br[1])),
+                        robot_yaw=yaw_ros,
+                        traj_xy=list(self.traj_ros),
+                        plan_xy=list(plan_xy),
+                        target_label=str(label),
+                        value_score=float(cosine) if cosine >= 0.0 else None,
+                        show_legend=True,
+                    )
+                    Image.fromarray(map_rgb).save(ev / "stop_map.png")
             except Exception:
-                pass
+                (ev / "stop_map_error.txt").write_text(traceback.format_exc())
+            try:
+                demo = compose_frame(
+                    third[..., :3]
+                    if third is not None
+                    else np.zeros((720, 1280, 3), dtype=np.uint8),
+                    np.asarray(rgb_vis)[..., :3],
+                    map_rgb,
+                    goal=str(label),
+                    step=step,
+                    action=str(action_name),
+                    phase=str(phase),
+                    control_mode=MODE_KINEMATIC,
+                    status=str(self.termination),
+                )
+                Image.fromarray(demo).save(ev / "stop_compose.png")
+                (self.out / "demo").mkdir(parents=True, exist_ok=True)
+                Image.fromarray(demo).save(self.out / "demo" / "last_compose.png")
+            except Exception:
+                (ev / "stop_compose_error.txt").write_text(traceback.format_exc())
             (ev / "stop_meta.json").write_text(
                 json.dumps(
                     {
                         "step": step,
                         "termination": self.termination,
-                        "online_confirmed": bool(getattr(self, "_online_confirmed", False)),
+                        "online_confirmed": bool(
+                            getattr(self, "_online_confirmed", False)
+                        ),
                         "pred_metrics": getattr(self, "_last_pred_metrics", None),
                         "metric_version": MM_METRIC_VERSION,
+                        "base": {
+                            "x": float(self.env.base_xyz[0]) if self.env else None,
+                            "y": float(self.env.base_xyz[1]) if self.env else None,
+                            "z": float(self.env.base_xyz[2]) if self.env else None,
+                            "yaw": float(self.env.base_yaw) if self.env else None,
+                        },
+                        "arm": self.env.arm_q.tolist() if self.env else None,
                     },
                     indent=2,
                 )
                 + "\n"
             )
+            (ev / "EVIDENCE_DONE").write_text("ok\n")
         except Exception:
             (ev / "save_error.txt").write_text(traceback.format_exc())
 
@@ -1451,6 +1559,10 @@ class ApexNavRangerBridge:
             # ################################
             hm3d_object_category = str(label)
             # ################################
+            # VLN adapt: stash for STOP evidence GT rescoring.
+            # ################################
+            self._hm3d_object_category = hm3d_object_category
+            # ################################
             # VLN adapt: unified large/small detect_label (cup/bowl/remote/bottle).
             # ################################
             _lab = detect_label_for_category(hm3d_object_category)
@@ -1617,50 +1729,114 @@ class ApexNavRangerBridge:
                 distance_max_m=float(getattr(args, "mm_distance_max_m", 1.0)),
             )
             self._online_confirmed = False
+            self._force_confirmed_stop = False
             self._any_gt_observation_ok = False
             self._stop_frame_gt = None
             self._last_pred_metrics = None
             save_demo_frames = bool(int(getattr(args, "save_demo_frames", 0)))
+            # ################################
+            # VLN adapt: STOP evidence independent of full Demo video frames.
+            # ################################
+            save_stop_evidence = bool(int(getattr(args, "save_stop_evidence", 1)))
             save_det_frames = bool(int(getattr(args, "save_detection_frames", 0)))
             while step < args.max_steps and not rospy.is_shutdown():
-                # wait for action from real planner
-                wait_a0 = time.time()
-                while self.global_action is None:
-                    if time.time() - wait_a0 > args.action_timeout_s:
-                        self.termination = "planner_action_timeout"
-                        raise RuntimeError(
-                            f"PLANNER_ACTION_TIMEOUT at step {step}: no /habitat/plan_action "
-                            f"within {args.action_timeout_s}s (ros_state={self.ros_state})"
+                # ################################
+                # VLN adapt: after visual confirm, force STOP without waiting for
+                # another Hybrid A* commit (plant_011 handshake fix).
+                # ################################
+                if self._force_confirmed_stop:
+                    action = ACTION.STOP
+                    self.global_action = None
+                    planner_requested_action = ACTION.STOP
+                    path_geom = dict(self._last_path_geom or {})
+                    rev_decision = {
+                        "override_action": None,
+                        "accepted": False,
+                        "reason": "online_confirmed_force_stop",
+                    }
+                    self._last_rev_decision = rev_decision
+                    try:
+                        self._rev_state.pending_hybrid_actions.clear()
+                    except Exception:
+                        pass
+                else:
+                    # wait for action from real planner
+                    wait_a0 = time.time()
+                    while self.global_action is None:
+                        if time.time() - wait_a0 > args.action_timeout_s:
+                            # ################################
+                            # Confirmed but C++ already FINISH → no more actions:
+                            # still emit target_confirmed_stop (not infra timeout).
+                            # ################################
+                            if self._online_confirmed:
+                                self._force_confirmed_stop = True
+                                action = ACTION.STOP
+                                planner_requested_action = ACTION.STOP
+                                rev_decision = {
+                                    "override_action": None,
+                                    "accepted": False,
+                                    "reason": "confirmed_stop_on_action_timeout",
+                                }
+                                self._last_rev_decision = rev_decision
+                                path_geom = dict(self._last_path_geom or {})
+                                try:
+                                    self._rev_state.pending_hybrid_actions.clear()
+                                except Exception:
+                                    pass
+                                break
+                            self.termination = "planner_action_timeout"
+                            raise RuntimeError(
+                                f"PLANNER_ACTION_TIMEOUT at step {step}: no /habitat/plan_action "
+                                f"within {args.action_timeout_s}s (ros_state={self.ros_state})"
+                            )
+                        # Unstick planner waiting on our ACTION_FINISH
+                        if self.ros_state == ROS_STATE.WAIT_ACTION_FINISH:
+                            _pub_int(state_pub, HABITAT_STATE.ACTION_FINISH)
+                        if time.time() - last_reobs > 1.0:
+                            cached_ee = self.env.observe_ee_only()
+                            last_reobs = time.time()
+                        self._publish_obs_bundle(
+                            cached_ee["ee_rgb"], cached_ee["ee_depth"], step
                         )
-                    # Unstick planner waiting on our ACTION_FINISH
-                    if self.ros_state == ROS_STATE.WAIT_ACTION_FINISH:
-                        _pub_int(state_pub, HABITAT_STATE.ACTION_FINISH)
-                    if time.time() - last_reobs > 1.0:
-                        cached_ee = self.env.observe_ee_only()
-                        last_reobs = time.time()
-                    self._publish_obs_bundle(
-                        cached_ee["ee_rgb"], cached_ee["ee_depth"], step
-                    )
-                    _pub_f64(confidence_threshold_pub, fusion_threshold)
-                    rate.sleep()
+                        _pub_f64(confidence_threshold_pub, fusion_threshold)
+                        rate.sleep()
+                    else:
+                        action = int(self.global_action)
+                        self.global_action = None
+                        planner_requested_action = int(action)
+                        # ################################
+                        # Path geometry from latest native A* (ROS) for reverse modes B/C.
+                        # ################################
+                        path_xy = self._refresh_astar_plan_ros()
+                        path_geom = {}
+                        if path_xy:
+                            hx, hz = float(self.env.base_xyz[0]), float(self.env.base_xyz[2])
+                            hyaw = float(self.env.base_yaw)
+                            # selected_goal unknown here; use path tail
+                            path_geom = revplan.path_geometry(
+                                hx, hz, hyaw, path_xy, selected_goal_ros=path_xy[-1]
+                            )
+                            self._last_path_geom = path_geom
+                        rev_decision = None
+                        # ################################
+                        # After online confirm: honor STOP / force STOP; never let
+                        # Hybrid A* replace the terminal action (plant_011).
+                        # ################################
+                        if self._online_confirmed:
+                            try:
+                                self._rev_state.pending_hybrid_actions.clear()
+                            except Exception:
+                                pass
+                            action = ACTION.STOP
+                            planner_requested_action = ACTION.STOP
+                            rev_decision = {
+                                "override_action": None,
+                                "accepted": False,
+                                "reason": "online_confirmed_force_stop",
+                            }
+                            self._last_rev_decision = rev_decision
+                            self._force_confirmed_stop = True
 
-                action = int(self.global_action)
-                self.global_action = None
-                planner_requested_action = int(action)
-                # ################################
-                # Path geometry from latest native A* (ROS) for reverse modes B/C.
-                # ################################
-                path_xy = self._refresh_astar_plan_ros()
-                path_geom: Dict[str, Any] = {}
-                if path_xy:
-                    hx, hz = float(self.env.base_xyz[0]), float(self.env.base_xyz[2])
-                    hyaw = float(self.env.base_yaw)
-                    # selected_goal unknown here; use path tail
-                    path_geom = revplan.path_geometry(
-                        hx, hz, hyaw, path_xy, selected_goal_ros=path_xy[-1]
-                    )
-                    self._last_path_geom = path_geom
-                rev_decision: Optional[Dict[str, Any]] = None
                 # ################################
                 # Scheme B/C overrides (explore only). Mode A never enters.
                 # Reverse / hybrid actions count against the same explore budget.
@@ -1671,7 +1847,9 @@ class ApexNavRangerBridge:
                     else "explore_planner"
                 )
                 if (
-                    phase_pre == "explore_planner"
+                    not self._online_confirmed
+                    and int(planner_requested_action) != ACTION.STOP
+                    and phase_pre == "explore_planner"
                     and self._rev_state.mode in (revplan.MODE_B, revplan.MODE_C)
                 ):
                     occ = None
@@ -2007,6 +2185,15 @@ class ApexNavRangerBridge:
                     self._last_pred_metrics = conf_out.get("metrics")
                     if conf_out.get("confirmed") and not self._online_confirmed:
                         self._online_confirmed = True
+                        # ################################
+                        # VLN adapt: latch force-STOP for next loop (idempotent).
+                        # Clears Hybrid A* so plant_011-style override cannot run.
+                        # ################################
+                        self._force_confirmed_stop = True
+                        try:
+                            self._rev_state.pending_hybrid_actions.clear()
+                        except Exception:
+                            pass
                         _cb = Bool()
                         _cb.data = True
                         target_confirmed_pub.publish(_cb)
@@ -2167,6 +2354,9 @@ class ApexNavRangerBridge:
                         Image.fromarray(demo).save(
                             self.out / "demo" / f"frame_{step:04d}.png"
                         )
+                        Image.fromarray(demo).save(
+                            self.out / "demo" / "last_compose.png"
+                        )
                     except Exception:
                         (self.out / f"demo_step_{step}_error.txt").write_text(
                             traceback.format_exc()
@@ -2291,9 +2481,13 @@ class ApexNavRangerBridge:
                         self.termination = "target_confirmed_stop"
                     else:
                         self.termination = "planner_stop"
-                    # Freeze GT stop-frame evidence (eval-only)
+                    # ################################
+                    # VLN adapt: always freeze STOP evidence (not gated on GT
+                    # cache). SAVE_STOP_EVIDENCE independent of SAVE_DEMO_FRAMES.
+                    # ################################
                     if getattr(self, "_latest_gt_frame", None) is not None:
                         self._stop_frame_gt = self._latest_gt_frame.get("score")
+                    if save_stop_evidence or save_demo_frames:
                         self._save_stop_evidence(
                             step=step,
                             rgb=rgb,
@@ -2302,6 +2496,12 @@ class ApexNavRangerBridge:
                             masks=masks,
                             label_list=label_list,
                             score_list=score_list,
+                            br=br,
+                            meta=meta,
+                            label=label,
+                            cosine=cosine,
+                            action_name=ACTION_NAME.get(action, str(action)),
+                            phase=phase,
                         )
                     break
                 if dtg is not None and dtg <= success_distance and len(score_list) > 0:
@@ -2310,6 +2510,32 @@ class ApexNavRangerBridge:
                 step += 1
                 if step >= args.max_steps:
                     self.termination = "step_budget_exhausted"
+                    # ################################
+                    # VLN adapt: freeze evidence on budget exhaust too (sofa/toilet).
+                    # ################################
+                    if save_stop_evidence or save_demo_frames:
+                        try:
+                            if getattr(self, "_latest_gt_frame", None) is not None:
+                                self._stop_frame_gt = self._latest_gt_frame.get("score")
+                            self._save_stop_evidence(
+                                step=step,
+                                rgb=rgb,
+                                depth=depth,
+                                rgb_vis=rgb_vis,
+                                masks=masks,
+                                label_list=label_list,
+                                score_list=score_list,
+                                br=br,
+                                meta=meta,
+                                label=label,
+                                cosine=cosine,
+                                action_name=ACTION_NAME.get(action, str(action)),
+                                phase=phase,
+                            )
+                        except Exception:
+                            (self.out / "budget_evidence_error.txt").write_text(
+                                traceback.format_exc()
+                            )
                     break
                 rate.sleep()
 
@@ -2655,6 +2881,10 @@ def main(argv=None) -> int:
     # VLN adapt: MM formal flags (demo cost + semantic eval + confirm thresholds).
     # ################################
     p.add_argument("--save_demo_frames", type=int, default=0)
+    # ################################
+    # VLN adapt: STOP evidence even when SAVE_DEMO_FRAMES=0 (formal batch).
+    # ################################
+    p.add_argument("--save_stop_evidence", type=int, default=1)
     p.add_argument("--save_detection_frames", type=int, default=0)
     p.add_argument("--enable_semantic_eval", type=int, default=1)
     p.add_argument("--mm_visible_ratio_min", type=float, default=0.001)

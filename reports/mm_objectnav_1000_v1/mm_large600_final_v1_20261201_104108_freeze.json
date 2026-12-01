@@ -1,0 +1,32 @@
+{
+  "batch_id": "mm_large600_final_v1_20261201_104108",
+  "started_at": "2026-12-01T10:42:15",
+  "out_dir": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1_smoke6/formal600_20261201_104108",
+  "git_sha": "4a5db6b0f50b19ffa2bf4d3b9f9e301cee1c5b93",
+  "list_path": "/home/ubuntu/locomani/VLN_Mobilemanipulator/adapters/habitat_rangercr10/evaluation/lists/mm_objectnav_1000_v1_large600_final.json",
+  "list_sha256": "19b248bc2c109a7be63e3444c305e7b91c65fa2d87dee3beb18d509d9323a7a4",
+  "raise_sha256": "68d49848eb49df4cb0b20b1becdd1f375a6041972a7a41fd2d8147b20db06a5b",
+  "ppo_ckpt_sha256": {},
+  "config": {
+    "reverse_planning_mode": "C",
+    "inflation": "inf020_soft030",
+    "robot_scale": 0.7,
+    "camera_forward_offset_m": 0.65,
+    "max_steps": 500,
+    "max_explore_actions": 474,
+    "look_backend": "ppo_ee_rpy",
+    "exec_backend": "ppo_chassis",
+    "metric_version": "mm_v1",
+    "save_demo_frames": 0,
+    "save_stop_evidence": 1
+  },
+  "n_episodes": 600,
+  "categories": [
+    "chair",
+    "bed",
+    "sofa",
+    "plant",
+    "toilet",
+    "tv_monitor"
+  ]
+}

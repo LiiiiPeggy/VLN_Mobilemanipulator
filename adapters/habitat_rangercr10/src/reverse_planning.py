@@ -32,12 +32,14 @@ MODE_B = "B"
 MODE_C = "C"
 MODES = (MODE_A, MODE_B, MODE_C)
 
+ACTION_STOP = 0
 ACTION_MOVE_FORWARD = 1
 ACTION_TURN_LEFT = 2
 ACTION_TURN_RIGHT = 3
 ACTION_MOVE_BACKWARD = 6  # adapter-only; never published by ApexNav FSM
 
 ACTION_NAME = {
+    ACTION_STOP: "STOP",
     ACTION_MOVE_FORWARD: "MOVE_FORWARD",
     ACTION_TURN_LEFT: "TURN_LEFT",
     ACTION_TURN_RIGHT: "TURN_RIGHT",
@@ -298,6 +300,15 @@ def scheme_b_decide(
     occ: Optional[OnlineOccMap],
     blocked_turn_streak: int,
 ) -> Optional[Dict[str, Any]]:
+    # ################################
+    # VLN adapt: never override planner STOP.
+    # ################################
+    if int(requested_action) == ACTION_STOP:
+        return {
+            "override_action": None,
+            "accepted": False,
+            "reason": "respect_planner_stop",
+        }
     ok, reason = scheme_b_should_reverse(
         state=state,
         requested_action=requested_action,
@@ -559,6 +570,20 @@ def scheme_c_decide(
 ) -> Optional[Dict[str, Any]]:
     if state.mode != MODE_C:
         return None
+    # ################################
+    # VLN adapt: never override ApexNav STOP / visual-confirm terminal.
+    # plant_011: C++ FINISH→STOP was replaced by hybrid_astar_ppo TURN_RIGHT
+    # then planner_action_timeout. Clear pending queue and yield.
+    # ################################
+    if int(requested_action) == ACTION_STOP:
+        if state.pending_hybrid_actions:
+            state.pending_hybrid_actions.clear()
+        return {
+            "override_action": None,
+            "accepted": False,
+            "reason": "respect_planner_stop",
+        }
+
     # Consume pending hybrid actions first (after previous commit).
     if state.pending_hybrid_actions:
         a = int(state.pending_hybrid_actions.pop(0))

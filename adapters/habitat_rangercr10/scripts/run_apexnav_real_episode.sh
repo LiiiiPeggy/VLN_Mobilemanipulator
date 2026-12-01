@@ -277,12 +277,16 @@ if [[ "$SKIP_DEMO" == "1" && -z "${SAVE_DEMO_FRAMES_SET:-}" ]]; then
   SAVE_DEMO_FRAMES="${SAVE_DEMO_FRAMES:-0}"
 fi
 SAVE_DETECTION_FRAMES="${SAVE_DETECTION_FRAMES:-0}"
+# ################################
+# VLN adapt: STOP evidence independent of SAVE_DEMO_FRAMES (formal still saves).
+# ################################
+SAVE_STOP_EVIDENCE="${SAVE_STOP_EVIDENCE:-1}"
 ENABLE_SEMANTIC_EVAL="${ENABLE_SEMANTIC_EVAL:-1}"
 MM_VISIBLE_RATIO_MIN="${MM_VISIBLE_RATIO_MIN:-0.001}"
 MM_DISTANCE_MAX_M="${MM_DISTANCE_MAX_M:-1.0}"
 MM_CONFIRM_WINDOW="${MM_CONFIRM_WINDOW:-3}"
 MM_CONFIRM_NEED="${MM_CONFIRM_NEED:-2}"
-SCALE_ARGS="$SCALE_ARGS --save_demo_frames $SAVE_DEMO_FRAMES --save_detection_frames $SAVE_DETECTION_FRAMES --enable_semantic_eval $ENABLE_SEMANTIC_EVAL --mm_visible_ratio_min $MM_VISIBLE_RATIO_MIN --mm_distance_max_m $MM_DISTANCE_MAX_M --mm_confirm_window $MM_CONFIRM_WINDOW --mm_confirm_need $MM_CONFIRM_NEED"
+SCALE_ARGS="$SCALE_ARGS --save_demo_frames $SAVE_DEMO_FRAMES --save_stop_evidence $SAVE_STOP_EVIDENCE --save_detection_frames $SAVE_DETECTION_FRAMES --enable_semantic_eval $ENABLE_SEMANTIC_EVAL --mm_visible_ratio_min $MM_VISIBLE_RATIO_MIN --mm_distance_max_m $MM_DISTANCE_MAX_M --mm_confirm_window $MM_CONFIRM_WINDOW --mm_confirm_need $MM_CONFIRM_NEED"
 echo "[4/4] run real ApexNav episode → $OUT (robot_scale=$ROBOT_SCALE camera_mode=$CAMERA_MODE look_backend=$LOOK_BACKEND exec_backend=$EXEC_BACKEND max_steps=$MAX_STEPS max_explore=$MAX_EXPLORE_ACTIONS recovery=$BLOCKED_RECOVERY_MODE reverse=$REVERSE_PLANNING_MODE save_demo_frames=$SAVE_DEMO_FRAMES)"
 # ################################
 # Forward optional experimental chassis-look burst env (default none).
