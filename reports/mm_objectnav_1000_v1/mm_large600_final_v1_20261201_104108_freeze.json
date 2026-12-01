@@ -2,7 +2,7 @@
   "batch_id": "mm_large600_final_v1_20261201_104108",
   "started_at": "2026-12-01T10:42:15",
   "out_dir": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1_smoke6/formal600_20261201_104108",
-  "git_sha": "4a5db6b0f50b19ffa2bf4d3b9f9e301cee1c5b93",
+  "git_sha": "9b7630b285b0dafcd96229edafcc7d74be9d3d5d",
   "list_path": "/home/ubuntu/locomani/VLN_Mobilemanipulator/adapters/habitat_rangercr10/evaluation/lists/mm_objectnav_1000_v1_large600_final.json",
   "list_sha256": "19b248bc2c109a7be63e3444c305e7b91c65fa2d87dee3beb18d509d9323a7a4",
   "raise_sha256": "68d49848eb49df4cb0b20b1becdd1f375a6041972a7a41fd2d8147b20db06a5b",
@@ -28,5 +28,7 @@
     "plant",
     "toilet",
     "tv_monitor"
-  ]
+  ],
+  "git_sha_note": "freeze commit after Demo/STOP/list fixes; batch started with mounted working tree matching this commit",
+  "config_env_sha256": "dd39657a02e75e7642fd0260d0ae8fa612d9b675d6e38ca6099d38b32a81c4ce"
 }
