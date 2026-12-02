@@ -295,6 +295,14 @@ FORCE_SPAWN_JSON="${FORCE_SPAWN_JSON:-}"
 # ################################
 if [[ -n "$FORCE_SPAWN_JSON" ]]; then
   FORCE_SPAWN_JSON="${FORCE_SPAWN_JSON/#\/home\/ubuntu\/locomani\/VLN_Mobilemanipulator//workspace/VLN_Mobilemanipulator}"
+  # ################################
+  # Hard-fail if remapped spawn is missing inside container (no silent adapt).
+  # ################################
+  if ! docker exec "$CONTAINER" bash -lc "test -f '$FORCE_SPAWN_JSON'"; then
+    echo "ERROR: FORCE_SPAWN_JSON not found in container: $FORCE_SPAWN_JSON" >&2
+    exit 3
+  fi
+  echo "FORCE_SPAWN_JSON OK → $FORCE_SPAWN_JSON"
 fi
 # ################################
 PPO_RAISE_JSON="${PPO_RAISE_JSON:-/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_raise_stage410d_z040.json}"
@@ -340,12 +348,13 @@ SAVE_STOP_EVIDENCE="${SAVE_STOP_EVIDENCE:-1}"
 # VLN adapt (perf): per-step rgb_ee/depth_ee IO off by default; ROS publish unchanged.
 # ################################
 SAVE_STEP_FRAMES="${SAVE_STEP_FRAMES:-0}"
+SAVE_INIT_DIAG="${SAVE_INIT_DIAG:-0}"
 ENABLE_SEMANTIC_EVAL="${ENABLE_SEMANTIC_EVAL:-1}"
 MM_VISIBLE_RATIO_MIN="${MM_VISIBLE_RATIO_MIN:-0.001}"
 MM_DISTANCE_MAX_M="${MM_DISTANCE_MAX_M:-1.0}"
 MM_CONFIRM_WINDOW="${MM_CONFIRM_WINDOW:-3}"
 MM_CONFIRM_NEED="${MM_CONFIRM_NEED:-2}"
-SCALE_ARGS="$SCALE_ARGS --save_demo_frames $SAVE_DEMO_FRAMES --save_stop_evidence $SAVE_STOP_EVIDENCE --save_detection_frames $SAVE_DETECTION_FRAMES --save_step_frames $SAVE_STEP_FRAMES --enable_semantic_eval $ENABLE_SEMANTIC_EVAL --mm_visible_ratio_min $MM_VISIBLE_RATIO_MIN --mm_distance_max_m $MM_DISTANCE_MAX_M --mm_confirm_window $MM_CONFIRM_WINDOW --mm_confirm_need $MM_CONFIRM_NEED"
+SCALE_ARGS="$SCALE_ARGS --save_demo_frames $SAVE_DEMO_FRAMES --save_stop_evidence $SAVE_STOP_EVIDENCE --save_detection_frames $SAVE_DETECTION_FRAMES --save_step_frames $SAVE_STEP_FRAMES --save_init_diag $SAVE_INIT_DIAG --enable_semantic_eval $ENABLE_SEMANTIC_EVAL --mm_visible_ratio_min $MM_VISIBLE_RATIO_MIN --mm_distance_max_m $MM_DISTANCE_MAX_M --mm_confirm_window $MM_CONFIRM_WINDOW --mm_confirm_need $MM_CONFIRM_NEED"
 echo "[4/4] run real ApexNav episode → $OUT (robot_scale=$ROBOT_SCALE camera_mode=$CAMERA_MODE look_backend=$LOOK_BACKEND exec_backend=$EXEC_BACKEND max_steps=$MAX_STEPS max_explore=$MAX_EXPLORE_ACTIONS recovery=$BLOCKED_RECOVERY_MODE reverse=$REVERSE_PLANNING_MODE save_demo_frames=$SAVE_DEMO_FRAMES)"
 # ################################
 # Forward optional experimental chassis-look burst env (default none).

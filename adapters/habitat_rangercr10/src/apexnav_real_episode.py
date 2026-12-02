@@ -1255,8 +1255,16 @@ class ApexNavRangerBridge:
                 _ws_root = "/workspace/VLN_Mobilemanipulator"
                 if force_spawn.startswith(_host_root):
                     force_spawn = _ws_root + force_spawn[len(_host_root) :]
+                # ################################
+                # VLN adapt (correctness): never silent-fallback when FORCE_SPAWN set.
+                # ################################
+                if not Path(force_spawn).is_file():
+                    raise FileNotFoundError(
+                        f"FORCE_SPAWN_JSON missing after container remap: {force_spawn}"
+                    )
+                # ################################
             # ################################
-            if force_spawn and Path(force_spawn).is_file():
+            if force_spawn:
                 # ################################
                 # Fair 1.0× vs 0.7× compare: reuse recorded adapted start (same episode).
                 # ################################
@@ -1291,7 +1299,7 @@ class ApexNavRangerBridge:
                 spawn["floor_y"] = fy
                 spawn["yaw"] = float(prev_sp.get("yaw", yaw))
                 spawn["forced_from"] = str(force_spawn)
-                spawn["adapted_episode"] = True
+                spawn["adapted_episode"] = bool(prev_sp.get("adapted_episode", True))
                 spawn["robot_scale"] = float(self.env.robot_scale)
                 spawn["scale_tag"] = self.env.scale_tag
                 spawn["upright"] = self.env.upright_diagnostics()
@@ -1334,37 +1342,43 @@ class ApexNavRangerBridge:
             # seed trajectory for map panel
             br0 = hab_pos_to_ros(self.env.base_xyz, floor_y=self.floor_y)
             self.traj_ros = [(float(br0[0]), float(br0[1]))]
-            # diagnostic views (top/side/third) after upright place
+            # ################################
+            # VLN adapt (perf): skip third/side/top init renders unless SAVE_INIT_DIAG=1.
+            # Still write upright.json (cheap; collision audit).
+            # ################################
+            save_init_diag = bool(int(getattr(args, "save_init_diag", 0)))
             diag = self.out / "pose_diag"
             diag.mkdir(exist_ok=True)
             try:
-                import magnum as mn
-
-                Image.fromarray(self.env.observe_third_only()[..., :3]).save(
-                    diag / "third.png"
-                )
-                b = self.env.base_xyz
-                eye = mn.Vector3(b[0] + 3.2, b[1] + 1.3, b[2])
-                tgt = mn.Vector3(b[0], b[1] + 0.5, b[2])
-                self.env._set_agent_pose(
-                    mn.Matrix4.look_at(eye, tgt, mn.Vector3(0, 1, 0))
-                )
-                Image.fromarray(
-                    self.env.sim.get_sensor_observations()["third_rgb"][..., :3]
-                ).save(diag / "side.png")
-                eye = mn.Vector3(b[0], b[1] + 4.8, b[2] + 0.05)
-                tgt = mn.Vector3(b[0], b[1], b[2])
-                self.env._set_agent_pose(
-                    mn.Matrix4.look_at(eye, tgt, mn.Vector3(0, 0, -1))
-                )
-                Image.fromarray(
-                    self.env.sim.get_sensor_observations()["third_rgb"][..., :3]
-                ).save(diag / "top.png")
                 (diag / "upright.json").write_text(
                     json.dumps(self.env.upright_diagnostics(), indent=2)
                 )
+                if save_init_diag:
+                    import magnum as mn
+
+                    Image.fromarray(self.env.observe_third_only()[..., :3]).save(
+                        diag / "third.png"
+                    )
+                    b = self.env.base_xyz
+                    eye = mn.Vector3(b[0] + 3.2, b[1] + 1.3, b[2])
+                    tgt = mn.Vector3(b[0], b[1] + 0.5, b[2])
+                    self.env._set_agent_pose(
+                        mn.Matrix4.look_at(eye, tgt, mn.Vector3(0, 1, 0))
+                    )
+                    Image.fromarray(
+                        self.env.sim.get_sensor_observations()["third_rgb"][..., :3]
+                    ).save(diag / "side.png")
+                    eye = mn.Vector3(b[0], b[1] + 4.8, b[2] + 0.05)
+                    tgt = mn.Vector3(b[0], b[1], b[2])
+                    self.env._set_agent_pose(
+                        mn.Matrix4.look_at(eye, tgt, mn.Vector3(0, 0, -1))
+                    )
+                    Image.fromarray(
+                        self.env.sim.get_sensor_observations()["third_rgb"][..., :3]
+                    ).save(diag / "top.png")
             except Exception as e:
                 (diag / "diag_error.txt").write_text(str(e))
+            # ################################
             # ################################
             # Init camera / arm: optional MuJoCo teleop-PPO raise → Habitat joint sync.
             # PPO owns arm until handover; ApexNav must not fight the same joints.
@@ -1378,15 +1392,23 @@ class ApexNavRangerBridge:
                 raise_dir.mkdir(exist_ok=True)
                 # Start from ARM_DEFAULT on Habitat, then replay PPO trajectory.
                 self.env.set_arm_joints(ARM_DEFAULT)
-                if jsonl.is_file():
+                # ################################
+                # VLN adapt (perf): formal skips raise traj PNG + uses arm_q_final
+                # directly; collision gate still runs on final raised pose.
+                # ################################
+                if save_init_diag and jsonl.is_file():
                     replay = replay_raise_on_habitat(
                         self.env, jsonl, stride=2, out_dir=raise_dir / "frames"
                     )
                 else:
                     replay = {
-                        "final": apply_raise_to_habitat(self.env, raise_rep["arm_q_final"]),
+                        "final": apply_raise_to_habitat(
+                            self.env, raise_rep["arm_q_final"]
+                        ),
                         "n_replay_frames": 0,
+                        "raise_traj_skipped": (not save_init_diag),
                     }
+                # ################################
                 final_met = replay["final"]
                 # Freeze raised joints for ApexNav lookaround / explore.
                 self.env.set_arm_joints(final_met["arm_q"])
@@ -2940,6 +2962,10 @@ def main(argv=None) -> int:
     # VLN adapt (perf): per-step rgb_ee/depth_ee PNG (0=off; ROS publish unchanged).
     # ################################
     p.add_argument("--save_step_frames", type=int, default=0)
+    # ################################
+    # VLN adapt (perf): init third/side/top + raise traj frames (formal 0).
+    # ################################
+    p.add_argument("--save_init_diag", type=int, default=0)
     # ################################
     p.add_argument("--enable_semantic_eval", type=int, default=1)
     p.add_argument("--mm_visible_ratio_min", type=float, default=0.001)
