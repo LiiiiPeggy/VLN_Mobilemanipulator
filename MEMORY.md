@@ -112,7 +112,8 @@ VLN_Mobilemanipulator/
 | MSGNav=`BATCH_OK`（8/8 无崩溃；SR_dist=37.5% SPL≈20.7%；峰显存 16507 MiB） | `runs/MSGNav/batch_8ep_status.md`；D `.../batch_20261101/MSGNav/` |
 | ApexNav=`BATCH_OK`（8/8 无崩溃；任务成功 6/8；峰显存 12912 MiB） | `runs/ApexNav/batch_8ep_status.md`；D `.../batch_20261101/ApexNav/metrics.csv`；VLM=`vlm.*` 非 `vlfm.vlm` |
 | ApexNav 原生 HM3D-v2 val **1000-ep 论文复现**：SR **74.4%** / SPL **37.65%**（论文 76.2 / 38.0；Δ −1.8 / −0.35 pp）；失败主因 **false positive 14.4%**（占失败 56%） | `reports/apexnav_hm3dv2_full_repro.md`；D `.../hm3dv2_full_20261109_231528`；墙钟 ~13.1 h；ROS `:11313` |
-| Ranger 执行层：`MotionType.KINEMATIC` 须经试探/提交碰撞裁决（**`kinematic_collision_v1.2`**）；拒绝时分别记 `start` / `first_blocking` / `committed` contacts；轮地 support **必须 upright**（`vs_stage`  alone 不再豁免侧面）；离散步 0.05 m / 5°；`contact_test` 不能当无碰撞判据 | `execution_collision.py`；`verify_wheel_support_classification.py` |
+| Ranger 执行层：`MotionType.KINEMATIC` 须经试探/提交碰撞裁决（**`kinematic_collision_v1.2.1`**）；拒绝时分别记 `start` / `first_blocking` / `committed` contacts；轮地 support **必须 upright**（`SUPPORT_NORMAL_Y_MIN=0.25`，v1.2 为 0.45；`vs_stage` alone 仍不豁免侧面）；离散步 0.05 m / 5°；`contact_test` 不能当无碰撞判据 | `execution_collision.py`；`verify_wheel_support_classification.py` |
+| 空地「假侧碰」卡死：HM3D 轮–地浅接触 `near_floor+shallow` 但 `n_y`∈≈0.19–0.45 → 旧 0.45 门槛判 `robot_env`；规划有 path 但 `executed=false`（例 smoke `chair_085`：moved≈0.19 m / blocked 174/183）。0.25 可清该例约 98% 假挡，正式批仍见残余卡死 | `execution_collision.py`；smoke6 `…_large_chair_085` |
 | 相机模式：`fixed_base` / `fixed_base_gimbal`（云台 LOOK 对照） / `legacy_arm_look`；**默认 LOOK=`LOOK_BACKEND=ppo_ee_rpy`**：teleop-PPO `ee_offset_rpy` 俯仰末端（Z hold），Habitat 只同步关节；`gimbal` 为旧对照 | `camera_modes.py`；`ppo_mujoco_raise.run_mujoco_ee_orient`；`--look_backend` |
 | 短预算批 `MAX_STEPS=50`（init26 后≈24 explore；`MAX_EXPLORE=100` 不生效）≠ 协议预算 `150/100`；禁止混算 | `SHORT_BUDGET_50.md`；`short50_corrected_stop_accounting.json` |
 | short50 合并 24-ep：SR_proxy **0/24**（any-phase STOP 校正后仍 0；2× far STOP）；taxonomy：invalid_spawn 4 / zero_trans stall 10 / moved_ok 10 | `ab24_combined_aggregate.json` |
@@ -336,10 +337,10 @@ VLN_Mobilemanipulator/
 | 历史 raw/ok | `…_large600.json` / `…_adapted_ok_only.json` 保留不覆盖 | evaluation/lists/ |
 | PPO model_9999 | SHA-256 `94ffb7af…7ce5` | LocoManip_Lab/models/ranger_cr10/ |
 | raise z040 | SHA-256 `68d49848…0db06a5b` | ppo_raise_stage410d_z040.json |
-| 在跑批次 | `mm_large600_final_v1_20261201_104108`；OUT 在 D 盘 `…/mm_objectnav_1000_v1_smoke6/formal600_20261201_104108` | reports/ + freeze_manifest |
-| 导航默认 | C + inf020_soft030 + **400/374** + cam_off 0.65 + vis_confirm 2/3 + SAVE_DEMO_FRAMES=0 + SAVE_STEP_FRAMES=0 + SAVE_STOP_EVIDENCE=1 | formal env |
+| 最近正式批 | `mm_large600_budget400_v2_20261202_142956` **STOPPED_BY_USER**（124/600，MM-SR≈2.4%）；OUT `…/mm_objectnav_1000_v1/`；勿混入下一正式切 | reports/formal600_budget400_v2_STOPPED.json |
+| 导航默认 | C + NavigationGoal yaw + inf020_soft030 + **400/374** + cam_off 0.65 + vis_confirm 2/3 + SAVE_DEMO_FRAMES=0 + SAVE_STEP_FRAMES=0 + SAVE_STOP_EVIDENCE=1 | formal env |
 | 历史 500 批 | `mm_large600_final_v1_20261201_104108` 标 DIAGNOSTIC（FORCE_SPAWN 路径错误）；勿与 budget400_v2 混合 | reports/ |
-| 批间禁改 | 持锁期间禁止改 exploration_manager / apexnav_real_episode 共享导航 | AGENTS.md |
+| 批间禁改 | 持锁期间禁止改 exploration_manager 等共享导航核心；执行层阈值热改会经挂载影响后续 ep（须在报告披露） | AGENTS.md |
 
 ## NavigationGoal / SE2 yaw (2026-12-02)
 
@@ -351,3 +352,9 @@ VLN_Mobilemanipulator/
 - C++ hard/soft REACH 仍是 **position_reached**；观察位姿与 MM-SR 由 Python yaw + 视觉确认决定。
 - 正式预算 v2：`MAX_STEPS=400` / `MAX_EXPLORE_ACTIONS=374`；与旧 500 步批不可混合。
 
+## budget400_v2 低 MM-SR（2026-12-02，待根因修复）
+
+- 同清单相对 DIAG500：MM-SR 约 12%→2.4%；confirm 腰斩；`n_blocked_exec` 显著升高。
+- 主因候选：yaw 约束下 Hybrid 转向/倒车被碰撞门控 → 过早 `planner_stop`；错目标在线确认（GT 0 实例）。
+- 碰撞门控已至 **v1.2.1**（`SUPPORT_NORMAL_Y_MIN=0.25`）；**不能**单独解释全部 blocked 回归。
+- 重启正式 600 前须先完成对照诊断；400 步预算本身不是主瓶颈（预算耗尽很少）。

@@ -1,26 +1,28 @@
 # PROGRESS.md — 当前状态
 
-更新时间：2026-12-02（正式 `mm_large600_budget400_v2` 已启动）
+更新时间：2026-12-02 23:36（用户停止 budget400_v2；记忆已同步）
 
-## 正式运行中
+## 正式批状态
 
 | 项 | 值 |
 |----|----|
 | 批次 | `mm_large600_budget400_v2_20261202_142956` |
-| SHA | `b3e639180911a511d78b6730c0202f47cc0ccf8e` |
-| 清单 | `mm_objectnav_1000_v1_large600_final.json`（600） |
-| 预算 | MAX_STEPS=**400** / MAX_EXPLORE=**374** |
-| 规划 | C + NavigationGoal yaw + soft030 + PPO + cam0.65 + mm_v1 |
-| 日志 | `reports/mm_objectnav_1000_v1/formal600_budget400_v2_20261202_142956_host.log` |
-| PID | `reports/mm_objectnav_1000_v1/formal600_budget400_v2_pid.txt` |
+| 状态 | **STOPPED_BY_USER**（锁已释放） |
+| 完成 | **124/600**；MM-SR **3/124 ≈ 2.4%** |
+| 终止 | planner_stop 93 · confirm_stop 13 · 穿透 14 · 预算 4 |
+| SHA（启动时） | `b3e6391`（yaw）；运行中热改碰撞门控 → `kinematic_collision_v1.2.1` |
+| 证据 | `reports/mm_objectnav_1000_v1/formal600_budget400_v2_STOPPED.json` |
 
-旧 500 步批仅 DIAGNOSTIC；progress 已挪到 `progress_DIAGNOSTIC_pre_*`。
+结果保留诊断，**勿与下一正式切混合**。旧 500 步批仍为 DIAGNOSTIC。
 
-## 本轮已合入
+## 低 MM-SR 诊断摘要（相对 DIAG500 同清单重叠）
 
-- NavigationGoal SE2 + Hybrid 终端 yaw；scheme_C `goal_id` 队列；Demo 红箭头/HUD
-- Perf：VLM 复用、FORCE_SPAWN 硬失败、SAVE_STEP_FRAMES=0
+- confirm 率 27%→11%；dtg_min 中位 1.36→2.01 m；blocked 中位 15→66。
+- 主失败：`unconfirmed_planner_stop`；次要：错目标 STOP（在线确认但 GT 实例=0）。
+- 嫌疑：scheme C + NavigationGoal yaw 增加转向/倒车被门控；另有轮地假侧碰（已放宽至 0.25，仍有残余）。
 
-## 暂缓
+## 下一步
 
-- 小物体 400；SE3 相机全身规划
+1. 定位 yaw/Hybrid 是否导致无效 blocked 与过早 planner_stop（对比 DIAG500）。
+2. 评估错目标 STOP（在线 vs GT）。
+3. 根因修复并验收后再开新正式批；小物体 400 暂缓。

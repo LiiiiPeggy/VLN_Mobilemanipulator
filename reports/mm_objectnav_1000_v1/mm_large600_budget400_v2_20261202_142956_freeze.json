@@ -1,0 +1,16 @@
+{
+  "batch_id": "mm_large600_budget400_v2_20261202_142956",
+  "git_sha": "b3e639180911a511d78b6730c0202f47cc0ccf8e",
+  "list": "/home/ubuntu/locomani/VLN_Mobilemanipulator/adapters/habitat_rangercr10/evaluation/lists/mm_objectnav_1000_v1_large600_final.json",
+  "list_sha256": "19b248bc2c109a7be63e3444c305e7b91c65fa2d87dee3beb18d509d9323a7a4",
+  "max_steps": 400,
+  "max_explore_actions": 374,
+  "inflation_profile": "inf020_soft030",
+  "reverse_planning_mode": "C",
+  "camera_forward_offset_m": 0.65,
+  "metric_version": "mm_v1",
+  "navigation_goal_yaw": true,
+  "save_step_frames": 0,
+  "save_demo_frames": 0,
+  "note": "formal large600 after NavigationGoal yaw + perf/400; not mixable with 500-step diagnostic batch"
+}

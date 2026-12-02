@@ -2862,8 +2862,11 @@ class ApexNavRangerBridge:
             "initial_penetration": getattr(self, "_initial_penetration", None),
             "camera_runtime": camera_mode_summary(self.env) if self.env else None,
             "notes": [
-                "Executor kinematic_collision_v1.2: probe/commit; start/first_blocking/committed contacts logged.",
-                "Wheel support requires upright normal; vs_stage alone does not exempt side hits.",
+                # ################################
+                # VLN adapt: bump note with floor-support loosen (v1.2.1).
+                # ################################
+                "Executor kinematic_collision_v1.2.1: probe/commit; start/first_blocking/committed contacts logged.",
+                "Wheel support requires upright normal (SUPPORT_NORMAL_Y_MIN=0.25); vs_stage alone does not exempt side hits.",
                 "ApexNav primary camera_mode=fixed_base_gimbal (simulated_gimbal); LOOK does not move optical center.",
                 "Default LOOK_BACKEND=ppo_ee_rpy; EXEC_BACKEND=ppo_chassis (MuJoCo vel_cmd unit segments + Habitat probe).",
                 "legacy_arm_look keeps joint3 LOOK for old-result review only.",

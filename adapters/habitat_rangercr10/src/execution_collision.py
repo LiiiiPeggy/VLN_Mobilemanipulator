@@ -8,6 +8,8 @@ Discrete sampling can miss obstacles thinner than the sample step.
 
 v1.2: save start / first_blocking / committed contact evidence on reject;
       tighten wheel-support (require upright normal; vs_stage alone is not enough).
+v1.2.1: loosen floor-support normal gate (0.45→0.25) for HM3D mesh noise;
+        still reject near-horizontal wall/foot side hits; vs_stage alone ≠ support.
 ################################
 """
 
@@ -22,7 +24,7 @@ import numpy as np
 # ################################
 # Executor protocol version (reported in summary / Cursor B handoff).
 # ################################
-EXECUTOR_VERSION = "kinematic_collision_v1.2"
+EXECUTOR_VERSION = "kinematic_collision_v1.2.1"
 
 WHEEL_LINK_NAMES = frozenset(
     {"fr_wheel_link", "fl_wheel_link", "rl_wheel_link", "rr_wheel_link"}
@@ -36,7 +38,12 @@ DEFAULT_ARM_SAMPLES = 8
 SUPPORT_MAX_PENETRATION_M = 0.05
 # Contact height band relative to floor for wheel support (× wheel radius).
 SUPPORT_HEIGHT_BAND_FACTOR = 1.8
-SUPPORT_NORMAL_Y_MIN = 0.45
+# ################################
+# VLN adapt: floor-support normal min. Was 0.45 (v1.2); HM3D wheel–floor
+# contacts often sit at n_y≈0.25–0.45 (chair_085 stall). Keep >~0.2 so true
+# side hits (n_y→0) stay robot_env. Do NOT reintroduce vs_stage-only support.
+# ################################
+SUPPORT_NORMAL_Y_MIN = 0.25
 # Stage / static mesh object_id in Habitat is typically 0.
 STAGE_OBJECT_IDS = frozenset({0, -1})
 # Cap detailed contact records per query (logs stay bounded).
@@ -137,9 +144,10 @@ def classify_contacts(env) -> ContactClassCounts:
         vs_stage = int(other_id) in STAGE_OBJECT_IDS
         other_name = _object_label(env, other_id)
         # ################################
-        # Wheel–floor support: require upright normal. vs_stage alone must NOT
-        # reclassify low side hits (wall foot / furniture side / step riser) as
-        # support. Stage + upright + near_floor + shallow = floor support.
+        # Wheel–floor support: require upright normal (SUPPORT_NORMAL_Y_MIN).
+        # vs_stage alone must NOT reclassify low side hits (wall foot /
+        # furniture side / step riser) as support.
+        # Stage + upright + near_floor + shallow = floor support.
         # ################################
         is_support = bool(is_wheel and near_floor and shallow and upright)
         kind = "wheel_support" if is_support else "robot_env"
