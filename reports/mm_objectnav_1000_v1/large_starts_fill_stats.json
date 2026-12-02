@@ -1,0 +1,48 @@
+{
+  "n_base_ok": 553,
+  "n_filled": 47,
+  "n_final": 600,
+  "per_category": {
+    "chair": 100,
+    "bed": 100,
+    "sofa": 100,
+    "plant": 100,
+    "toilet": 100,
+    "tv_monitor": 100
+  },
+  "gap_remaining": {
+    "chair": 0,
+    "bed": 0,
+    "sofa": 0,
+    "plant": 0,
+    "toilet": 0,
+    "tv_monitor": 0
+  },
+  "reasons": {
+    "dup_start": 106,
+    "filled_ok": 47,
+    "nav_clearance": 768,
+    "snap_far": 777,
+    "floor_mismatch": 136,
+    "probe_fail": 46,
+    "not_connected": 227,
+    "penetration": 66
+  },
+  "instance_reuse_counts": {
+    "4ok3usBNeis:199": 8,
+    "4ok3usBNeis:8": 3,
+    "4ok3usBNeis:160": 3,
+    "4ok3usBNeis:86": 2,
+    "4ok3usBNeis:283": 3,
+    "5cdEh9F2hJL:176": 1,
+    "5cdEh9F2hJL:165": 13,
+    "5cdEh9F2hJL:3": 4,
+    "5cdEh9F2hJL:243": 8,
+    "6s7QHgap2fW:105": 2
+  },
+  "out_list": "/workspace/VLN_Mobilemanipulator/adapters/habitat_rangercr10/evaluation/lists/mm_objectnav_1000_v1_large600_final.json",
+  "out_list_sha256": "19b248bc2c109a7be63e3444c305e7b91c65fa2d87dee3beb18d509d9323a7a4",
+  "raise_json_sha256": "68d49848eb49df4cb0b20b1becdd1f375a6041972a7a41fd2d8147b20db06a5b",
+  "robot_scale": 0.7,
+  "min_goal_dist_m": 2.0
+}

@@ -1,0 +1,224 @@
+{
+  "metric_version": "mm_v1",
+  "n_rows": 6,
+  "overall": {
+    "name": "overall",
+    "n_planned": 6,
+    "n_scored": 5,
+    "n_success": 0,
+    "n_null_unscorable": 1,
+    "n_infra": 1,
+    "coverage": 0.8333333333333334,
+    "mm_sr_scored": 0.0,
+    "mm_sr_conservative_over_planned": 0.0,
+    "wilson95": [
+      0.0,
+      0.0,
+      0.43448246478317476
+    ],
+    "observation_success_rate": 0.4,
+    "correct_confirmation_rate": 0.0,
+    "n_task_complete_stops": 3,
+    "mean_steps": 269.8,
+    "mean_path_m": 37.61739162522754,
+    "mean_elapsed_sec": 1181.5107053756715,
+    "fail_buckets": {
+      "unconfirmed_planner_stop": 2,
+      "observed_but_no_stop": 2,
+      "wrong_target_stop": 1
+    }
+  },
+  "large": {
+    "name": "large",
+    "n_planned": 6,
+    "n_scored": 5,
+    "n_success": 0,
+    "n_null_unscorable": 1,
+    "n_infra": 1,
+    "coverage": 0.8333333333333334,
+    "mm_sr_scored": 0.0,
+    "mm_sr_conservative_over_planned": 0.0,
+    "wilson95": [
+      0.0,
+      0.0,
+      0.43448246478317476
+    ],
+    "observation_success_rate": 0.4,
+    "correct_confirmation_rate": 0.0,
+    "n_task_complete_stops": 3,
+    "mean_steps": 269.8,
+    "mean_path_m": 37.61739162522754,
+    "mean_elapsed_sec": 1181.5107053756715,
+    "fail_buckets": {
+      "unconfirmed_planner_stop": 2,
+      "observed_but_no_stop": 2,
+      "wrong_target_stop": 1
+    }
+  },
+  "small": {
+    "name": "small",
+    "n_planned": 0,
+    "n_scored": 0,
+    "n_success": 0,
+    "n_null_unscorable": 0,
+    "n_infra": 0,
+    "coverage": 0.0,
+    "mm_sr_scored": null,
+    "mm_sr_conservative_over_planned": null,
+    "wilson95": null,
+    "observation_success_rate": null,
+    "correct_confirmation_rate": null,
+    "n_task_complete_stops": 0,
+    "mean_steps": null,
+    "mean_path_m": null,
+    "mean_elapsed_sec": null,
+    "fail_buckets": {}
+  },
+  "categories": {
+    "bed": {
+      "name": "bed",
+      "n_planned": 1,
+      "n_scored": 1,
+      "n_success": 0,
+      "n_null_unscorable": 0,
+      "n_infra": 0,
+      "coverage": 1.0,
+      "mm_sr_scored": 0.0,
+      "mm_sr_conservative_over_planned": 0.0,
+      "wilson95": [
+        0.0,
+        0.0,
+        0.7934506856227626
+      ],
+      "observation_success_rate": 0.0,
+      "correct_confirmation_rate": 0.0,
+      "n_task_complete_stops": 1,
+      "mean_steps": 174.0,
+      "mean_path_m": 3.8397348443901307,
+      "mean_elapsed_sec": 810.7896893024445,
+      "fail_buckets": {
+        "unconfirmed_planner_stop": 1
+      }
+    },
+    "chair": {
+      "name": "chair",
+      "n_planned": 1,
+      "n_scored": 1,
+      "n_success": 0,
+      "n_null_unscorable": 0,
+      "n_infra": 0,
+      "coverage": 1.0,
+      "mm_sr_scored": 0.0,
+      "mm_sr_conservative_over_planned": 0.0,
+      "wilson95": [
+        0.0,
+        0.0,
+        0.7934506856227626
+      ],
+      "observation_success_rate": 0.0,
+      "correct_confirmation_rate": 0.0,
+      "n_task_complete_stops": 1,
+      "mean_steps": 32.0,
+      "mean_path_m": 1.1214837742345927,
+      "mean_elapsed_sec": 235.76772451400757,
+      "fail_buckets": {
+        "unconfirmed_planner_stop": 1
+      }
+    },
+    "plant": {
+      "name": "plant",
+      "n_planned": 1,
+      "n_scored": 1,
+      "n_success": 0,
+      "n_null_unscorable": 0,
+      "n_infra": 0,
+      "coverage": 1.0,
+      "mm_sr_scored": 0.0,
+      "mm_sr_conservative_over_planned": 0.0,
+      "wilson95": [
+        0.0,
+        0.0,
+        0.7934506856227626
+      ],
+      "observation_success_rate": 0.0,
+      "correct_confirmation_rate": 0.0,
+      "n_task_complete_stops": 1,
+      "mean_steps": 143.0,
+      "mean_path_m": 18.658097198978815,
+      "mean_elapsed_sec": 597.9767074584961,
+      "fail_buckets": {
+        "wrong_target_stop": 1
+      }
+    },
+    "sofa": {
+      "name": "sofa",
+      "n_planned": 1,
+      "n_scored": 1,
+      "n_success": 0,
+      "n_null_unscorable": 0,
+      "n_infra": 0,
+      "coverage": 1.0,
+      "mm_sr_scored": 0.0,
+      "mm_sr_conservative_over_planned": 0.0,
+      "wilson95": [
+        0.0,
+        0.0,
+        0.7934506856227626
+      ],
+      "observation_success_rate": 1.0,
+      "correct_confirmation_rate": null,
+      "n_task_complete_stops": 0,
+      "mean_steps": 500.0,
+      "mean_path_m": 95.948737027757,
+      "mean_elapsed_sec": 2035.9665853977203,
+      "fail_buckets": {
+        "observed_but_no_stop": 1
+      }
+    },
+    "toilet": {
+      "name": "toilet",
+      "n_planned": 1,
+      "n_scored": 1,
+      "n_success": 0,
+      "n_null_unscorable": 0,
+      "n_infra": 0,
+      "coverage": 1.0,
+      "mm_sr_scored": 0.0,
+      "mm_sr_conservative_over_planned": 0.0,
+      "wilson95": [
+        0.0,
+        0.0,
+        0.7934506856227626
+      ],
+      "observation_success_rate": 1.0,
+      "correct_confirmation_rate": null,
+      "n_task_complete_stops": 0,
+      "mean_steps": 500.0,
+      "mean_path_m": 68.51890528077718,
+      "mean_elapsed_sec": 2227.0528202056885,
+      "fail_buckets": {
+        "observed_but_no_stop": 1
+      }
+    },
+    "tv_monitor": {
+      "name": "tv_monitor",
+      "n_planned": 1,
+      "n_scored": 0,
+      "n_success": 0,
+      "n_null_unscorable": 1,
+      "n_infra": 1,
+      "coverage": 0.0,
+      "mm_sr_scored": null,
+      "mm_sr_conservative_over_planned": 0.0,
+      "wilson95": null,
+      "observation_success_rate": null,
+      "correct_confirmation_rate": null,
+      "n_task_complete_stops": 0,
+      "mean_steps": null,
+      "mean_path_m": null,
+      "mean_elapsed_sec": null,
+      "fail_buckets": {}
+    }
+  },
+  "note": "mm_success from summary.metric_version=mm_v1 only; sr_proxy not used"
+}

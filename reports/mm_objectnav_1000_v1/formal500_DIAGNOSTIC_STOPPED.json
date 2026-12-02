@@ -1,0 +1,25 @@
+{
+  "batch_id": "mm_large600_final_v1_20261201_104108",
+  "status": "STOPPED_DIAGNOSTIC",
+  "reason": [
+    "budget changing 500\u2192400",
+    "FORCE_SPAWN path fix changes starts",
+    "15 invalid_initial under broken spawn path"
+  ],
+  "stopped_at": "2026-12-02T14:23:24",
+  "n_summary_done": 139,
+  "n_incomplete_dirs": 0,
+  "incomplete": [],
+  "mm_success": {
+    "False": 122,
+    "True": 17
+  },
+  "termination": {
+    "planner_stop": 78,
+    "step_budget_exhausted": 7,
+    "target_confirmed_stop": 37,
+    "invalid_initial_penetration": 17
+  },
+  "out_dir": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1_smoke6/formal600_20261201_104108",
+  "note": "Do NOT mix with mm_large600_budget400_v2"
+}

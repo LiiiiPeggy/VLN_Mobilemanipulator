@@ -1,0 +1,114 @@
+{
+  "generated_at": "2026-12-02T12:51:49",
+  "sample_n_completed": 129,
+  "formal_batch": "mm_large600_final_v1_20261201_104108",
+  "formal_code_untouched": true,
+  "perf_worktree": "/home/ubuntu/locomani/VLN_Mobilemanipulator_perf",
+  "perf_branch": "cursor/habitat-rangercr10-perf-speed",
+  "timing": {
+    "mean_elapsed_sec": 691.0,
+    "median_elapsed_sec": 412.0,
+    "mean_sec_per_step_stamp": 3.13,
+    "median_sec_per_step_stamp": 1.74,
+    "mean_elapsed_minus_stamp_span_sec": 191.7,
+    "median_elapsed_minus_stamp_span_sec": 166.3,
+    "host_gap_minus_elapsed_median_sec": 20.7,
+    "invalid_mean_elapsed_sec": 228.4,
+    "rate_ep_per_h": 5.16,
+    "disk_rgb_ee_gb": 4.238,
+    "disk_depth_ee_gb": 1.029,
+    "disk_native_diag_gb": 1.165,
+    "mean_n_rgb": 142.7,
+    "mean_rgb_mb_per_ep": 32.9
+  },
+  "bottleneck_rank": [
+    {
+      "rank": 1,
+      "name": "in-episode step loop (planner wait + perception + exec)",
+      "evidence": "median ~1.74s/step stamp; dominates elapsed for long eps",
+      "measured": true
+    },
+    {
+      "rank": 2,
+      "name": "per-episode Habitat/robot init (+raise) before step stamps",
+      "evidence": "median elapsed-stamp_span ~166s; invalid abort still ~228s with 0 frames",
+      "measured": "partial"
+    },
+    {
+      "rank": 3,
+      "name": "per-episode VLM full model reload then port bind fail",
+      "evidence": "516/516 VLM logs Address already in use after Model loaded; GPU contention",
+      "measured": "qualitative; wall delta hard to isolate"
+    },
+    {
+      "rank": 4,
+      "name": "per-step rgb_ee/depth_ee PNG writes despite SAVE_DEMO_FRAMES=0",
+      "evidence": "4.2GB+1.0GB over 129 eps; mean 143 frames/ep",
+      "measured": true
+    },
+    {
+      "rank": 5,
+      "name": "ROS relaunch per episode",
+      "evidence": "host_gap-elapsed median ~21s",
+      "measured": "partial"
+    },
+    {
+      "rank": 6,
+      "name": "fine-grained YOLO/DINO/SAM/A*/PPO timings",
+      "evidence": "not present in steps.jsonl",
+      "measured": false
+    }
+  ],
+  "redundancy": {
+    "vlm_reload_every_episode": true,
+    "vlm_readiness_wait_always_exit0": true,
+    "step_rgb_saved_when_demo_off": true,
+    "handshake_4hz_rewrites_frame0000": true,
+    "force_spawn_host_path_missing_in_container": true
+  },
+  "invalid_initial": {
+    "n": 15,
+    "root_cause": "FORCE_SPAWN_JSON uses /home/ubuntu/... which is MISSING inside container; runtime falls back to find_adapted_start; 14/15 poses differ >5cm from validated spawn",
+    "spawn_json_claimed_ok": 15,
+    "links_top": [
+      "base_link",
+      "box_link",
+      "wheels"
+    ],
+    "do_not_relax_collision": true
+  },
+  "confirm_not_mm": {
+    "n": 18,
+    "summary_reason": "wrong_or_invalid_observation_at_stop",
+    "all_pred_ok_at_stop": true,
+    "all_stop_safe": true,
+    "gt_classes": {
+      "no_matching_gt_instance_in_ee_semantic": 15,
+      "gt_visible_but_distance_gt_1m": 3
+    },
+    "interpretation": "online FP / wrong-instance confirm; GT category absent or too far; not evidence_missing; thresholds unchanged"
+  },
+  "speed_patches_in_worktree": [
+    "VLM port reuse (skip reload if 12181-12184 up)",
+    "readiness sys.exit(1) on WAIT",
+    "SAVE_STEP_FRAMES=0 decouples publish vs rgb/depth PNG",
+    "handshake publish save_frames=False",
+    "FORCE_SPAWN host\u2192/workspace path remap (CORRECTNESS; changes spawn vs current formal broken path)"
+  ],
+  "switch_policy": {
+    "nav_neutral": [
+      "VLM reuse",
+      "SAVE_STEP_FRAMES",
+      "readiness exit code",
+      "handshake no PNG"
+    ],
+    "behavior_changing": [
+      "FORCE_SPAWN path remap"
+    ],
+    "must_not_mix_with_formal_without_cutover_note": true,
+    "validation": "pending sim lock; A/B on fixed smoke eps after formal pause or separate GPU"
+  },
+  "eta_remaining_at_current_rate_h": 91,
+  "eta_if_20pct_faster_h": 73,
+  "eta_if_35pct_faster_h": 59
+}

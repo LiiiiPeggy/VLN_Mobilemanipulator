@@ -1,0 +1,13 @@
+{
+  "batch_id": "mm_large600_final_v1_20261201_104108",
+  "list": "/home/ubuntu/locomani/VLN_Mobilemanipulator/adapters/habitat_rangercr10/evaluation/lists/mm_objectnav_1000_v1_large600_final.json",
+  "eval_suite": "mm_objectnav_1000_v1",
+  "metric_version": "mm_v1",
+  "max_steps": 500,
+  "max_explore_actions": 474,
+  "inflation_profile": "inf020_soft030",
+  "reverse_planning_mode": "C",
+  "n_jobs": 600,
+  "smoke_n": 0,
+  "start_index": 0
+}

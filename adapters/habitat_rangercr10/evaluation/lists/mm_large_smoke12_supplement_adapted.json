@@ -1,0 +1,724 @@
+{
+  "name": "mm_large_smoke12_supplement_adapted",
+  "metric_version": "mm_v1",
+  "note": "supplement after smoke6_fix; seek \u22653 mm_success; keep thresholds",
+  "episodes": [
+    {
+      "id": "large_chair_013",
+      "episode_id": "4",
+      "scene_id": "hm3d_v0.2/val/00831-yr17PDCnDDW/yr17PDCnDDW.basis.glb",
+      "scene_filter": "yr17PDCnDDW",
+      "object_category": "chair",
+      "category": "chair",
+      "task_group": "large",
+      "dataset_source": "hm3d_objectnav_v2",
+      "start_position": [
+        -6.54519,
+        -0.93964,
+        3.04522
+      ],
+      "start_rotation": [
+        0,
+        0.46715,
+        0,
+        -0.88418
+      ],
+      "object_id": 39,
+      "n_view_points": 10835,
+      "random_seed": 20261129,
+      "shortfall_note": null,
+      "original_start_position": [
+        -6.54519,
+        -0.93964,
+        3.04522
+      ],
+      "original_start_rotation": [
+        0,
+        0.46715,
+        0,
+        -0.88418
+      ],
+      "adapted_spawn": {
+        "x": -6.54519,
+        "z": 3.04522,
+        "yaw": -0.9721303917043964,
+        "floor_y": -0.93964,
+        "base_y": -0.6303191697120667,
+        "adapted_episode": false,
+        "ok": true,
+        "offset_from_episode_m": 0.0,
+        "arm_q_used": [
+          0.2645583850472145,
+          0.3174832537076751,
+          -1.8185084527513258,
+          -1.6109017903815641,
+          -1.286388091422162,
+          0.03989165155717931
+        ],
+        "spawn_source": "original_objectnav",
+        "initial_penetration": false
+      },
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_adapted/large_chair_013.json",
+      "validation_status": "habitat_ok",
+      "spawn_source": "original_objectnav"
+    },
+    {
+      "id": "large_chair_005",
+      "episode_id": "0",
+      "scene_id": "hm3d_v0.2/val/00821-eF36g7L6Z9M/eF36g7L6Z9M.basis.glb",
+      "scene_filter": "eF36g7L6Z9M",
+      "object_category": "chair",
+      "category": "chair",
+      "task_group": "large",
+      "dataset_source": "hm3d_objectnav_v2",
+      "start_position": [
+        2.422879934310913,
+        -3.52025,
+        3.376349925994873
+      ],
+      "start_rotation": [
+        0,
+        0.35654,
+        0,
+        -0.93428
+      ],
+      "object_id": 55,
+      "n_view_points": 10104,
+      "random_seed": 20261129,
+      "shortfall_note": null,
+      "original_start_position": [
+        -1.57712,
+        -3.52025,
+        3.37635
+      ],
+      "original_start_rotation": [
+        0,
+        0.35654,
+        0,
+        -0.93428
+      ],
+      "adapted_spawn": {
+        "x": 2.422879934310913,
+        "z": 3.376349925994873,
+        "yaw": -0.7291237245634956,
+        "floor_y": -3.52025,
+        "base_y": -3.210929073257446,
+        "adapted_episode": true,
+        "ok": true,
+        "offset_from_episode_m": 3.999999934310914,
+        "arm_q_used": [
+          0.2645583850472145,
+          0.3174832537076751,
+          -1.8185084527513258,
+          -1.6109017903815641,
+          -1.286388091422162,
+          0.03989165155717931
+        ],
+        "spawn_source": "navmesh_neighborhood",
+        "initial_penetration": false,
+        "nav_clearance_m": 1.3031761646270752,
+        "contacts": 13
+      },
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_adapted/large_chair_005.json",
+      "validation_status": "habitat_ok",
+      "spawn_source": "navmesh_neighborhood"
+    },
+    {
+      "id": "large_bed_007",
+      "episode_id": "2",
+      "scene_id": "hm3d_v0.2/val/00808-y9hTuugGdiq/y9hTuugGdiq.basis.glb",
+      "scene_filter": "y9hTuugGdiq",
+      "object_category": "bed",
+      "category": "bed",
+      "task_group": "large",
+      "dataset_source": "hm3d_objectnav_v2",
+      "start_position": [
+        0.14806270599365234,
+        -2.78861,
+        -0.1925772875547409
+      ],
+      "start_rotation": [
+        0,
+        0.03544,
+        0,
+        0.99937
+      ],
+      "object_id": 26,
+      "n_view_points": 4241,
+      "random_seed": 20261129,
+      "shortfall_note": null,
+      "original_start_position": [
+        -0.13478,
+        -2.78861,
+        -0.47542
+      ],
+      "original_start_rotation": [
+        0,
+        0.03544,
+        0,
+        0.99937
+      ],
+      "adapted_spawn": {
+        "x": 0.14806270599365234,
+        "z": -0.1925772875547409,
+        "yaw": 0.07089471818376324,
+        "floor_y": -2.78861,
+        "base_y": -2.479289173736572,
+        "adapted_episode": true,
+        "ok": true,
+        "offset_from_episode_m": 0.39999999539650394,
+        "arm_q_used": [
+          0.2645583850472145,
+          0.3174832537076751,
+          -1.8185084527513258,
+          -1.6109017903815641,
+          -1.286388091422162,
+          0.03989165155717931
+        ],
+        "spawn_source": "navmesh_neighborhood",
+        "initial_penetration": false,
+        "nav_clearance_m": 0.5515556931495667,
+        "contacts": 4
+      },
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_adapted/large_bed_007.json",
+      "validation_status": "habitat_ok",
+      "spawn_source": "navmesh_neighborhood"
+    },
+    {
+      "id": "large_bed_005",
+      "episode_id": "2",
+      "scene_id": "hm3d_v0.2/val/00814-p53SfW6mjZe/p53SfW6mjZe.basis.glb",
+      "scene_filter": "p53SfW6mjZe",
+      "object_category": "bed",
+      "category": "bed",
+      "task_group": "large",
+      "dataset_source": "hm3d_objectnav_v2",
+      "start_position": [
+        2.767468214035034,
+        -3.09519,
+        6.197361946105957
+      ],
+      "start_rotation": [
+        0,
+        0.68607,
+        0,
+        0.72754
+      ],
+      "object_id": 194,
+      "n_view_points": 3340,
+      "random_seed": 20261129,
+      "shortfall_note": null,
+      "original_start_position": [
+        1.91894,
+        -3.09519,
+        7.04589
+      ],
+      "original_start_rotation": [
+        0,
+        0.68607,
+        0,
+        0.72754
+      ],
+      "adapted_spawn": {
+        "x": 2.767468214035034,
+        "z": 6.197361946105957,
+        "yaw": 1.5121471580158923,
+        "floor_y": -3.09519,
+        "base_y": -2.7858690474510195,
+        "adapted_episode": true,
+        "ok": true,
+        "offset_from_episode_m": 1.1999999951077902,
+        "arm_q_used": [
+          0.2645583850472145,
+          0.3174832537076751,
+          -1.8185084527513258,
+          -1.6109017903815641,
+          -1.286388091422162,
+          0.03989165155717931
+        ],
+        "spawn_source": "navmesh_neighborhood",
+        "initial_penetration": false,
+        "nav_clearance_m": 0.4251568913459778,
+        "contacts": 4
+      },
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_adapted/large_bed_005.json",
+      "validation_status": "habitat_ok",
+      "spawn_source": "navmesh_neighborhood"
+    },
+    {
+      "id": "large_sofa_009",
+      "episode_id": "4",
+      "scene_id": "hm3d_v0.2/val/00814-p53SfW6mjZe/p53SfW6mjZe.basis.glb",
+      "scene_filter": "p53SfW6mjZe",
+      "object_category": "sofa",
+      "category": "sofa",
+      "task_group": "large",
+      "dataset_source": "hm3d_objectnav_v2",
+      "start_position": [
+        -13.15486,
+        0.00481,
+        6.05744
+      ],
+      "start_rotation": [
+        0,
+        0.52361,
+        0,
+        -0.85196
+      ],
+      "object_id": 62,
+      "n_view_points": 4071,
+      "random_seed": 20261129,
+      "shortfall_note": null,
+      "original_start_position": [
+        -13.15486,
+        0.00481,
+        6.05744
+      ],
+      "original_start_rotation": [
+        0,
+        0.52361,
+        0,
+        -0.85196
+      ],
+      "adapted_spawn": {
+        "x": -13.15486,
+        "z": 6.05744,
+        "yaw": -1.102166424498379,
+        "floor_y": 0.00481,
+        "base_y": 0.31413080204725263,
+        "adapted_episode": false,
+        "ok": true,
+        "offset_from_episode_m": 0.0,
+        "arm_q_used": [
+          0.2645583850472145,
+          0.3174832537076751,
+          -1.8185084527513258,
+          -1.6109017903815641,
+          -1.286388091422162,
+          0.03989165155717931
+        ],
+        "spawn_source": "original_objectnav",
+        "initial_penetration": false
+      },
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_adapted/large_sofa_009.json",
+      "validation_status": "habitat_ok",
+      "spawn_source": "original_objectnav"
+    },
+    {
+      "id": "large_sofa_017",
+      "episode_id": "0",
+      "scene_id": "hm3d_v0.2/val/00891-cvZr5TUy5C5/cvZr5TUy5C5.basis.glb",
+      "scene_filter": "cvZr5TUy5C5",
+      "object_category": "sofa",
+      "category": "sofa",
+      "task_group": "large",
+      "dataset_source": "hm3d_objectnav_v2",
+      "start_position": [
+        -2.732389211654663,
+        -3.02784,
+        4.543900966644287
+      ],
+      "start_rotation": [
+        0,
+        0.58886,
+        0,
+        -0.80824
+      ],
+      "object_id": 55,
+      "n_view_points": 3434,
+      "random_seed": 20261129,
+      "shortfall_note": null,
+      "original_start_position": [
+        -3.86376,
+        -3.02784,
+        3.41253
+      ],
+      "original_start_rotation": [
+        0,
+        0.58886,
+        0,
+        -0.80824
+      ],
+      "adapted_spawn": {
+        "x": -2.732389211654663,
+        "z": 4.543900966644287,
+        "yaw": -1.259297053872094,
+        "floor_y": -3.02784,
+        "base_y": -2.7185193158149716,
+        "adapted_episode": true,
+        "ok": true,
+        "offset_from_episode_m": 1.6000000390271176,
+        "arm_q_used": [
+          0.2645583850472145,
+          0.3174832537076751,
+          -1.8185084527513258,
+          -1.6109017903815641,
+          -1.286388091422162,
+          0.03989165155717931
+        ],
+        "spawn_source": "navmesh_neighborhood",
+        "initial_penetration": false,
+        "nav_clearance_m": 1.3020985126495361,
+        "contacts": 10
+      },
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_adapted/large_sofa_017.json",
+      "validation_status": "habitat_ok",
+      "spawn_source": "navmesh_neighborhood"
+    },
+    {
+      "id": "large_plant_015",
+      "episode_id": "3",
+      "scene_id": "hm3d_v0.2/val/00831-yr17PDCnDDW/yr17PDCnDDW.basis.glb",
+      "scene_filter": "yr17PDCnDDW",
+      "object_category": "plant",
+      "category": "plant",
+      "task_group": "large",
+      "dataset_source": "hm3d_objectnav_v2",
+      "start_position": [
+        -3.9855,
+        2.44839,
+        -0.59478
+      ],
+      "start_rotation": [
+        0,
+        0.95422,
+        0,
+        -0.29912
+      ],
+      "object_id": 32,
+      "n_view_points": 5990,
+      "random_seed": 20261129,
+      "shortfall_note": null,
+      "original_start_position": [
+        -3.9855,
+        2.44839,
+        -0.59478
+      ],
+      "original_start_rotation": [
+        0,
+        0.95422,
+        0,
+        -0.29912
+      ],
+      "adapted_spawn": {
+        "x": -3.9855,
+        "z": -0.59478,
+        "yaw": -2.534059649432934,
+        "floor_y": 2.44839,
+        "base_y": 2.7577108377075192,
+        "adapted_episode": false,
+        "ok": true,
+        "offset_from_episode_m": 0.0,
+        "arm_q_used": [
+          0.2645583850472145,
+          0.3174832537076751,
+          -1.8185084527513258,
+          -1.6109017903815641,
+          -1.286388091422162,
+          0.03989165155717931
+        ],
+        "spawn_source": "original_objectnav",
+        "initial_penetration": false
+      },
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_adapted/large_plant_015.json",
+      "validation_status": "habitat_ok",
+      "spawn_source": "original_objectnav"
+    },
+    {
+      "id": "large_plant_013",
+      "episode_id": "3",
+      "scene_id": "hm3d_v0.2/val/00844-q5QZSEeHe5g/q5QZSEeHe5g.basis.glb",
+      "scene_filter": "q5QZSEeHe5g",
+      "object_category": "plant",
+      "category": "plant",
+      "task_group": "large",
+      "dataset_source": "hm3d_objectnav_v2",
+      "start_position": [
+        2.94748,
+        -2.44612,
+        1.05903
+      ],
+      "start_rotation": [
+        0,
+        0.89055,
+        0,
+        0.45489
+      ],
+      "object_id": 10,
+      "n_view_points": 4825,
+      "random_seed": 20261129,
+      "shortfall_note": null,
+      "original_start_position": [
+        2.94748,
+        -2.44612,
+        1.05903
+      ],
+      "original_start_rotation": [
+        0,
+        0.89055,
+        0,
+        0.45489
+      ],
+      "adapted_spawn": {
+        "x": 2.94748,
+        "z": 1.05903,
+        "yaw": 2.1971008395830736,
+        "floor_y": -2.44612,
+        "base_y": -2.1367991911506654,
+        "adapted_episode": false,
+        "ok": true,
+        "offset_from_episode_m": 0.0,
+        "arm_q_used": [
+          0.2645583850472145,
+          0.3174832537076751,
+          -1.8185084527513258,
+          -1.6109017903815641,
+          -1.286388091422162,
+          0.03989165155717931
+        ],
+        "spawn_source": "original_objectnav",
+        "initial_penetration": false
+      },
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_adapted/large_plant_013.json",
+      "validation_status": "habitat_ok",
+      "spawn_source": "original_objectnav"
+    },
+    {
+      "id": "large_toilet_011",
+      "episode_id": "1",
+      "scene_id": "hm3d_v0.2/val/00862-LT9Jq6dN3Ea/LT9Jq6dN3Ea.basis.glb",
+      "scene_filter": "LT9Jq6dN3Ea",
+      "object_category": "toilet",
+      "category": "toilet",
+      "task_group": "large",
+      "dataset_source": "hm3d_objectnav_v2",
+      "start_position": [
+        -1.33338,
+        -3.19397,
+        6.35807
+      ],
+      "start_rotation": [
+        0,
+        0.55324,
+        0,
+        -0.83302
+      ],
+      "object_id": 123,
+      "n_view_points": 518,
+      "random_seed": 20261129,
+      "shortfall_note": null,
+      "original_start_position": [
+        -1.33338,
+        -3.19397,
+        6.35807
+      ],
+      "original_start_rotation": [
+        0,
+        0.55324,
+        0,
+        -0.83302
+      ],
+      "adapted_spawn": {
+        "x": -1.33338,
+        "z": 6.35807,
+        "yaw": -1.1724965615541927,
+        "floor_y": -3.19397,
+        "base_y": -2.884649130687714,
+        "adapted_episode": false,
+        "ok": true,
+        "offset_from_episode_m": 0.0,
+        "arm_q_used": [
+          0.2645583850472145,
+          0.3174832537076751,
+          -1.8185084527513258,
+          -1.6109017903815641,
+          -1.286388091422162,
+          0.03989165155717931
+        ],
+        "spawn_source": "original_objectnav",
+        "initial_penetration": false
+      },
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_adapted/large_toilet_011.json",
+      "validation_status": "habitat_ok",
+      "spawn_source": "original_objectnav"
+    },
+    {
+      "id": "large_toilet_001",
+      "episode_id": "0",
+      "scene_id": "hm3d_v0.2/val/00891-cvZr5TUy5C5/cvZr5TUy5C5.basis.glb",
+      "scene_filter": "cvZr5TUy5C5",
+      "object_category": "toilet",
+      "category": "toilet",
+      "task_group": "large",
+      "dataset_source": "hm3d_objectnav_v2",
+      "start_position": [
+        -6.28654,
+        3.06491,
+        4.39858
+      ],
+      "start_rotation": [
+        0,
+        0.6188,
+        0,
+        0.78555
+      ],
+      "object_id": 269,
+      "n_view_points": 401,
+      "random_seed": 20261129,
+      "shortfall_note": null,
+      "original_start_position": [
+        -6.28654,
+        3.06491,
+        4.39858
+      ],
+      "original_start_rotation": [
+        0,
+        0.6188,
+        0,
+        0.78555
+      ],
+      "adapted_spawn": {
+        "x": -6.28654,
+        "z": 4.39858,
+        "yaw": 1.3344287886390556,
+        "floor_y": 3.06491,
+        "base_y": 3.3742309097290035,
+        "adapted_episode": false,
+        "ok": true,
+        "offset_from_episode_m": 0.0,
+        "arm_q_used": [
+          0.2645583850472145,
+          0.3174832537076751,
+          -1.8185084527513258,
+          -1.6109017903815641,
+          -1.286388091422162,
+          0.03989165155717931
+        ],
+        "spawn_source": "original_objectnav",
+        "initial_penetration": false
+      },
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_adapted/large_toilet_001.json",
+      "validation_status": "habitat_ok",
+      "spawn_source": "original_objectnav"
+    },
+    {
+      "id": "large_tv_monitor_004",
+      "episode_id": "1",
+      "scene_id": "hm3d_v0.2/val/00839-zt1RVoi7PcG/zt1RVoi7PcG.basis.glb",
+      "scene_filter": "zt1RVoi7PcG",
+      "object_category": "tv_monitor",
+      "category": "tv_monitor",
+      "task_group": "large",
+      "dataset_source": "hm3d_objectnav_v2",
+      "start_position": [
+        -0.2042,
+        -3.03706,
+        2.9751
+      ],
+      "start_rotation": [
+        0,
+        0.97598,
+        0,
+        -0.21788
+      ],
+      "object_id": 37,
+      "n_view_points": 1924,
+      "random_seed": 20261129,
+      "shortfall_note": null,
+      "original_start_position": [
+        -0.2042,
+        -3.03706,
+        2.9751
+      ],
+      "original_start_rotation": [
+        0,
+        0.97598,
+        0,
+        -0.21788
+      ],
+      "adapted_spawn": {
+        "x": -0.2042,
+        "z": 2.9751,
+        "yaw": -2.7023147537786905,
+        "floor_y": -3.03706,
+        "base_y": -2.727739192523956,
+        "adapted_episode": false,
+        "ok": true,
+        "offset_from_episode_m": 0.0,
+        "arm_q_used": [
+          0.2645583850472145,
+          0.3174832537076751,
+          -1.8185084527513258,
+          -1.6109017903815641,
+          -1.286388091422162,
+          0.03989165155717931
+        ],
+        "spawn_source": "original_objectnav",
+        "initial_penetration": false
+      },
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_adapted/large_tv_monitor_004.json",
+      "validation_status": "habitat_ok",
+      "spawn_source": "original_objectnav"
+    },
+    {
+      "id": "large_tv_monitor_005",
+      "episode_id": "2",
+      "scene_id": "hm3d_v0.2/val/00844-q5QZSEeHe5g/q5QZSEeHe5g.basis.glb",
+      "scene_filter": "q5QZSEeHe5g",
+      "object_category": "tv_monitor",
+      "category": "tv_monitor",
+      "task_group": "large",
+      "dataset_source": "hm3d_objectnav_v2",
+      "start_position": [
+        4.99581,
+        0.05388,
+        0.7411
+      ],
+      "start_rotation": [
+        0,
+        0.91531,
+        0,
+        -0.40275
+      ],
+      "object_id": 113,
+      "n_view_points": 1195,
+      "random_seed": 20261129,
+      "shortfall_note": null,
+      "original_start_position": [
+        4.99581,
+        0.05388,
+        0.7411
+      ],
+      "original_start_rotation": [
+        0,
+        0.91531,
+        0,
+        -0.40275
+      ],
+      "adapted_spawn": {
+        "x": 4.99581,
+        "z": 0.7411,
+        "yaw": -2.3125539773273367,
+        "floor_y": 0.05388,
+        "base_y": 0.363200812574625,
+        "adapted_episode": false,
+        "ok": true,
+        "offset_from_episode_m": 0.0,
+        "arm_q_used": [
+          0.2645583850472145,
+          0.3174832537076751,
+          -1.8185084527513258,
+          -1.6109017903815641,
+          -1.286388091422162,
+          0.03989165155717931
+        ],
+        "spawn_source": "original_objectnav",
+        "initial_penetration": false
+      },
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_adapted/large_tv_monitor_005.json",
+      "validation_status": "habitat_ok",
+      "spawn_source": "original_objectnav"
+    }
+  ],
+  "n_total": 12
+}
