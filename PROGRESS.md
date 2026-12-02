@@ -1,34 +1,26 @@
 # PROGRESS.md — 当前状态
 
-更新时间：2026-12-02（NavigationGoal yaw + 正式 budget400_v2 启动准备）
+更新时间：2026-12-02（正式 `mm_large600_budget400_v2` 已启动）
 
-## 正式配置（冻结目标）
+## 正式运行中
 
 | 项 | 值 |
 |----|----|
-| 分支 | `cursor/habitat-rangercr10-scale070` |
-| 清单 | `adapters/.../lists/mm_objectnav_1000_v1_large600_final.json`（600） |
-| 规划 | ApexNav + Hybrid A* **C** + **NavigationGoal yaw** |
-| PPO | model_9999；LOOK/EXEC PPO |
-| 膨胀 | inf020_soft030；cam_off=0.65 |
-| 预算 | **MAX_STEPS=400** / **MAX_EXPLORE=374** |
-| 指标 | mm_v1（观测≤1.0m ∧ 可见≥0.1% ∧ 确认 STOP） |
-| 存盘 | SAVE_STEP_FRAMES=0；SAVE_DEMO_FRAMES=0（正式）；SAVE_INIT_DIAG=0 |
+| 批次 | `mm_large600_budget400_v2_20261202_142956` |
+| SHA | `b3e639180911a511d78b6730c0202f47cc0ccf8e` |
+| 清单 | `mm_objectnav_1000_v1_large600_final.json`（600） |
+| 预算 | MAX_STEPS=**400** / MAX_EXPLORE=**374** |
+| 规划 | C + NavigationGoal yaw + soft030 + PPO + cam0.65 + mm_v1 |
+| 日志 | `reports/mm_objectnav_1000_v1/formal600_budget400_v2_20261202_142956_host.log` |
+| PID | `reports/mm_objectnav_1000_v1/formal600_budget400_v2_pid.txt` |
 
-## 已完成
+旧 500 步批仅 DIAGNOSTIC；progress 已挪到 `progress_DIAGNOSTIC_pre_*`。
 
-1. 旧 500 步批 `mm_large600_final_v1_20261201_104108` → **DIAGNOSTIC**（勿混入正式）。
-2. Perf：VLM 复用、FORCE_SPAWN 硬失败/路径映射、逐步 RGB-D 关。
-3. `navigation_goal.py` + Hybrid 终端 yaw + scheme_C `goal_id` 队列绑定。
-4. Demo：目标红箭头 + pose HUD；`/habitat/nav_goal` PoseStamped。
-5. 单测 `test_navigation_goal_yaw.py` 5/5 OK。
-6. C++ REACH 注释：position≠observation_pose；STOP 仍靠视觉确认。
+## 本轮已合入
 
-## 进行中
-
-- 提交/推送后启动 `mm_large600_budget400_v2`（大物体 600）。
+- NavigationGoal SE2 + Hybrid 终端 yaw；scheme_C `goal_id` 队列；Demo 红箭头/HUD
+- Perf：VLM 复用、FORCE_SPAWN 硬失败、SAVE_STEP_FRAMES=0
 
 ## 暂缓
 
-- 小物体 400
-- 全身 SE(3) 相机规划（仅预留 `camera_target_pose`）
+- 小物体 400；SE3 相机全身规划
