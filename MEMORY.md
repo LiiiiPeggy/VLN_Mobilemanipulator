@@ -112,8 +112,7 @@ VLN_Mobilemanipulator/
 | MSGNav=`BATCH_OK`（8/8 无崩溃；SR_dist=37.5% SPL≈20.7%；峰显存 16507 MiB） | `runs/MSGNav/batch_8ep_status.md`；D `.../batch_20261101/MSGNav/` |
 | ApexNav=`BATCH_OK`（8/8 无崩溃；任务成功 6/8；峰显存 12912 MiB） | `runs/ApexNav/batch_8ep_status.md`；D `.../batch_20261101/ApexNav/metrics.csv`；VLM=`vlm.*` 非 `vlfm.vlm` |
 | ApexNav 原生 HM3D-v2 val **1000-ep 论文复现**：SR **74.4%** / SPL **37.65%**（论文 76.2 / 38.0；Δ −1.8 / −0.35 pp）；失败主因 **false positive 14.4%**（占失败 56%） | `reports/apexnav_hm3dv2_full_repro.md`；D `.../hm3dv2_full_20261109_231528`；墙钟 ~13.1 h；ROS `:11313` |
-| Ranger 执行层：`MotionType.KINEMATIC` 须经试探/提交碰撞裁决（**`kinematic_collision_v1.2.1`**）；拒绝时分别记 `start` / `first_blocking` / `committed` contacts；轮地 support **必须 upright**（`SUPPORT_NORMAL_Y_MIN=0.25`，v1.2 为 0.45；`vs_stage` alone 仍不豁免侧面）；离散步 0.05 m / 5°；`contact_test` 不能当无碰撞判据 | `execution_collision.py`；`verify_wheel_support_classification.py` |
-| 空地「假侧碰」卡死：HM3D 轮–地浅接触 `near_floor+shallow` 但 `n_y`∈≈0.19–0.45 → 旧 0.45 门槛判 `robot_env`；规划有 path 但 `executed=false`（例 smoke `chair_085`：moved≈0.19 m / blocked 174/183）。0.25 可清该例约 98% 假挡，正式批仍见残余卡死 | `execution_collision.py`；smoke6 `…_large_chair_085` |
+| Ranger 执行层：**`kinematic_collision_v1.2.1`**；probe/commit + start/first_blocking/committed；轮地 support=`near_floor∧shallow∧upright`，**`SUPPORT_NORMAL_Y_MIN=0.25`**（v1.2 曾用 0.45，HM3D 轮地 `n_y`≈0.25–0.45 会假侧碰卡死，如 `chair_085`）；**禁止** `vs_stage`-only 豁免；离散 0.05 m/5°；`contact_test`≠无碰撞 | `execution_collision.py` |
 | 相机模式：`fixed_base` / `fixed_base_gimbal`（云台 LOOK 对照） / `legacy_arm_look`；**默认 LOOK=`LOOK_BACKEND=ppo_ee_rpy`**：teleop-PPO `ee_offset_rpy` 俯仰末端（Z hold），Habitat 只同步关节；`gimbal` 为旧对照 | `camera_modes.py`；`ppo_mujoco_raise.run_mujoco_ee_orient`；`--look_backend` |
 | 短预算批 `MAX_STEPS=50`（init26 后≈24 explore；`MAX_EXPLORE=100` 不生效）≠ 协议预算 `150/100`；禁止混算 | `SHORT_BUDGET_50.md`；`short50_corrected_stop_accounting.json` |
 | short50 合并 24-ep：SR_proxy **0/24**（any-phase STOP 校正后仍 0；2× far STOP）；taxonomy：invalid_spawn 4 / zero_trans stall 10 / moved_ok 10 | `ab24_combined_aggregate.json` |
@@ -337,24 +336,12 @@ VLN_Mobilemanipulator/
 | 历史 raw/ok | `…_large600.json` / `…_adapted_ok_only.json` 保留不覆盖 | evaluation/lists/ |
 | PPO model_9999 | SHA-256 `94ffb7af…7ce5` | LocoManip_Lab/models/ranger_cr10/ |
 | raise z040 | SHA-256 `68d49848…0db06a5b` | ppo_raise_stage410d_z040.json |
-| 最近正式批 | `mm_large600_budget400_v2_20261202_142956` **STOPPED_BY_USER**（124/600，MM-SR≈2.4%）；OUT `…/mm_objectnav_1000_v1/`；勿混入下一正式切 | reports/formal600_budget400_v2_STOPPED.json |
-| 导航默认 | C + NavigationGoal yaw + inf020_soft030 + **400/374** + cam_off 0.65 + vis_confirm 2/3 + SAVE_DEMO_FRAMES=0 + SAVE_STEP_FRAMES=0 + SAVE_STOP_EVIDENCE=1 | formal env |
-| 历史 500 批 | `mm_large600_final_v1_20261201_104108` 标 DIAGNOSTIC（FORCE_SPAWN 路径错误）；勿与 budget400_v2 混合 | reports/ |
-| 批间禁改 | 持锁期间禁止改 exploration_manager 等共享导航核心；执行层阈值热改会经挂载影响后续 ep（须在报告披露） | AGENTS.md |
+| 最近正式批 | `mm_large600_budget400_v2_20261202_142956` **STOPPED**（124/600，MM-SR≈2.4%）；勿混下一正式切 | `formal600_budget400_v2_STOPPED.json` |
+| 导航默认 | C + NavigationGoal yaw + soft030 + **400/374** + cam0.65 + vis_confirm 2/3；SAVE_DEMO/STEP=0，STOP_EVIDENCE=1；执行层 **v1.2.1 / SUPPORT_NORMAL_Y_MIN=0.25** | formal env + `execution_collision.py` |
+| 历史批 | 500 步 `…104108`=DIAGNOSTIC（FORCE_SPAWN 路径错）；与 budget400_v2 均不可混算 | reports/ |
+| 批间禁改 | 持锁禁改导航核心；执行层常量热改经挂载影响后续 ep（须披露） | AGENTS.md |
 
-## NavigationGoal / SE2 yaw (2026-12-02)
+## NavigationGoal / budget400 要点（压缩）
 
-- 正式观察目标：`adapters/habitat_rangercr10/src/navigation_goal.py`（`NavigationGoal`）。
-- ROS XY + yaw@Z；Habitat XZ + yaw@Y；禁止直接复制 yaw。
-- Hybrid A*（scheme C）：`yaw_required` 时位置+朝向双约束（默认朝向容差 ~20°）；倒车仍可用。
-- 动作队列绑定 `goal_id`；目标变化清队列；禁止在已规划序列前盲目 prepend 倒车。
-- 目标发布：`/habitat/nav_goal` PoseStamped；Demo 红箭头=期望朝向。
-- C++ hard/soft REACH 仍是 **position_reached**；观察位姿与 MM-SR 由 Python yaw + 视觉确认决定。
-- 正式预算 v2：`MAX_STEPS=400` / `MAX_EXPLORE_ACTIONS=374`；与旧 500 步批不可混合。
-
-## budget400_v2 低 MM-SR（2026-12-02，待根因修复）
-
-- 同清单相对 DIAG500：MM-SR 约 12%→2.4%；confirm 腰斩；`n_blocked_exec` 显著升高。
-- 主因候选：yaw 约束下 Hybrid 转向/倒车被碰撞门控 → 过早 `planner_stop`；错目标在线确认（GT 0 实例）。
-- 碰撞门控已至 **v1.2.1**（`SUPPORT_NORMAL_Y_MIN=0.25`）；**不能**单独解释全部 blocked 回归。
-- 重启正式 600 前须先完成对照诊断；400 步预算本身不是主瓶颈（预算耗尽很少）。
+- `navigation_goal.py`：ROS XY/yaw@Z ↔ Habitat XZ/yaw@Y；勿直接复制 yaw。scheme C：`yaw_required`⇒位置+朝向（~20°）；队列绑 `goal_id`；`/habitat/nav_goal`；C++ REACH≠observation_pose。
+- budget400_v2 相对 DIAG500：confirm↓、blocked↑、MM-SR≈2.4%；主嫌疑 yaw/Hybrid 门控与错目标 STOP。**v1.2.1(0.25) 不能单独解释全部 blocked**。重启正式批前先对照诊断。

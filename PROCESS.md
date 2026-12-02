@@ -1440,43 +1440,12 @@
 
 **相关**：`reports/mm_objectnav_1000_v1/smoke6_panels/`；`…/mm_large600_final_v1_20261201_104108_freeze.json`
 
-## 2026-12-02 — NavigationGoal yaw + budget400 formal cutover
+## 2026-12-02 — yaw 合入 + 碰撞门控 0.25 + budget400_v2 停机
 
-**问题**：方案 C 倒车抵达 goal_xy 后相机背对目标；FORCE_SPAWN 宿主机路径失效；500 步过慢。
+**合入**：NavigationGoal SE2 + scheme C 终端 yaw（~20°）/`goal_id` 队列；正式预算 **400/374**；FORCE_SPAWN 硬失败。
 
-**操作**：
-- NavigationGoal（SE2 + 预留 camera_target_pose）；hybrid_astar_ppo 终端 yaw 硬约束（约20°）。
-- scheme_C 队列绑定 goal_id；目标变化清队列；取消盲目 prepend reverse。
-- `/habitat/nav_goal` PoseStamped；小地图红色目标朝向箭头。
-- 正式预算 400/374；旧 500 批标 DIAGNOSTIC。
+**碰撞门控**：HM3D 轮地浅接触 `n_y`≈0.25–0.45 在 v1.2（门槛 0.45）被判假侧碰（`chair_085` blocked 174/183）。定为 **`kinematic_collision_v1.2.1`，`SUPPORT_NORMAL_Y_MIN=0.25`**；仍禁 `vs_stage`-only 豁免。
 
-**相关**：`src/navigation_goal.py`；`reverse_planning.py`；`map_listener.py`
+**停机**：`mm_large600_budget400_v2_20261202_142956` STOPPED（124/600，MM-SR≈2.4%）。相对 DIAG500：confirm↓、blocked↑；0.25 **不能**单独解释全部回归。结果仅诊断、不混批。
 
-## 2026-12-02 — 轮地假侧碰卡死与 SUPPORT_NORMAL 放宽
-
-**模块**：`execution_collision.py`（kinematic 执行闸）
-
-**现象**：
-- Demo/第三人称周围空地，规划已下发 path/`path_geom`，底盘几乎不动。
-- smoke `large_chair_085`：`sum_moved_m≈0.19`，`n_blocked_exec=174/183`，`block_reason=robot_env_collision`；接触全是轮子↔`stage_static`，`near_floor+shallow`，`n_y` 中位≈0.39 &lt; 旧门槛 0.45。
-- 旧 formal600（v1.2）同类硬卡死约 8/139；budget400_v2 启动后仍出现。
-
-**根因**：v1.2 为防墙脚被 `vs_stage` 误豁免，轮地 support 强制 `n_y≥0.45`；HM3D 重建地面法向噪声常落在 0.25–0.45，被判假侧碰。
-
-**决策**：
-- `SUPPORT_NORMAL_Y_MIN` **0.45→0.25**，版本 **`kinematic_collision_v1.2.1`**；仍要求 upright，**不**恢复 `vs_stage`-only support。
-- 对 `chair_085` 离线回放约清 171/174 假挡；正式批经仓挂载自第 3 ep 起用 v1.2.1，但 0.25 下仍有残余卡死（待空窗再评是否下调/补跑）。
-
-**相关**：`adapters/habitat_rangercr10/src/execution_collision.py`；smoke6 `…_large_chair_085`；`PROGRESS.md` budget400_v2
-
-## 2026-12-02 — STOPPED_BY_USER budget400_v2（低 MM-SR）
-
-**批次**：`mm_large600_budget400_v2_20261202_142956`（启动 SHA `b3e6391`）。
-
-**结果**：用户中止；124/600；MM-SR 3/124≈2.4%；终止 planner_stop 93 / confirm 13 / 穿透 14 / 预算 4。
-
-**对照 DIAG500（重叠集）**：confirm 27%→11%；dtg_min 中位变差；blocked 中位 15→66；重叠成功大量丢失。
-
-**决策**：停机保现场；下一正式切前先查 yaw/Hybrid blocked 与错目标 STOP；结果仅诊断、不混批。
-
-**相关**：`formal600_budget400_v2_STOPPED.json`；`PROGRESS.md`；`MEMORY.md` budget400_v2 节
+**相关**：`navigation_goal.py`；`execution_collision.py`；`formal600_budget400_v2_STOPPED.json`
