@@ -43,15 +43,19 @@ def compose_frame(
         font = ImageFont.load_default()
         font_s = font
 
-    # top banner
-    draw.rectangle([0, 0, W, 52], fill=(0, 0, 0, 140))
+    # top banner (+ optional SE2 pose HUD line)
+    banner_h = 78 if extra_banner else 52
+    draw.rectangle([0, 0, W, banner_h], fill=(0, 0, 0, 140))
     banner = (
         f"Object Goal: {goal}   |   Step: {step}   |   Action: {action}   |   "
         f"Phase: {phase}   |   {control_mode}   |   {status}"
     )
-    if extra_banner:
-        banner = banner + "   |   " + extra_banner
     draw.text((16, 14), banner, fill=(255, 255, 255, 255), font=font_s)
+    # ################################
+    # VLN adapt: SE2 pose-error / reach flags (Demo HUD).
+    # ################################
+    if extra_banner:
+        draw.text((16, 48), extra_banner, fill=(255, 220, 120, 255), font=font_s)
 
     inset_w, inset_h = 320, 240
     margin = 16

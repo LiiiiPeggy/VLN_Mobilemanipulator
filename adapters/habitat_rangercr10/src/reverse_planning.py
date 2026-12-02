@@ -21,6 +21,12 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
+from .navigation_goal import (
+    DEFAULT_GOAL_YAW_TOL_RAD,
+    NavigationGoal,
+    navigation_goal_from_path_hab,
+    wrap_pi as ng_wrap_pi,
+)
 from .ranger_footprint import CHASSIS_HALF_L, CHASSIS_HALF_W, oriented_rect_corners
 from .robot_scale import footprint_at_scale
 
@@ -122,6 +128,20 @@ def path_geometry(
     path_behind = (behind / float(n)) >= 0.5 or (
         look_df is not None and look_df < 0.05 and abs(look_br or 0.0) > math.radians(70)
     )
+    # ################################
+    # VLN adapt: observation-oriented NavigationGoal (yaw from terminal segment).
+    # Mid-path look uses path[1]; terminal yaw faces beyond goal along path.
+    # ################################
+    nav_goal = None
+    if path_hab:
+        nav_goal = navigation_goal_from_path_hab(
+            path_hab,
+            goal_type="path",
+            yaw_required=True,
+            goal_tol_m=0.45,
+        )
+        if goal is not None and nav_goal is not None:
+            nav_goal.position_hab = (float(goal[0]), float(goal[1]))
     return {
         "n_path": len(path_hab),
         "behind_count": behind,
@@ -135,6 +155,8 @@ def path_geometry(
         "goal_df": goal_df,
         "goal_dl": goal_dl,
         "goal_bearing_rad": goal_br,
+        "nav_goal": nav_goal.to_dict() if nav_goal is not None else None,
+        "nav_goal_obj": nav_goal,
     }
 
 
@@ -221,6 +243,12 @@ class ReversePlannerState:
     blocked_turn_streak: int = 0
     last_turn_blocked: bool = False
     pending_hybrid_actions: List[int] = field(default_factory=list)
+    # ################################
+    # VLN adapt: bind hybrid queue to NavigationGoal identity / pose.
+    # ################################
+    pending_goal_id: Optional[str] = None
+    pending_goal_xy: Optional[Tuple[float, float]] = None
+    pending_goal_yaw: Optional[float] = None
     planner_paths_log: List[Dict[str, Any]] = field(default_factory=list)
 
     def can_reverse(self) -> bool:
@@ -395,10 +423,15 @@ def hybrid_astar_ppo(
     goal_tol_m: float = 0.35,
     turn_penalty: float = 0.0,
     prefer_reverse_first: bool = False,
+    goal_yaw: Optional[float] = None,
+    yaw_required: bool = False,
+    goal_yaw_tol_rad: float = DEFAULT_GOAL_YAW_TOL_RAD,
+    yaw_heuristic_weight: float = 0.55,
 ) -> Dict[str, Any]:
     """Search SE(2) with discrete PPO MOVE/TURN/BACK primitives.
 
-    Returns action sequence (ints) from start toward goal_xy.
+    When yaw_required, terminal success needs position AND yaw tolerances.
+    Returns action sequence (ints); empty + goal_reached if already there.
     """
     t0 = time.time()
     sx, sz, syaw = start
@@ -411,6 +444,23 @@ def hybrid_astar_ppo(
             int(round(wrap_pi(yaw) / yaw_res)),
             int(gear),
         )
+
+    def goal_cost_xy_yaw(x: float, z: float, yaw: float) -> Tuple[float, float, bool, bool]:
+        dist = math.hypot(x - gx, z - gz)
+        pos_ok = dist <= float(goal_tol_m)
+        yaw_err = 0.0
+        yaw_ok = True
+        if yaw_required and goal_yaw is not None:
+            yaw_err = abs(wrap_pi(yaw - float(goal_yaw)))
+            yaw_ok = yaw_err <= float(goal_yaw_tol_rad)
+        return dist, yaw_err, pos_ok, yaw_ok
+
+    def heuristic(x: float, z: float, yaw: float) -> float:
+        dist, yaw_err, _, _ = goal_cost_xy_yaw(x, z, yaw)
+        h = dist
+        if yaw_required and goal_yaw is not None:
+            h += float(yaw_heuristic_weight) * yaw_err
+        return h
 
     actions = [
         ACTION_MOVE_FORWARD,
@@ -426,6 +476,7 @@ def hybrid_astar_ppo(
                 "reason": f"missing_segment_{SEG_BY_ACTION[a]}",
                 "actions": [],
                 "path": [],
+                "goal_reached": False,
                 "planning_time_s": time.time() - t0,
             }
     if ACTION_MOVE_BACKWARD in actions and "move_backward" not in segments:
@@ -438,6 +489,23 @@ def hybrid_astar_ppo(
             a for a in actions if a != ACTION_MOVE_BACKWARD
         ]
 
+    # ################################
+    # Already at observation pose → no forced motion.
+    # ################################
+    _, _, start_pos_ok, start_yaw_ok = goal_cost_xy_yaw(sx, sz, syaw)
+    if start_pos_ok and start_yaw_ok:
+        return {
+            "ok": True,
+            "reason": "already_at_goal_pose",
+            "actions": [],
+            "path": [],
+            "goal_reached": True,
+            "position_reached": True,
+            "orientation_reached": True,
+            "planning_time_s": time.time() - t0,
+            "expansions": 0,
+        }
+
     open_h: List[_HQ] = []
     idx = 0
     start_k = key(sx, sz, syaw, 1)
@@ -447,16 +515,13 @@ def hybrid_astar_ppo(
         Tuple[Tuple[int, int, int, int], int, Tuple[float, float, float]],
     ] = {}
     pose_of = {start_k: (sx, sz, syaw)}
-    heapq.heappush(open_h, _HQ(math.hypot(sx - gx, sz - gz), idx))
+    heapq.heappush(open_h, _HQ(heuristic(sx, sz, syaw), idx))
     open_keys = {start_k: idx}
     key_by_idx = {idx: start_k}
     idx += 1
     expansions = 0
     best_goal_key = None
-    # ################################
-    # Do not accept the start pose as a solved goal (would yield empty actions).
-    # ################################
-    start_dist = math.hypot(sx - gx, sz - gz)
+    goal_reached = False
 
     while open_h and expansions < max_expansions:
         item = heapq.heappop(open_h)
@@ -467,13 +532,12 @@ def hybrid_astar_ppo(
             continue
         x, z, yaw = pose_of[k]
         gear = k[3]
-        dist_g = math.hypot(x - gx, z - gz)
-        if dist_g <= goal_tol_m and k != start_k:
+        dist_g, yaw_err, pos_ok, yaw_ok = goal_cost_xy_yaw(x, z, yaw)
+        if pos_ok and yaw_ok and k != start_k:
             best_goal_key = k
+            goal_reached = True
             break
-        # If start already inside tol, still expand at least once for escape.
-        if dist_g <= goal_tol_m and k == start_k and expansions > 0:
-            pass
+        # Position ok but yaw missing: keep expanding (turns / adjust).
         expansions += 1
         for a in actions:
             nx, nz, nyaw = predict_pose_after(x, z, yaw, a, segments)
@@ -481,11 +545,9 @@ def hybrid_astar_ppo(
                 if not occ.footprint_clear_hab(nx, nz, nyaw):
                     continue
             new_gear = -1 if a == ACTION_MOVE_BACKWARD else 1
-            # turns keep gear
             if a in (ACTION_TURN_LEFT, ACTION_TURN_RIGHT):
                 new_gear = gear
             nk = key(nx, nz, nyaw, new_gear)
-            step_cost = 1.0
             df, dl, dy = segment_delta(segments.get(SEG_BY_ACTION[a], {}))
             step_cost = max(0.05, math.hypot(df, dl) + 0.15 * abs(dy))
             if a == ACTION_MOVE_BACKWARD:
@@ -494,13 +556,12 @@ def hybrid_astar_ppo(
                 step_cost += float(turn_penalty)
             if new_gear != gear and a in (ACTION_MOVE_FORWARD, ACTION_MOVE_BACKWARD):
                 step_cost += switch_cost
-            # clearance soft cost via free proximity is omitted (online free sparse)
             tentative = g_score[k] + step_cost
             if nk not in g_score or tentative < g_score[nk] - 1e-9:
                 g_score[nk] = tentative
                 parent[nk] = (k, a, (nx, nz, nyaw))
                 pose_of[nk] = (nx, nz, nyaw)
-                f = tentative + math.hypot(nx - gx, nz - gz)
+                f = tentative + heuristic(nx, nz, nyaw)
                 open_keys[nk] = idx
                 key_by_idx[idx] = nk
                 heapq.heappush(open_h, _HQ(f, idx))
@@ -508,30 +569,38 @@ def hybrid_astar_ppo(
 
     planning_time = time.time() - t0
     if best_goal_key is None:
-        # take closest expanded to goal
         if not pose_of:
             return {
                 "ok": False,
                 "reason": "no_expansion",
                 "actions": [],
                 "path": [],
+                "goal_reached": False,
                 "planning_time_s": planning_time,
                 "expansions": expansions,
             }
-        best_goal_key = min(
-            pose_of.keys(),
-            key=lambda kk: math.hypot(pose_of[kk][0] - gx, pose_of[kk][1] - gz),
-        )
-        px, pz, _ = pose_of[best_goal_key]
-        if math.hypot(px - gx, pz - gz) > 2.5:
+        # ################################
+        # Partial: minimize pose residual (xy + yaw if required). Never claim reached.
+        # ################################
+        def residual(kk: Tuple[int, int, int, int]) -> float:
+            px, pz, pyaw = pose_of[kk]
+            d, ye, _, _ = goal_cost_xy_yaw(px, pz, pyaw)
+            return d + (float(yaw_heuristic_weight) * ye if yaw_required else 0.0)
+
+        best_goal_key = min(pose_of.keys(), key=residual)
+        px, pz, pyaw = pose_of[best_goal_key]
+        d, ye, pos_ok, yaw_ok = goal_cost_xy_yaw(px, pz, pyaw)
+        if d > 2.5 and not pos_ok:
             return {
                 "ok": False,
                 "reason": "no_path",
                 "actions": [],
                 "path": [],
+                "goal_reached": False,
                 "planning_time_s": planning_time,
                 "expansions": expansions,
             }
+        goal_reached = False
 
     # reconstruct
     acts: List[int] = []
@@ -544,14 +613,23 @@ def hybrid_astar_ppo(
         cur = pk
     acts.reverse()
     path.reverse()
+    end_pose = pose_of[best_goal_key]
+    _, _, pos_ok, yaw_ok = goal_cost_xy_yaw(*end_pose)
     return {
-        "ok": bool(acts),
-        "reason": "ok" if acts else "empty",
-        "actions": acts[:12],  # bounded horizon; replan each step
+        "ok": bool(acts) or goal_reached,
+        "reason": (
+            "ok"
+            if goal_reached and acts
+            else ("already_at_goal_pose" if goal_reached else ("partial_path" if acts else "empty"))
+        ),
+        "actions": acts[:12],
         "path": [{"x": p[0], "z": p[1], "yaw": p[2]} for p in path[:12]],
+        "goal_reached": bool(goal_reached),
+        "position_reached": bool(pos_ok),
+        "orientation_reached": bool(yaw_ok),
         "planning_time_s": planning_time,
         "expansions": expansions,
-        "note": "PPO state-lattice Hybrid A*; not Reeds-Shepp / not KinoAstar car model",
+        "note": "PPO state-lattice Hybrid A* with optional terminal yaw; not Reeds-Shepp",
     }
 
 
@@ -567,31 +645,125 @@ def scheme_c_decide(
     occ: Optional[OnlineOccMap],
     blocked_turn_streak: int,
     force: bool = False,
+    nav_goal: Optional[NavigationGoal] = None,
 ) -> Optional[Dict[str, Any]]:
     if state.mode != MODE_C:
         return None
     # ################################
     # VLN adapt: never override ApexNav STOP / visual-confirm terminal.
-    # plant_011: C++ FINISH→STOP was replaced by hybrid_astar_ppo TURN_RIGHT
-    # then planner_action_timeout. Clear pending queue and yield.
     # ################################
     if int(requested_action) == ACTION_STOP:
         if state.pending_hybrid_actions:
             state.pending_hybrid_actions.clear()
+        state.pending_goal_id = None
+        state.pending_goal_xy = None
+        state.pending_goal_yaw = None
         return {
             "override_action": None,
             "accepted": False,
             "reason": "respect_planner_stop",
         }
 
-    # Consume pending hybrid actions first (after previous commit).
-    if state.pending_hybrid_actions:
+    # ################################
+    # Resolve NavigationGoal (yaw-aware). Recovery mid-points: yaw_required=False.
+    # ################################
+    ng = nav_goal or path_geom.get("nav_goal_obj")
+    if ng is None and path_geom.get("nav_goal"):
+        d = path_geom["nav_goal"]
+        try:
+            ng = NavigationGoal(
+                goal_id=str(d.get("goal_id") or "anon"),
+                goal_type=str(d.get("goal_type") or "path"),
+                position_hab=(
+                    float(d["position_hab"][0]),
+                    float(d["position_hab"][1]),
+                ),
+                yaw_hab=(
+                    None
+                    if d.get("yaw_hab") is None
+                    else float(d.get("yaw_hab"))
+                ),
+                yaw_required=bool(d.get("yaw_required")),
+                look_at_hab=(
+                    None
+                    if not d.get("look_at_hab")
+                    else (float(d["look_at_hab"][0]), float(d["look_at_hab"][1]))
+                ),
+                goal_tol_m=float(d.get("goal_tol_m") or 0.45),
+                goal_yaw_tol_rad=float(
+                    d.get("goal_yaw_tol_rad") or DEFAULT_GOAL_YAW_TOL_RAD
+                ),
+            )
+        except Exception:
+            ng = None
+    goal = path_geom.get("goal_hab") or path_geom.get("look_hab")
+    if ng is not None:
+        goal = ng.position_hab
+    if goal is None:
+        state.n_hybrid_fail += 1
+        return {
+            "override_action": None,
+            "accepted": False,
+            "reason": "no_goal_for_hybrid",
+        }
+
+    goal_id = ng.goal_id if ng is not None else f"xy:{goal[0]:.2f},{goal[1]:.2f}"
+    goal_yaw = ng.yaw_hab if ng is not None else None
+    yaw_required = bool(ng.yaw_required) if ng is not None else False
+    # recovery / free escape: do not force yaw
+    if path_geom.get("path_behind") and blocked_turn_streak >= 2 and ng is not None:
+        # still keep observation yaw once clear; while escaping allow no yaw
+        pass
+
+    # ################################
+    # Invalidate stale pending queue when goal identity / pose changes.
+    # ################################
+    def _goal_changed() -> bool:
+        if state.pending_goal_id is None:
+            return False
+        if state.pending_goal_id != goal_id:
+            return True
+        if state.pending_goal_xy is not None:
+            if math.hypot(
+                state.pending_goal_xy[0] - float(goal[0]),
+                state.pending_goal_xy[1] - float(goal[1]),
+            ) > 0.25:
+                return True
+        if yaw_required and goal_yaw is not None and state.pending_goal_yaw is not None:
+            if abs(wrap_pi(state.pending_goal_yaw - float(goal_yaw))) > math.radians(25):
+                return True
+        return False
+
+    if _goal_changed():
+        state.pending_hybrid_actions.clear()
+        state.pending_goal_id = None
+        state.pending_goal_xy = None
+        state.pending_goal_yaw = None
+
+    pose_err = (
+        ng.pose_errors(x, z, yaw)
+        if ng is not None
+        else {
+            "position_error_m": math.hypot(x - float(goal[0]), z - float(goal[1])),
+            "yaw_error_deg": None,
+            "position_reached": math.hypot(x - float(goal[0]), z - float(goal[1]))
+            <= 0.45,
+            "orientation_reached": True,
+            "observation_pose_reached": math.hypot(x - float(goal[0]), z - float(goal[1]))
+            <= 0.45,
+        }
+    )
+
+    # Consume pending only if still bound to this goal.
+    if state.pending_hybrid_actions and state.pending_goal_id == goal_id:
         a = int(state.pending_hybrid_actions.pop(0))
         return {
             "override_action": a,
             "accepted": True,
             "reason": "hybrid_pending",
             "hybrid_queue_left": len(state.pending_hybrid_actions),
+            "nav_goal": ng.to_dict() if ng is not None else None,
+            "pose_errors": pose_err,
         }
 
     need = force or (
@@ -602,25 +774,17 @@ def scheme_c_decide(
             and blocked_turn_streak >= 1
             and (path_geom.get("look_df") is not None and path_geom["look_df"] < 0.1)
         )
+        # ################################
+        # At/near goal XY but wrong facing → keep planning for yaw.
+        # ################################
+        or (
+            yaw_required
+            and pose_err.get("position_reached")
+            and not pose_err.get("orientation_reached")
+        )
     )
     if not need:
         return None
-
-    # ################################
-    # Prefer distant A* goal when local look is beside/behind (stuck near wall).
-    # ################################
-    goal = path_geom.get("goal_hab") or path_geom.get("look_hab")
-    look = path_geom.get("look_hab")
-    if goal is None:
-        state.n_hybrid_fail += 1
-        return {
-            "override_action": None,
-            "accepted": False,
-            "reason": "no_goal_for_hybrid",
-        }
-    if look is not None and path_geom.get("path_behind"):
-        # keep goal at path end; look is only for progress heuristics
-        pass
 
     state.n_hybrid_calls += 1
     turn_pen = 0.0
@@ -628,40 +792,45 @@ def scheme_c_decide(
     if blocked_turn_streak >= 2 or path_geom.get("path_behind"):
         turn_pen = 1.25 + 0.35 * float(blocked_turn_streak)
         prefer_rev = True
+    # At XY but need yaw: prefer turns, not reverse prepend hacks.
+    if pose_err.get("position_reached") and not pose_err.get("orientation_reached"):
+        prefer_rev = False
+        turn_pen = 0.0
+
     res = hybrid_astar_ppo(
         start=(x, z, yaw),
         goal_xy=(float(goal[0]), float(goal[1])),
         segments=segments,
         occ=occ,
-        goal_tol_m=0.45,
+        goal_tol_m=float(ng.goal_tol_m) if ng is not None else 0.45,
         turn_penalty=turn_pen,
         prefer_reverse_first=prefer_rev,
+        goal_yaw=goal_yaw,
+        yaw_required=yaw_required,
+        goal_yaw_tol_rad=(
+            float(ng.goal_yaw_tol_rad) if ng is not None else DEFAULT_GOAL_YAW_TOL_RAD
+        ),
     )
     # ################################
-    # If search collapses (already near subgoal) but path is behind / turns fail,
-    # seed a reverse then replan-friendly turn toward goal bearing.
+    # Escape seed: one reverse then replan next step (no blind prepend onto plan).
     # ################################
-    if (not res.get("ok") or not res.get("actions")) and state.can_reverse():
-        if "move_backward" in segments and (
-            path_geom.get("path_behind") or blocked_turn_streak >= 2
-        ):
-            gdf = path_geom.get("goal_df")
-            gdl = path_geom.get("goal_dl") or 0.0
-            seed = [ACTION_MOVE_BACKWARD]
-            # after backing, prefer turn toward goal lateral side
-            if gdl is not None and abs(float(gdl)) > 0.05:
-                seed.append(
-                    ACTION_TURN_LEFT if float(gdl) > 0 else ACTION_TURN_RIGHT
-                )
-            res = {
-                "ok": True,
-                "reason": "seed_reverse_escape",
-                "actions": seed,
-                "path": [],
-                "planning_time_s": float(res.get("planning_time_s") or 0.0),
-                "expansions": int(res.get("expansions") or 0),
-                "note": "fallback seed when lattice returns empty near wall",
-            }
+    if (
+        (not res.get("ok") or (not res.get("actions") and not res.get("goal_reached")))
+        and state.can_reverse()
+        and "move_backward" in segments
+        and (path_geom.get("path_behind") or blocked_turn_streak >= 2)
+        and not pose_err.get("position_reached")
+    ):
+        res = {
+            "ok": True,
+            "reason": "seed_reverse_escape",
+            "actions": [ACTION_MOVE_BACKWARD],
+            "path": [],
+            "goal_reached": False,
+            "planning_time_s": float(res.get("planning_time_s") or 0.0),
+            "expansions": int(res.get("expansions") or 0),
+            "note": "single reverse then replan; no prepend onto foreign plan",
+        }
     entry = {
         "stamp": time.time(),
         "kind": "hybrid_astar_ppo",
@@ -673,9 +842,27 @@ def scheme_c_decide(
         "path": res.get("path"),
         "actions": [ACTION_NAME.get(a, str(a)) for a in (res.get("actions") or [])],
         "start": {"x": x, "z": z, "yaw": yaw},
-        "goal_hab": {"x": float(goal[0]), "z": float(goal[1])},
+        "goal_hab": {
+            "x": float(goal[0]),
+            "z": float(goal[1]),
+            "yaw": goal_yaw,
+            "yaw_required": yaw_required,
+            "goal_id": goal_id,
+        },
+        "goal_reached": res.get("goal_reached"),
+        "pose_errors": pose_err,
     }
     state.planner_paths_log.append(entry)
+
+    if res.get("goal_reached") and not res.get("actions"):
+        return {
+            "override_action": None,
+            "accepted": False,
+            "reason": "already_at_goal_pose",
+            "nav_goal": ng.to_dict() if ng is not None else None,
+            "pose_errors": pose_err,
+            "goal_reached": True,
+        }
 
     if not res.get("ok") or not res.get("actions"):
         state.n_hybrid_fail += 1
@@ -684,26 +871,17 @@ def scheme_c_decide(
             "accepted": False,
             "reason": res.get("reason") or "hybrid_fail",
             "planning_time_s": res.get("planning_time_s"),
+            "nav_goal": ng.to_dict() if ng is not None else None,
+            "pose_errors": pose_err,
+            "goal_reached": bool(res.get("goal_reached")),
         }
 
     acts = [int(a) for a in res["actions"]]
-    # ################################
-    # Near-wall escape: if lattice still starts with turn/forward while path is
-    # behind / turns blocked, prepend a verified reverse primitive.
-    # ################################
-    if (
-        prefer_rev
-        and state.can_reverse()
-        and "move_backward" in segments
-        and acts
-        and acts[0] != ACTION_MOVE_BACKWARD
-        and (path_geom.get("path_behind") or blocked_turn_streak >= 2)
-    ):
-        acts = [ACTION_MOVE_BACKWARD] + acts
-        res = dict(res)
-        res["reason"] = str(res.get("reason")) + "+prepend_reverse"
     first = acts[0]
     state.pending_hybrid_actions = acts[1:]
+    state.pending_goal_id = goal_id
+    state.pending_goal_xy = (float(goal[0]), float(goal[1]))
+    state.pending_goal_yaw = float(goal_yaw) if goal_yaw is not None else None
     return {
         "override_action": first,
         "accepted": True,
@@ -712,6 +890,11 @@ def scheme_c_decide(
         "hybrid_path": res.get("path"),
         "hybrid_actions": [ACTION_NAME.get(a, str(a)) for a in acts],
         "note": res.get("note"),
+        "nav_goal": ng.to_dict() if ng is not None else None,
+        "pose_errors": pose_err,
+        "goal_reached": bool(res.get("goal_reached")),
+        "position_reached": res.get("position_reached"),
+        "orientation_reached": res.get("orientation_reached"),
     }
 
 

@@ -271,10 +271,16 @@ int ExplorationFSM::callActionPlanner()
   fd_->last_start_yaw_ = current_yaw;
   // ################################
 
-  // Reach the object - check if close enough to target object
+  // Reach the object - chassis XY only (position_reached).
+  // ################################
+  // VLN adapt: hard/soft REACH ≠ observation_pose_reached.
+  // Terminal yaw / camera facing is enforced in Python Hybrid A* (scheme C)
+  // + NavigationGoal; MM-SR still requires visual confirm STOP, not yaw alone.
+  // Soft REACH must not claim observation success without confirm.
+  // ################################
   if (fd_->final_result_ == FINAL_RESULT::SEARCH_OBJECT &&
       (current_pos - expl_manager_->ed_->next_pos_).norm() < reach_distance) {
-    ROS_ERROR("Reach the object successfully!!!");
+    ROS_ERROR("Reach the object successfully!!! (position_reached; yaw deferred to Python)");
     final_res = FINAL_RESULT::REACH_OBJECT;
     return final_res;
   }

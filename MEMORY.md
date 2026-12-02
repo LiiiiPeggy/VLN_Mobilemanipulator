@@ -308,6 +308,8 @@ VLN_Mobilemanipulator/
 | 共享几何 | `src/observation_metrics.py`（在线/离线共用） |
 | 清单 | `evaluation/lists/mm_objectnav_1000_v1.json`（600+400）；小物体 val 语义实例 cup18/bowl56/remote15/bottle86 → 多起点相关 |
 | Demo 开销 | 正式 `SAVE_DEMO_FRAMES=0`（跳过逐帧 Demo）；**STOP 证据**由独立 `SAVE_STOP_EVIDENCE=1` 保存 third/EE/map |
+| 逐步 RGB/Depth 存盘 | 与 ROS 发布解耦；perf 分支默认 `SAVE_STEP_FRAMES=0`（正式冻结 SHA 仍逐步写盘） | `apexnav_real_episode._publish_obs_bundle` |
+| FORCE_SPAWN 路径 | 容器内须 `/workspace/VLN_Mobilemanipulator/...`；宿主机 `/home/ubuntu/...` 不可见会静默忽略并 `find_adapted_start` | `run_apexnav_real_episode.sh` |
 | Demo 布局 | 16:9 单画布：第三人称全幅背景 + 左下 EE(检测/Mask) + 右下占据小地图（紫 A* / 橙轨迹） | `kinematic_demo.py`；`demo_compose` |
 | 在线确认→STOP | 2/3 确认后强制 `target_confirmed_stop`；scheme_C 清空 pending 且不得覆盖 STOP | `apexnav_real_episode.py`；`reverse_planning.py` |
 | 冒烟证据 | `reports/mm_objectnav_1000_v1/smoke6_panels/*_mm_success_*.png` |
@@ -335,6 +337,17 @@ VLN_Mobilemanipulator/
 | PPO model_9999 | SHA-256 `94ffb7af…7ce5` | LocoManip_Lab/models/ranger_cr10/ |
 | raise z040 | SHA-256 `68d49848…0db06a5b` | ppo_raise_stage410d_z040.json |
 | 在跑批次 | `mm_large600_final_v1_20261201_104108`；OUT 在 D 盘 `…/mm_objectnav_1000_v1_smoke6/formal600_20261201_104108` | reports/ + freeze_manifest |
-| 导航默认 | C + inf020_soft030 + 500/474 + cam_off 0.65 + vis_confirm 2/3 + SAVE_DEMO_FRAMES=0 + SAVE_STOP_EVIDENCE=1 | formal env |
+| 导航默认 | C + inf020_soft030 + **400/374** + cam_off 0.65 + vis_confirm 2/3 + SAVE_DEMO_FRAMES=0 + SAVE_STEP_FRAMES=0 + SAVE_STOP_EVIDENCE=1 | formal env |
+| 历史 500 批 | `mm_large600_final_v1_20261201_104108` 标 DIAGNOSTIC（FORCE_SPAWN 路径错误）；勿与 budget400_v2 混合 | reports/ |
 | 批间禁改 | 持锁期间禁止改 exploration_manager / apexnav_real_episode 共享导航 | AGENTS.md |
+
+## NavigationGoal / SE2 yaw (2026-12-02)
+
+- 正式观察目标：`adapters/habitat_rangercr10/src/navigation_goal.py`（`NavigationGoal`）。
+- ROS XY + yaw@Z；Habitat XZ + yaw@Y；禁止直接复制 yaw。
+- Hybrid A*（scheme C）：`yaw_required` 时位置+朝向双约束（默认朝向容差 ~20°）；倒车仍可用。
+- 动作队列绑定 `goal_id`；目标变化清队列；禁止在已规划序列前盲目 prepend 倒车。
+- 目标发布：`/habitat/nav_goal` PoseStamped；Demo 红箭头=期望朝向。
+- C++ hard/soft REACH 仍是 **position_reached**；观察位姿与 MM-SR 由 Python yaw + 视觉确认决定。
+- 正式预算 v2：`MAX_STEPS=400` / `MAX_EXPLORE_ACTIONS=374`；与旧 500 步批不可混合。
 

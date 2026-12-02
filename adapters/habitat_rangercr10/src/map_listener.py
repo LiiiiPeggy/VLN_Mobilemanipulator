@@ -152,6 +152,10 @@ class ApexNavMapListener:
         # Native ApexNav A* selected_path (ROS planar XY). Demo overlay only.
         # ################################
         plan_xy: Optional[List[Tuple[float, float]]] = None,
+        # ################################
+        # VLN adapt: desired goal yaw (ROS about Z) for red arrow at path tail.
+        # ################################
+        goal_yaw_ros: Optional[float] = None,
         meters_span: float = 12.0,
         target_label: str = "",
         value_score: Optional[float] = None,
@@ -257,7 +261,10 @@ class ApexNavMapListener:
                     thickness=2,
                 )
             gx, gy = to_pix(plan_xy[-1])
-            self._draw_goal(canvas, gx, gy, PAPER_WAYPOINT)
+            # ################################
+            # VLN adapt: red goal + desired yaw arrow (ROS yaw about Z).
+            # ################################
+            self._draw_goal(canvas, gx, gy, PAPER_WAYPOINT, yaw_ros=goal_yaw_ros)
         if traj_xy:
             for i in range(1, len(traj_xy)):
                 self._line(
@@ -362,12 +369,24 @@ class ApexNavMapListener:
             pass
 
     @staticmethod
-    def _draw_goal(img, px, py, color):
+    def _draw_goal(img, px, py, color, yaw_ros: Optional[float] = None):
         try:
             import cv2
+            import math
 
             cv2.circle(img, (px, py), 4, color, -1)
             cv2.circle(img, (px, py), 6, color, 1)
+            # ################################
+            # VLN adapt: arrow = desired observation yaw in ROS image coords
+            # (x right, y down → screen yaw uses cos/sin with y flip).
+            # ################################
+            if yaw_ros is not None:
+                L = 18.0
+                ex = int(px + L * math.cos(float(yaw_ros)))
+                ey = int(py - L * math.sin(float(yaw_ros)))
+                cv2.arrowedLine(
+                    img, (px, py), (ex, ey), color, 2, tipLength=0.35
+                )
         except Exception:
             pass
 

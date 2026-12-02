@@ -1440,3 +1440,15 @@
 
 **相关**：`reports/mm_objectnav_1000_v1/smoke6_panels/`；`…/mm_large600_final_v1_20261201_104108_freeze.json`
 
+## 2026-12-02 — NavigationGoal yaw + budget400 formal cutover
+
+**问题**：方案 C 倒车抵达 goal_xy 后相机背对目标；FORCE_SPAWN 宿主机路径失效；500 步过慢。
+
+**操作**：
+- NavigationGoal（SE2 + 预留 camera_target_pose）；hybrid_astar_ppo 终端 yaw 硬约束（约20°）。
+- scheme_C 队列绑定 goal_id；目标变化清队列；取消盲目 prepend reverse。
+- `/habitat/nav_goal` PoseStamped；小地图红色目标朝向箭头。
+- 正式预算 400/374；旧 500 批标 DIAGNOSTIC。
+
+**相关**：`src/navigation_goal.py`；`reverse_planning.py`；`map_listener.py`
+

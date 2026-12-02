@@ -414,6 +414,12 @@ class ApexNavRangerBridge:
         # Latest native A* selected_path (ROS XY) for demo map overlay.
         # ################################
         self.plan_ros: List[Tuple[float, float]] = []
+        # ################################
+        # VLN adapt: latest NavigationGoal (for demo yaw arrow + ROS publish).
+        # ################################
+        self._nav_goal: Optional[Any] = None
+        self._nav_goal_pub = None
+        self._last_nav_pose_errors: Optional[Dict[str, Any]] = None
         self.n_init_actions = 0
         self.n_explore_actions = 0
         self.spawn_info: Optional[dict] = None
@@ -689,12 +695,16 @@ class ApexNavRangerBridge:
                         (meta or {}).get("base_yaw_ros", self.env.base_yaw)
                     )
                     plan_xy = self._refresh_astar_plan_ros()
+                    gyaw = None
+                    if self._nav_goal is not None:
+                        gyaw = getattr(self._nav_goal, "yaw_ros", None)
                     map_rgb = self.map_listener.render_panel(
                         size=(320, 240),
                         robot_xy=(float(br[0]), float(br[1])),
                         robot_yaw=yaw_ros,
                         traj_xy=list(self.traj_ros),
                         plan_xy=list(plan_xy),
+                        goal_yaw_ros=gyaw,
                         target_label=str(label),
                         value_score=float(cosine) if cosine >= 0.0 else None,
                         show_legend=True,
@@ -703,6 +713,19 @@ class ApexNavRangerBridge:
             except Exception:
                 (ev / "stop_map_error.txt").write_text(traceback.format_exc())
             try:
+                # ################################
+                # VLN adapt: STOP evidence HUD includes last SE2 pose errors.
+                # ################################
+                _pe = getattr(self, "_last_nav_pose_errors", None) or {}
+                _extra = ""
+                if _pe:
+                    _extra = (
+                        f"pos_err={_pe.get('position_error_m')}m "
+                        f"yaw_err={_pe.get('yaw_error_deg')}deg "
+                        f"pos_ok={_pe.get('position_reached')} "
+                        f"yaw_ok={_pe.get('orientation_reached')} "
+                        f"obs_ok={_pe.get('observation_pose_reached')}"
+                    )
                 demo = compose_frame(
                     third[..., :3]
                     if third is not None
@@ -715,6 +738,7 @@ class ApexNavRangerBridge:
                     phase=str(phase),
                     control_mode=MODE_KINEMATIC,
                     status=str(self.termination),
+                    extra_banner=_extra,
                 )
                 Image.fromarray(demo).save(ev / "stop_compose.png")
                 (self.out / "demo").mkdir(parents=True, exist_ok=True)
@@ -1600,6 +1624,13 @@ class ApexNavRangerBridge:
             target_confirmed_pub = rospy.Publisher(
                 "/habitat/target_confirmed", Bool, queue_size=10, latch=True
             )
+            # ################################
+            # VLN adapt: publish selected nav goal pose (map frame, ROS yaw).
+            # ################################
+            nav_goal_pub = rospy.Publisher(
+                "/habitat/nav_goal", PoseStamped, queue_size=1, latch=True
+            )
+            self._nav_goal_pub = nav_goal_pub
             rospy.sleep(1.0)
             _b = Bool()
             _b.data = False
@@ -1888,7 +1919,32 @@ class ApexNavRangerBridge:
                             path_geom = revplan.path_geometry(
                                 hx, hz, hyaw, path_xy, selected_goal_ros=path_xy[-1]
                             )
-                            self._last_path_geom = path_geom
+                            self._last_path_geom = {
+                                k: v
+                                for k, v in path_geom.items()
+                                if k != "nav_goal_obj"
+                            }
+                            # ################################
+                            # VLN adapt: bind / publish NavigationGoal (ROS PoseStamped).
+                            # ################################
+                            ng = path_geom.get("nav_goal_obj")
+                            self._nav_goal = ng
+                            if ng is not None and self._nav_goal_pub is not None:
+                                try:
+                                    msg = PoseStamped()
+                                    msg.header.stamp = rospy.Time.now()
+                                    msg.header.frame_id = "map"
+                                    rx, ry = ng.position_ros
+                                    msg.pose.position.x = float(rx)
+                                    msg.pose.position.y = float(ry)
+                                    msg.pose.position.z = 0.0
+                                    yw = float(ng.yaw_ros or 0.0)
+                                    # yaw-only quaternion (ROS about Z)
+                                    msg.pose.orientation.z = float(math.sin(yw * 0.5))
+                                    msg.pose.orientation.w = float(math.cos(yw * 0.5))
+                                    self._nav_goal_pub.publish(msg)
+                                except Exception:
+                                    pass
                         rev_decision = None
                         # ################################
                         # After online confirm: honor STOP / force STOP; never let
@@ -1953,6 +2009,7 @@ class ApexNavRangerBridge:
                             segments=self._ppo_chassis_segments,
                             occ=occ,
                             blocked_turn_streak=self._blocked_turn_streak,
+                            nav_goal=getattr(self, "_nav_goal", None),
                         )
                     self._last_rev_decision = rev_decision
                     if (
@@ -2087,10 +2144,20 @@ class ApexNavRangerBridge:
                                     "look_df",
                                     "look_dl",
                                     "goal_df",
+                                    "nav_goal",
                                 )
                             }
                             if path_geom
                             else None,
+                            "nav_pose_errors": (rev_decision or {}).get("pose_errors"),
+                            "nav_goal_id": (
+                                (rev_decision or {}).get("nav_goal") or {}
+                            ).get("goal_id")
+                            or (
+                                getattr(self._nav_goal, "goal_id", None)
+                                if self._nav_goal is not None
+                                else None
+                            ),
                         }
                     )
                     + "\n"
@@ -2388,12 +2455,16 @@ class ApexNavRangerBridge:
                         assert self.map_listener is not None
                         yaw_ros = float(meta.get("base_yaw_ros", self.env.base_yaw))
                         plan_xy = self._refresh_astar_plan_ros()
+                        gyaw = None
+                        if self._nav_goal is not None:
+                            gyaw = getattr(self._nav_goal, "yaw_ros", None)
                         map_rgb = self.map_listener.render_panel(
                             size=(320, 240),
                             robot_xy=(float(br[0]), float(br[1])),
                             robot_yaw=yaw_ros,
                             traj_xy=list(self.traj_ros),
                             plan_xy=list(plan_xy),
+                            goal_yaw_ros=gyaw,
                             target_label=str(label),
                             value_score=float(cosine) if cosine >= 0.0 else None,
                             show_legend=True,
@@ -2408,6 +2479,21 @@ class ApexNavRangerBridge:
                             traceback.format_exc()
                         )
                     try:
+                        # ################################
+                        # VLN adapt: Demo HUD — position/yaw reach vs action.
+                        # ################################
+                        _pe = (rev_decision or {}).get("pose_errors") or {}
+                        self._last_nav_pose_errors = _pe
+                        _act = ACTION_NAME.get(action, str(action))
+                        _extra = (
+                            f"pos_err={_pe.get('position_error_m')}m "
+                            f"yaw_err={_pe.get('yaw_error_deg')}deg "
+                            f"pos_ok={_pe.get('position_reached')} "
+                            f"yaw_ok={_pe.get('orientation_reached')} "
+                            f"act={_act}"
+                            if _pe
+                            else f"act={_act}"
+                        )
                         demo = compose_frame(
                             third[..., :3]
                             if third is not None
@@ -2416,12 +2502,13 @@ class ApexNavRangerBridge:
                             map_rgb,
                             goal=str(ep.get("object_category", label)),
                             step=step,
-                            action=ACTION_NAME.get(action, str(action)),
+                            action=_act,
                             phase=phase,
                             control_mode=MODE_KINEMATIC,
                             status=self.termination
                             if self.termination != "not_finished"
                             else "running",
+                            extra_banner=_extra,
                         )
                         Image.fromarray(demo).save(
                             self.out / "demo" / f"frame_{step:04d}.png"
