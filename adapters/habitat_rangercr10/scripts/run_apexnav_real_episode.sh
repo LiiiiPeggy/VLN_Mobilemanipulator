@@ -188,13 +188,48 @@ docker exec "$CONTAINER" bash -lc \
   "$SRC_ROS; rosparam get /habitat/simulator/agents/main_agent/radius; rosparam get /exploration_node/sdf_map/obstacles_inflation; rosparam get /exploration_node/sdf_map/lock_obstacles_inflation; rosparam get /exploration_node/astar/soft_cost_range_m; rosparam get /exploration_node/astar/soft_cost_weight; rosparam get /exploration_node/sdf_map/optimistic; rosparam get /exploration_node/map_ros/depth_filter_mindist; rosparam get /exploration_node/map_ros/filter_min_height; rosparam get /exploration_node/map_ros/filter_max_height; rosparam get /exploration_node/exploration/startup_prior_mode; rosparam get /exploration_node/exploration/startup_prior_half_length; rosparam get /exploration_node/exploration/startup_prior_half_width; rosparam get /exploration_node/exploration/startup_prior_expand_m; rosparam get /exploration_node/sdf_map/obstacle_denoise; rosparam get /exploration_node/sdf_map/resolution; rosparam get /exploration_node/enable_no_frontier_look; rosparam get /exploration_node/object_hold_max_dist; rosparam get /exploration_node/soft_reach_on_any_stuck" \
   >"$LOGDIR/effective_params.txt" 2>&1 || true
 
-echo "[3/4] start VLM servers (yolo/dino/blip2/sam) if not up"
+# ################################
+# VLN adapt (perf): reuse batch-resident VLM ports; only start missing services.
+# Prior bug: every episode re-loaded YOLO/DINO/BLIP2/SAM then hit Address already in use.
+# ################################
+echo "[3/4] ensure VLM servers (yolo/dino/blip2/sam) on 12181-12184"
 docker exec "$CONTAINER" bash -lc 'ln -sfn /media/ubuntu/D/VLN_shared/cache/huggingface/bert-base-uncased /workspace/ApexNav/bert-base-uncased'
 HF_ENV="export TORCH_HOME=/media/ubuntu/D/VLN_shared/cache/torch HF_HOME=/media/ubuntu/D/VLN_shared/cache/huggingface TRANSFORMERS_CACHE=/media/ubuntu/D/VLN_shared/cache/huggingface HUGGINGFACE_HUB_CACHE=/media/ubuntu/D/VLN_shared/cache/huggingface/hub TRANSFORMERS_OFFLINE=1 HF_HUB_OFFLINE=1"
-docker exec -d "$CONTAINER" bash -lc "$SRC_ROS; $HF_ENV; python -m vlm.detector.yolov7 --port 12184 >$LOGDIR/yolov7.log 2>&1"
-docker exec -d "$CONTAINER" bash -lc "$SRC_ROS; $HF_ENV; python -m vlm.detector.grounding_dino --port 12181 >$LOGDIR/dino.log 2>&1"
-docker exec -d "$CONTAINER" bash -lc "$SRC_ROS; $HF_ENV; python -m vlm.itm.blip2itm --port 12182 >$LOGDIR/blip2.log 2>&1"
-docker exec -d "$CONTAINER" bash -lc "$SRC_ROS; $HF_ENV; python -m vlm.segmentor.sam --port 12183 >$LOGDIR/sam.log 2>&1"
+# ################################
+_vlm_port_up() {
+  local port="$1"
+  docker exec "$CONTAINER" bash -lc "python - <<'PY'
+import socket, sys
+p=int(sys.argv[1])
+s=socket.socket(); s.settimeout(0.5)
+try:
+  s.connect(('127.0.0.1', p)); s.close(); raise SystemExit(0)
+except Exception:
+  raise SystemExit(1)
+PY
+$port"
+}
+_vlm_need_start=0
+for _port in 12181 12182 12183 12184; do
+  if ! _vlm_port_up "$_port"; then
+    _vlm_need_start=1
+    break
+  fi
+done
+if [[ "$_vlm_need_start" == "1" ]]; then
+  echo "VLM ports incomplete → starting detectors (batch-resident)"
+  docker exec -d "$CONTAINER" bash -lc "$SRC_ROS; $HF_ENV; python -m vlm.detector.yolov7 --port 12184 >$LOGDIR/yolov7.log 2>&1"
+  docker exec -d "$CONTAINER" bash -lc "$SRC_ROS; $HF_ENV; python -m vlm.detector.grounding_dino --port 12181 >$LOGDIR/dino.log 2>&1"
+  docker exec -d "$CONTAINER" bash -lc "$SRC_ROS; $HF_ENV; python -m vlm.itm.blip2itm --port 12182 >$LOGDIR/blip2.log 2>&1"
+  docker exec -d "$CONTAINER" bash -lc "$SRC_ROS; $HF_ENV; python -m vlm.segmentor.sam --port 12183 >$LOGDIR/sam.log 2>&1"
+else
+  echo "VLM ports 12181-12184 already UP → reuse (skip model reload)"
+  echo "REUSED_EXISTING_VLM" >"$LOGDIR/yolov7.log"
+  echo "REUSED_EXISTING_VLM" >"$LOGDIR/dino.log"
+  echo "REUSED_EXISTING_VLM" >"$LOGDIR/blip2.log"
+  echo "REUSED_EXISTING_VLM" >"$LOGDIR/sam.log"
+fi
+# ################################
 
 # wait for planner node + a VLM port
 ok=0
@@ -212,10 +247,13 @@ if [[ "$ok" != "1" ]]; then
 fi
 echo "exploration_node OK"
 
-# brief VLM readiness (non-fatal wait; episode will hard-fail on perception errors)
+# ################################
+# VLN adapt (perf): readiness must fail closed — print WAIT used to exit 0 and skip wait.
+# ################################
+vlm_ready=0
 for i in $(seq 1 90); do
   if docker exec "$CONTAINER" bash -lc 'python - <<"PY"
-import socket
+import socket, sys
 ok=True
 for p in (12181,12182,12183,12184):
   s=socket.socket(); s.settimeout(0.5)
@@ -224,11 +262,19 @@ for p in (12181,12182,12183,12184):
   except Exception:
     ok=False
 print("OK" if ok else "WAIT")
+sys.exit(0 if ok else 1)
 PY'; then
+    echo "VLM readiness OK"
+    vlm_ready=1
     break
   fi
+  echo "VLM readiness WAIT ($i/90)"
   sleep 2
 done
+if [[ "$vlm_ready" != "1" ]]; then
+  echo "WARNING: VLM ports not all ready after wait; episode may fail on perception" >&2
+fi
+# ################################
 
 # ################################
 # ROBOT_SCALE=1.0 (real) or 0.7 (scaled_robot_proxy_070). Optional FORCE_SPAWN_JSON.
@@ -242,6 +288,15 @@ CAMERA_MODE="${CAMERA_MODE:-fixed_base_gimbal}"
 LOOK_BACKEND="${LOOK_BACKEND:-ppo_ee_rpy}"
 PPO_LOOK_DIR="${PPO_LOOK_DIR:-/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_look_bundle_model9999}"
 FORCE_SPAWN_JSON="${FORCE_SPAWN_JSON:-}"
+# ################################
+# VLN adapt (perf/correctness): host path is invisible in container.
+# Remap /home/ubuntu/locomani/VLN_Mobilemanipulator → /workspace/VLN_Mobilemanipulator.
+# Without this, force_spawn_json is silently ignored and find_adapted_start re-runs.
+# ################################
+if [[ -n "$FORCE_SPAWN_JSON" ]]; then
+  FORCE_SPAWN_JSON="${FORCE_SPAWN_JSON/#\/home\/ubuntu\/locomani\/VLN_Mobilemanipulator//workspace/VLN_Mobilemanipulator}"
+fi
+# ################################
 PPO_RAISE_JSON="${PPO_RAISE_JSON:-/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_raise_stage410d_z040.json}"
 EXEC_BACKEND="${EXEC_BACKEND:-ppo_chassis}"
 PPO_CHASSIS_DIR="${PPO_CHASSIS_DIR:-/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_chassis_bundle_model9999}"
@@ -281,12 +336,16 @@ SAVE_DETECTION_FRAMES="${SAVE_DETECTION_FRAMES:-0}"
 # VLN adapt: STOP evidence independent of SAVE_DEMO_FRAMES (formal still saves).
 # ################################
 SAVE_STOP_EVIDENCE="${SAVE_STOP_EVIDENCE:-1}"
+# ################################
+# VLN adapt (perf): per-step rgb_ee/depth_ee IO off by default; ROS publish unchanged.
+# ################################
+SAVE_STEP_FRAMES="${SAVE_STEP_FRAMES:-0}"
 ENABLE_SEMANTIC_EVAL="${ENABLE_SEMANTIC_EVAL:-1}"
 MM_VISIBLE_RATIO_MIN="${MM_VISIBLE_RATIO_MIN:-0.001}"
 MM_DISTANCE_MAX_M="${MM_DISTANCE_MAX_M:-1.0}"
 MM_CONFIRM_WINDOW="${MM_CONFIRM_WINDOW:-3}"
 MM_CONFIRM_NEED="${MM_CONFIRM_NEED:-2}"
-SCALE_ARGS="$SCALE_ARGS --save_demo_frames $SAVE_DEMO_FRAMES --save_stop_evidence $SAVE_STOP_EVIDENCE --save_detection_frames $SAVE_DETECTION_FRAMES --enable_semantic_eval $ENABLE_SEMANTIC_EVAL --mm_visible_ratio_min $MM_VISIBLE_RATIO_MIN --mm_distance_max_m $MM_DISTANCE_MAX_M --mm_confirm_window $MM_CONFIRM_WINDOW --mm_confirm_need $MM_CONFIRM_NEED"
+SCALE_ARGS="$SCALE_ARGS --save_demo_frames $SAVE_DEMO_FRAMES --save_stop_evidence $SAVE_STOP_EVIDENCE --save_detection_frames $SAVE_DETECTION_FRAMES --save_step_frames $SAVE_STEP_FRAMES --enable_semantic_eval $ENABLE_SEMANTIC_EVAL --mm_visible_ratio_min $MM_VISIBLE_RATIO_MIN --mm_distance_max_m $MM_DISTANCE_MAX_M --mm_confirm_window $MM_CONFIRM_WINDOW --mm_confirm_need $MM_CONFIRM_NEED"
 echo "[4/4] run real ApexNav episode → $OUT (robot_scale=$ROBOT_SCALE camera_mode=$CAMERA_MODE look_backend=$LOOK_BACKEND exec_backend=$EXEC_BACKEND max_steps=$MAX_STEPS max_explore=$MAX_EXPLORE_ACTIONS recovery=$BLOCKED_RECOVERY_MODE reverse=$REVERSE_PLANNING_MODE save_demo_frames=$SAVE_DEMO_FRAMES)"
 # ################################
 # Forward optional experimental chassis-look burst env (default none).

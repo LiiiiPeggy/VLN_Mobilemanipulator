@@ -393,6 +393,11 @@ class ApexNavRangerBridge:
         self.out.mkdir(parents=True, exist_ok=True)
         for sub in ("rgb_ee", "depth_ee", "third", "detections", "maps", "demo"):
             (self.out / sub).mkdir(exist_ok=True)
+        # ################################
+        # VLN adapt (perf): gate per-step rgb/depth disk IO (ROS publish always on).
+        # ################################
+        self._save_step_frames = bool(int(getattr(args, "save_step_frames", 0)))
+        # ################################
 
         self.global_action: Optional[int] = None
         self.ros_state = ROS_STATE.INIT
@@ -772,7 +777,9 @@ class ApexNavRangerBridge:
             self.plan_ros = out
         return list(self.plan_ros)
 
-    def _publish_obs_bundle(self, rgb, depth, step_i: int) -> dict:
+    def _publish_obs_bundle(
+        self, rgb, depth, step_i: int, *, save_frames: Optional[bool] = None
+    ) -> dict:
         assert self.env and self.ros_pub
         # ################################
         # camera_world_matrix = URDF optical. Habitat RGB-D render uses optical@Rx(π)
@@ -787,30 +794,49 @@ class ApexNavRangerBridge:
             camera_T_hab=cam_T,
             raw_camera_T_hab=cam_T,
         )
-        # save artifacts
-        Image.fromarray(rgb[..., :3]).save(self.out / "rgb_ee" / f"frame_{step_i:04d}.png")
-        save_depth_mm(self.out / "depth_ee" / f"frame_{step_i:04d}.png", depth)
         # ################################
-        # Depth validity dumps at lookaround checkpoints (radial-artifact audit).
+        # VLN adapt (perf): ROS publish ≠ disk IO. Formal SAVE_STEP_FRAMES=0 skips
+        # per-step rgb_ee/depth_ee; STOP evidence still saved separately.
         # ################################
-        if step_i in (0, 8, 17, 25) or step_i in (1, 9, 18, 26):
-            try:
-                from .depth_validity import prepare_depth_for_apexnav
+        do_save = (
+            bool(self._save_step_frames)
+            if save_frames is None
+            else bool(save_frames)
+        )
+        if do_save:
+            Image.fromarray(rgb[..., :3]).save(
+                self.out / "rgb_ee" / f"frame_{step_i:04d}.png"
+            )
+            save_depth_mm(self.out / "depth_ee" / f"frame_{step_i:04d}.png", depth)
+            # ################################
+            # Depth validity dumps at lookaround checkpoints (radial-artifact audit).
+            # ################################
+            if step_i in (0, 8, 17, 25) or step_i in (1, 9, 18, 26):
+                try:
+                    from .depth_validity import prepare_depth_for_apexnav
 
-                prep, st = prepare_depth_for_apexnav(
-                    depth,
-                    env=self.env,
-                    camera_T_hab=cam_T,
-                    robot_scale=float(self.env.robot_scale),
-                    camera_frame="optical",
-                )
-                ddir = self.out / "depth_validity"
-                ddir.mkdir(exist_ok=True)
-                np.save(ddir / f"raw_m_{step_i:04d}.npy", np.asarray(depth, dtype=np.float32))
-                np.save(ddir / f"prep_m_{step_i:04d}.npy", prep)
-                (ddir / f"stats_{step_i:04d}.json").write_text(json.dumps(st, indent=2))
-            except Exception:
-                (self.out / "depth_validity_error.txt").write_text(traceback.format_exc())
+                    prep, st = prepare_depth_for_apexnav(
+                        depth,
+                        env=self.env,
+                        camera_T_hab=cam_T,
+                        robot_scale=float(self.env.robot_scale),
+                        camera_frame="optical",
+                    )
+                    ddir = self.out / "depth_validity"
+                    ddir.mkdir(exist_ok=True)
+                    np.save(
+                        ddir / f"raw_m_{step_i:04d}.npy",
+                        np.asarray(depth, dtype=np.float32),
+                    )
+                    np.save(ddir / f"prep_m_{step_i:04d}.npy", prep)
+                    (ddir / f"stats_{step_i:04d}.json").write_text(
+                        json.dumps(st, indent=2)
+                    )
+                except Exception:
+                    (self.out / "depth_validity_error.txt").write_text(
+                        traceback.format_exc()
+                    )
+        # ################################
         return meta
 
     def _habitat_pose_from_body_delta(
@@ -1220,6 +1246,16 @@ class ApexNavRangerBridge:
                 except Exception:
                     pass
             force_spawn = getattr(args, "force_spawn_json", "") or ""
+            # ################################
+            # VLN adapt (perf/correctness): host checkout path is not mounted in
+            # integrate container; rewrite to /workspace bind mount.
+            # ################################
+            if force_spawn:
+                _host_root = "/home/ubuntu/locomani/VLN_Mobilemanipulator"
+                _ws_root = "/workspace/VLN_Mobilemanipulator"
+                if force_spawn.startswith(_host_root):
+                    force_spawn = _ws_root + force_spawn[len(_host_root) :]
+            # ################################
             if force_spawn and Path(force_spawn).is_file():
                 # ################################
                 # Fair 1.0× vs 0.7× compare: reuse recorded adapted start (same episode).
@@ -1698,7 +1734,16 @@ class ApexNavRangerBridge:
                 if time.time() - last_reobs > 1.0:
                     cached_ee = self.env.observe_ee_only()
                     last_reobs = time.time()
-                self._publish_obs_bundle(cached_ee["ee_rgb"], cached_ee["ee_depth"], 0)
+                # ################################
+                # VLN adapt (perf): handshake republish must not rewrite frame_0000 PNG.
+                # ################################
+                self._publish_obs_bundle(
+                    cached_ee["ee_rgb"],
+                    cached_ee["ee_depth"],
+                    0,
+                    save_frames=False,
+                )
+                # ################################
                 trigger_pub.publish(PoseStamped())
                 _pub_f64(confidence_threshold_pub, fusion_threshold)
                 if time.time() - wait_t0 > args.handshake_timeout_s:
@@ -1739,6 +1784,11 @@ class ApexNavRangerBridge:
             # ################################
             save_stop_evidence = bool(int(getattr(args, "save_stop_evidence", 1)))
             save_det_frames = bool(int(getattr(args, "save_detection_frames", 0)))
+            # ################################
+            # VLN adapt (perf): refresh step-frame gate from args (formal default 0).
+            # ################################
+            self._save_step_frames = bool(int(getattr(args, "save_step_frames", 0)))
+            # ################################
             while step < args.max_steps and not rospy.is_shutdown():
                 # ################################
                 # VLN adapt: after visual confirm, force STOP without waiting for
@@ -2886,6 +2936,11 @@ def main(argv=None) -> int:
     # ################################
     p.add_argument("--save_stop_evidence", type=int, default=1)
     p.add_argument("--save_detection_frames", type=int, default=0)
+    # ################################
+    # VLN adapt (perf): per-step rgb_ee/depth_ee PNG (0=off; ROS publish unchanged).
+    # ################################
+    p.add_argument("--save_step_frames", type=int, default=0)
+    # ################################
     p.add_argument("--enable_semantic_eval", type=int, default=1)
     p.add_argument("--mm_visible_ratio_min", type=float, default=0.001)
     p.add_argument("--mm_distance_max_m", type=float, default=1.0)
