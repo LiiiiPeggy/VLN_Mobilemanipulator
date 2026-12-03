@@ -15,7 +15,10 @@ BATCH_ID="${BATCH_ID:-mm1000_$(date +%Y%m%d_%H%M%S)}"
 GPU="${GPU:-0}"
 SMOKE_N="${SMOKE_N:-0}"
 START_INDEX="${START_INDEX:-0}"
-LOCK="/home/ubuntu/locomani/_sim_host_run.lock"
+# ################################
+# VLN adapt: lock path overridable (default shared host lock per AGENTS.md).
+# ################################
+LOCK="${SIM_LOCK_PATH:-/home/ubuntu/locomani/_sim_host_run.lock}"
 MAX_INFRA_RETRY="${MAX_INFRA_RETRY:-1}"
 
 mkdir -p "$REPORT_DIR" "$OUT_ROOT" "$REPORT_DIR/spawns"
