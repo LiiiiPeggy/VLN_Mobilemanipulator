@@ -874,6 +874,28 @@ def scheme_c_decide(
                 "single reverse then replan; refuse repeating blocked turn-first hybrid"
             ),
         }
+    # ################################
+    # Near waypoint with empty hybrid + blocked turns: do not idle as
+    # already_at_goal_pose while ApexNav keeps requesting the same turn.
+    # ################################
+    if (
+        res.get("goal_reached")
+        and not res.get("actions")
+        and blocked_turn_streak >= 2
+        and state.can_reverse()
+        and "move_backward" in segments
+        and not soft_align
+    ):
+        res = {
+            "ok": True,
+            "reason": "seed_reverse_escape",
+            "actions": [ACTION_MOVE_BACKWARD],
+            "path": [],
+            "goal_reached": False,
+            "planning_time_s": float(res.get("planning_time_s") or 0.0),
+            "expansions": int(res.get("expansions") or 0),
+            "note": "near goal but turns blocked — reverse then replan",
+        }
     entry = {
         "stamp": time.time(),
         "kind": "hybrid_astar_ppo",
