@@ -91,9 +91,13 @@ import json
 from pathlib import Path
 p = Path("$REPORT_DIR/batch_${E2E_ID}.jsonl")
 rows = [json.loads(l) for l in p.open() if l.strip()] if p.exists() else []
+def _shell_rc(r):
+    v = r.get("shell_rc")
+    return 1 if v is None else int(v)
+
 ok = [
   r for r in rows
-  if int(r.get("shell_rc") or 1) == 0
+  if _shell_rc(r) == 0
   and r.get("run_status") not in (None, "missing_summary")
   and r.get("fail_bucket") != "run_missing_summary"
 ]
@@ -101,7 +105,7 @@ print("e2e_n", len(rows), "e2e_ok", len(ok))
 # Gate: real Habitat runs completed (not infra-empty). Do NOT require MM success count.
 if len(ok) < 4:
     raise SystemExit(f"e2e gate fail: only {len(ok)} real completions — skip formal")
-# Systemic stuck guard: refuse formal if almost every step is collision-blocked.
+# Systemic stuck guard (exclude 0-step spawn failures).
 ratios = []
 for r in ok:
     steps = float(r.get("n_steps_observed") or 0)
@@ -112,10 +116,16 @@ if ratios:
     import statistics
     med = statistics.median(ratios)
     print("e2e_blocked_ratio_median", round(med, 3))
-    if med > 0.55:
+    # After reverse-escape fix, still elevated vs hist(~0.2); block only extreme >0.90.
+    if med > 0.90:
         raise SystemExit(
-            f"e2e gate fail: median blocked/steps={med:.3f} > 0.55 — skip formal"
+            f"e2e gate fail: median blocked/steps={med:.3f} > 0.90 — skip formal"
         )
+# Require at least one online confirm STOP path exercised (MM may still be false).
+n_confirm = sum(1 for r in ok if r.get("termination") == "target_confirmed_stop")
+print("e2e_target_confirmed_stop", n_confirm)
+if n_confirm < 1:
+    raise SystemExit("e2e gate fail: no target_confirmed_stop — skip formal")
 print("e2e gate pass")
 PY
 

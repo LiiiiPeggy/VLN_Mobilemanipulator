@@ -1,17 +1,17 @@
 # PROGRESS.md — 当前状态
 
-更新时间：2026-12-04（scheme C 倒车脱困修复；重跑 e2e→formal v3）
+更新时间：2026-12-04（e2e8 完成；正式 budget400_v3 启动）
 
 ## 已完成
 
-- 删除失败批 `budget400_v2`（~2.2G）；诊断见 `budget400_v2_DIAG_MINIMAL_20261203/`。
-- path `yaw_required=False`；MM-SR/确认/碰撞 v1.2.1@0.25。
-- e2e 发现 Hybrid 在转向连续失败时仍输出 TURN_* 且 **0 倒车**；已改为 `seed_reverse_escape`。
-- 正式入口 + docker 预检 + blocked/steps 中位数门禁。
+- v2 失败批清理 + 最小诊断。
+- path `yaw_required=False`；scheme C 倒车脱困 / near-goal 转向堵死 escape。
+- e2e8 `mm_large_e2e8_yawfix_v3_20261204_014612`：8/8 真实跑通；2× target_confirmed_stop；median blocked/steps≈0.74。
+- 碰撞 v1.2.1@0.25；门禁修复 shell_rc=0 误判。
 
 ## 进行中
 
-- 重跑 e2e8 → `mm_large600_budget400_v3_*`（通过门禁后自动正式批）。
+- 正式 `mm_large600_budget400_v3_*`（400/374，六类×100）。
 
 ## 下一步
 
