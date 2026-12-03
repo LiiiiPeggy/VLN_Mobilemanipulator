@@ -834,14 +834,34 @@ def scheme_c_decide(
     )
     # ################################
     # Escape seed: one reverse then replan next step (no blind prepend onto plan).
+    # Also replace turn-first "successful" hybrid plans while turns keep failing —
+    # otherwise scheme C loops the same blocked TURN_* (e2e chair_073: 0 reverse).
     # ################################
-    if (
-        (not res.get("ok") or (not res.get("actions") and not res.get("goal_reached")))
-        and state.can_reverse()
+    hybrid_acts = [int(a) for a in (res.get("actions") or [])]
+    hybrid_turn_first = bool(
+        hybrid_acts and hybrid_acts[0] in (ACTION_TURN_LEFT, ACTION_TURN_RIGHT)
+    )
+    # Escape when hybrid fails, OR when it keeps proposing TURN_* while turns fail.
+    # Allow escape even if XY already near goal — blocked in-place turns still need reverse room.
+    need_reverse_escape = bool(
+        state.can_reverse()
         and "move_backward" in segments
         and (path_geom.get("path_behind") or blocked_turn_streak >= 2)
-        and not pose_err.get("position_reached")
-    ):
+        and not soft_align
+        and (
+            (
+                (not res.get("ok") or (not hybrid_acts and not res.get("goal_reached")))
+                and not pose_err.get("position_reached")
+            )
+            or (prefer_rev and hybrid_turn_first and blocked_turn_streak >= 2)
+            or (
+                blocked_turn_streak >= 3
+                and requested_action in (ACTION_TURN_LEFT, ACTION_TURN_RIGHT)
+                and hybrid_turn_first
+            )
+        )
+    )
+    if need_reverse_escape:
         res = {
             "ok": True,
             "reason": "seed_reverse_escape",
@@ -850,7 +870,9 @@ def scheme_c_decide(
             "goal_reached": False,
             "planning_time_s": float(res.get("planning_time_s") or 0.0),
             "expansions": int(res.get("expansions") or 0),
-            "note": "single reverse then replan; no prepend onto foreign plan",
+            "note": (
+                "single reverse then replan; refuse repeating blocked turn-first hybrid"
+            ),
         }
     entry = {
         "stamp": time.time(),
@@ -899,14 +921,18 @@ def scheme_c_decide(
 
     acts = [int(a) for a in res["actions"]]
     first = acts[0]
-    state.pending_hybrid_actions = acts[1:]
+    # Do not queue a long hybrid after an escape reverse — replan from new pose.
+    if res.get("reason") == "seed_reverse_escape":
+        state.pending_hybrid_actions = []
+    else:
+        state.pending_hybrid_actions = acts[1:]
     state.pending_goal_id = goal_id
     state.pending_goal_xy = (float(goal[0]), float(goal[1]))
     state.pending_goal_yaw = float(goal_yaw) if goal_yaw is not None else None
     return {
         "override_action": first,
         "accepted": True,
-        "reason": "hybrid_astar_ppo",
+        "reason": str(res.get("reason") or "hybrid_astar_ppo"),
         "planning_time_s": res.get("planning_time_s"),
         "hybrid_path": res.get("path"),
         "hybrid_actions": [ACTION_NAME.get(a, str(a)) for a in acts],

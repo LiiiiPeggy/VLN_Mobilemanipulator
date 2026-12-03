@@ -101,6 +101,21 @@ print("e2e_n", len(rows), "e2e_ok", len(ok))
 # Gate: real Habitat runs completed (not infra-empty). Do NOT require MM success count.
 if len(ok) < 4:
     raise SystemExit(f"e2e gate fail: only {len(ok)} real completions — skip formal")
+# Systemic stuck guard: refuse formal if almost every step is collision-blocked.
+ratios = []
+for r in ok:
+    steps = float(r.get("n_steps_observed") or 0)
+    blocked = float(r.get("n_blocked_exec") or 0)
+    if steps > 0:
+        ratios.append(blocked / steps)
+if ratios:
+    import statistics
+    med = statistics.median(ratios)
+    print("e2e_blocked_ratio_median", round(med, 3))
+    if med > 0.55:
+        raise SystemExit(
+            f"e2e gate fail: median blocked/steps={med:.3f} > 0.55 — skip formal"
+        )
 print("e2e gate pass")
 PY
 

@@ -163,6 +163,65 @@ class TestNavigationGoalYaw(unittest.TestCase):
         # old pending must not be consumed after goal id change
         self.assertNotEqual(d.get("reason"), "hybrid_pending")
 
+    def test_blocked_turn_forces_reverse_escape(self):
+        # ################################
+        # VLN adapt: repeated blocked turns must not keep executing turn-first hybrid.
+        # Near-goal + large yaw error → hybrid would turn; streak≥2 must seed reverse.
+        # ################################
+        st = rp.ReversePlannerState(mode=rp.MODE_C)
+        segments = {
+            "move_forward": {
+                "delta_final": {"d_forward": 0.25, "d_left": 0.0, "d_yaw": 0.0}
+            },
+            "turn_left": {
+                "delta_final": {
+                    "d_forward": 0.0,
+                    "d_left": 0.0,
+                    "d_yaw": math.radians(30),
+                }
+            },
+            "turn_right": {
+                "delta_final": {
+                    "d_forward": 0.0,
+                    "d_left": 0.0,
+                    "d_yaw": -math.radians(30),
+                }
+            },
+            "move_backward": {
+                "delta_final": {"d_forward": -0.25, "d_left": 0.0, "d_yaw": 0.0}
+            },
+        }
+        ng = NavigationGoal(
+            goal_id="align:0,0",
+            goal_type="path",
+            position_hab=(0.0, 0.0),
+            yaw_hab=math.pi / 2,
+            yaw_required=True,
+        )
+        path_geom = {
+            "path_behind": False,
+            "goal_hab": (0.0, 0.0),
+            "look_df": 0.25,
+            "nav_goal_obj": ng,
+        }
+        d = rp.scheme_c_decide(
+            state=st,
+            x=0.0,
+            z=0.0,
+            yaw=0.0,
+            requested_action=rp.ACTION_TURN_RIGHT,
+            path_geom=path_geom,
+            segments=segments,
+            occ=None,
+            blocked_turn_streak=3,
+            nav_goal=ng,
+        )
+        self.assertIsNotNone(d)
+        self.assertTrue(d.get("accepted"))
+        self.assertEqual(int(d.get("override_action")), rp.ACTION_MOVE_BACKWARD)
+        self.assertEqual(d.get("reason"), "seed_reverse_escape")
+        self.assertEqual(st.pending_hybrid_actions, [])
+
 
 if __name__ == "__main__":
     unittest.main()
