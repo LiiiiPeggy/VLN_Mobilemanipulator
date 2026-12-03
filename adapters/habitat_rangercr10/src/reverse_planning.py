@@ -42,6 +42,8 @@ ACTION_STOP = 0
 ACTION_MOVE_FORWARD = 1
 ACTION_TURN_LEFT = 2
 ACTION_TURN_RIGHT = 3
+ACTION_TURN_DOWN = 4  # LOOK down (ApexNav)
+ACTION_TURN_UP = 5  # LOOK up (ApexNav)
 ACTION_MOVE_BACKWARD = 6  # adapter-only; never published by ApexNav FSM
 
 ACTION_NAME = {
@@ -49,8 +51,11 @@ ACTION_NAME = {
     ACTION_MOVE_FORWARD: "MOVE_FORWARD",
     ACTION_TURN_LEFT: "TURN_LEFT",
     ACTION_TURN_RIGHT: "TURN_RIGHT",
+    ACTION_TURN_DOWN: "TURN_DOWN",
+    ACTION_TURN_UP: "TURN_UP",
     ACTION_MOVE_BACKWARD: "MOVE_BACKWARD",
 }
+LOOK_ACTIONS = frozenset({ACTION_TURN_DOWN, ACTION_TURN_UP})
 
 SEG_BY_ACTION = {
     ACTION_MOVE_FORWARD: "move_forward",
@@ -129,19 +134,27 @@ def path_geometry(
         look_df is not None and look_df < 0.05 and abs(look_br or 0.0) > math.radians(70)
     )
     # ################################
-    # VLN adapt: observation-oriented NavigationGoal (yaw from terminal segment).
-    # Mid-path look uses path[1]; terminal yaw faces beyond goal along path.
+    # VLN adapt: NavigationGoal with ApexNav-like *reference* yaw
+    # (face best_step / path[1] from current). Ordinary path: yaw_required=False
+    # so Hybrid does not force terminal heading on every goal.
     # ################################
     nav_goal = None
     if path_hab:
+        ref_yaw = None
+        if look is not None:
+            ref_yaw = math.atan2(float(look[0]) - float(hx), float(look[1]) - float(hz))
         nav_goal = navigation_goal_from_path_hab(
             path_hab,
             goal_type="path",
-            yaw_required=True,
+            yaw_required=False,
             goal_tol_m=0.45,
+            reference_yaw_hab=ref_yaw,
         )
         if goal is not None and nav_goal is not None:
             nav_goal.position_hab = (float(goal[0]), float(goal[1]))
+        if nav_goal is not None and ref_yaw is not None:
+            nav_goal.yaw_hab = float(ref_yaw)
+            nav_goal.yaw_required = False
     return {
         "n_path": len(path_hab),
         "behind_count": behind,
@@ -650,9 +663,10 @@ def scheme_c_decide(
     if state.mode != MODE_C:
         return None
     # ################################
-    # VLN adapt: never override ApexNav STOP / visual-confirm terminal.
+    # VLN adapt: never override STOP / LOOK; clear stale hybrid queue.
     # ################################
-    if int(requested_action) == ACTION_STOP:
+    req = int(requested_action)
+    if req == ACTION_STOP or req in LOOK_ACTIONS:
         if state.pending_hybrid_actions:
             state.pending_hybrid_actions.clear()
         state.pending_goal_id = None
@@ -661,11 +675,13 @@ def scheme_c_decide(
         return {
             "override_action": None,
             "accepted": False,
-            "reason": "respect_planner_stop",
+            "reason": (
+                "respect_planner_stop" if req == ACTION_STOP else "respect_planner_look"
+            ),
         }
 
     # ################################
-    # Resolve NavigationGoal (yaw-aware). Recovery mid-points: yaw_required=False.
+    # Resolve NavigationGoal. Default: reference yaw only (yaw_required=False).
     # ################################
     ng = nav_goal or path_geom.get("nav_goal_obj")
     if ng is None and path_geom.get("nav_goal"):
@@ -709,14 +725,23 @@ def scheme_c_decide(
 
     goal_id = ng.goal_id if ng is not None else f"xy:{goal[0]:.2f},{goal[1]:.2f}"
     goal_yaw = ng.yaw_hab if ng is not None else None
+    # Hard yaw only when explicitly required (not ordinary ApexNav path goals).
     yaw_required = bool(ng.yaw_required) if ng is not None else False
-    # recovery / free escape: do not force yaw
-    if path_geom.get("path_behind") and blocked_turn_streak >= 2 and ng is not None:
-        # still keep observation yaw once clear; while escaping allow no yaw
-        pass
+    # Bounded post-reverse face-best_step: near look after path_behind, soft align once.
+    look_df = path_geom.get("look_df")
+    soft_align = bool(
+        path_geom.get("path_behind")
+        and look_df is not None
+        and float(look_df) < 0.35
+        and goal_yaw is not None
+        and abs(wrap_pi(float(yaw) - float(goal_yaw))) > math.radians(35)
+        and blocked_turn_streak < 4
+    )
+    if soft_align and not yaw_required:
+        yaw_required = True
 
     # ################################
-    # Invalidate stale pending queue when goal identity / pose changes.
+    # Invalidate stale pending when goal id / XY change (not float noise).
     # ################################
     def _goal_changed() -> bool:
         if state.pending_goal_id is None:
@@ -727,10 +752,7 @@ def scheme_c_decide(
             if math.hypot(
                 state.pending_goal_xy[0] - float(goal[0]),
                 state.pending_goal_xy[1] - float(goal[1]),
-            ) > 0.25:
-                return True
-        if yaw_required and goal_yaw is not None and state.pending_goal_yaw is not None:
-            if abs(wrap_pi(state.pending_goal_yaw - float(goal_yaw))) > math.radians(25):
+            ) > 0.35:
                 return True
         return False
 
@@ -766,21 +788,15 @@ def scheme_c_decide(
             "pose_errors": pose_err,
         }
 
+    # Hybrid only for stuck / behind / soft post-reverse align — not every path step.
     need = force or (
         blocked_turn_streak >= 2
         or bool(path_geom.get("path_behind"))
+        or soft_align
         or (
             requested_action in (ACTION_TURN_LEFT, ACTION_TURN_RIGHT)
             and blocked_turn_streak >= 1
-            and (path_geom.get("look_df") is not None and path_geom["look_df"] < 0.1)
-        )
-        # ################################
-        # At/near goal XY but wrong facing → keep planning for yaw.
-        # ################################
-        or (
-            yaw_required
-            and pose_err.get("position_reached")
-            and not pose_err.get("orientation_reached")
+            and (look_df is not None and float(look_df) < 0.1)
         )
     )
     if not need:
@@ -792,24 +808,29 @@ def scheme_c_decide(
     if blocked_turn_streak >= 2 or path_geom.get("path_behind"):
         turn_pen = 1.25 + 0.35 * float(blocked_turn_streak)
         prefer_rev = True
-    # At XY but need yaw: prefer turns, not reverse prepend hacks.
-    if pose_err.get("position_reached") and not pose_err.get("orientation_reached"):
+    if soft_align:
         prefer_rev = False
         turn_pen = 0.0
 
+    # Soft align: goal_xy = current (turn in place / short adjust), yaw hard.
+    plan_goal_xy = (float(goal[0]), float(goal[1]))
+    if soft_align and pose_err.get("position_error_m", 1.0) < 0.6:
+        plan_goal_xy = (float(x), float(z))
+
     res = hybrid_astar_ppo(
         start=(x, z, yaw),
-        goal_xy=(float(goal[0]), float(goal[1])),
+        goal_xy=plan_goal_xy,
         segments=segments,
         occ=occ,
         goal_tol_m=float(ng.goal_tol_m) if ng is not None else 0.45,
         turn_penalty=turn_pen,
         prefer_reverse_first=prefer_rev,
-        goal_yaw=goal_yaw,
+        goal_yaw=goal_yaw if yaw_required else None,
         yaw_required=yaw_required,
         goal_yaw_tol_rad=(
             float(ng.goal_yaw_tol_rad) if ng is not None else DEFAULT_GOAL_YAW_TOL_RAD
         ),
+        max_expansions=80 if soft_align else 250,
     )
     # ################################
     # Escape seed: one reverse then replan next step (no blind prepend onto plan).
@@ -904,7 +925,16 @@ def update_after_exec(
     actual_action: str,
     moved_m: Optional[float],
     ppo_delta: Optional[Dict[str, Any]],
+    blocked: bool = False,
 ) -> None:
+    # ################################
+    # VLN adapt: rejected/truncated hybrid step invalidates remaining queue.
+    # ################################
+    if blocked and state.pending_hybrid_actions:
+        state.pending_hybrid_actions.clear()
+        state.pending_goal_id = None
+        state.pending_goal_xy = None
+        state.pending_goal_yaw = None
     name = (actual_action or "").upper()
     is_rev = "BACKWARD" in name or (
         ppo_delta is not None and float(ppo_delta.get("d_forward") or 0.0) < -0.05

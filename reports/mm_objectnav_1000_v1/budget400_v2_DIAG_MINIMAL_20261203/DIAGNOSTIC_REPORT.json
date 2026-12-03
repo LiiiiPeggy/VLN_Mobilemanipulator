@@ -1,0 +1,45 @@
+{
+  "batch_id": "mm_large600_budget400_v2_20261202_142956",
+  "status": "STOPPED_BY_USER_ARCHIVED_MINIMAL",
+  "n_done": 124,
+  "mm_success": 3,
+  "mm_sr": 0.024193548387096774,
+  "termination": {
+    "planner_stop": 93,
+    "invalid_initial_penetration": 14,
+    "step_budget_exhausted": 4,
+    "target_confirmed_stop": 13
+  },
+  "fail_bucket": {
+    "unconfirmed_planner_stop": 78,
+    "target_not_found": 14,
+    "observed_but_no_stop": 15,
+    "budget_exhausted": 4,
+    "mm_success": 3,
+    "wrong_target_stop": 10
+  },
+  "freeze": {
+    "batch_id": "mm_large600_budget400_v2_20261202_142956",
+    "git_sha": "b3e639180911a511d78b6730c0202f47cc0ccf8e",
+    "list": "/home/ubuntu/locomani/VLN_Mobilemanipulator/adapters/habitat_rangercr10/evaluation/lists/mm_objectnav_1000_v1_large600_final.json",
+    "list_sha256": "19b248bc2c109a7be63e3444c305e7b91c65fa2d87dee3beb18d509d9323a7a4",
+    "max_steps": 400,
+    "max_explore_actions": 374,
+    "inflation_profile": "inf020_soft030",
+    "reverse_planning_mode": "C",
+    "camera_forward_offset_m": 0.65,
+    "metric_version": "mm_v1",
+    "navigation_goal_yaw": true,
+    "save_step_frames": 0,
+    "save_demo_frames": 0,
+    "note": "formal large600 after NavigationGoal yaw + perf/400; not mixable with 500-step diagnostic batch"
+  },
+  "git_sha_start": "b3e639180911a511d78b6730c0202f47cc0ccf8e",
+  "list_sha": "19b248bc2c109a7be63e3444c305e7b91c65fa2d87dee3beb18d509d9323a7a4",
+  "root_cause_hypotheses": [
+    "yaw_required=True on all path goals forced Hybrid terminal yaw \u2192 high blocked/turns",
+    "online confirm FP (bed_001): pred ok but GT n_visible_instances=0",
+    "early unconfirmed planner_stop dominant"
+  ],
+  "note": "Full run dirs deleted after this minimal archive; DIAG500 batch kept for contrast."
+}

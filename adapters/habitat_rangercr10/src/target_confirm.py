@@ -143,6 +143,14 @@ class TargetConfirmTracker:
             if dz > self.assoc_dist_m and dpx > 80.0:
                 assoc_ok = False
 
+        # ################################
+        # VLN adapt: new instance → clear window so oks do not merge across targets.
+        # ################################
+        if metrics.get("ok") and centroid is not None and not assoc_ok:
+            self._hist.clear()
+            self._last_centroid = centroid
+            assoc_ok = True
+
         ok = bool(metrics.get("ok")) and assoc_ok
         if ok and centroid is not None:
             self._last_centroid = centroid

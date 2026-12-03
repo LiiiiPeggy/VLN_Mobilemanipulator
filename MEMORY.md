@@ -341,7 +341,9 @@ VLN_Mobilemanipulator/
 | 历史批 | 500 步 `…104108`=DIAGNOSTIC（FORCE_SPAWN 路径错）；与 budget400_v2 均不可混算 | reports/ |
 | 批间禁改 | 持锁禁改导航核心；执行层常量热改经挂载影响后续 ep（须披露） | AGENTS.md |
 
-## NavigationGoal / budget400 要点（压缩）
+## NavigationGoal / scheme C（2026-12-03）
 
-- `navigation_goal.py`：ROS XY/yaw@Z ↔ Habitat XZ/yaw@Y；勿直接复制 yaw。scheme C：`yaw_required`⇒位置+朝向（~20°）；队列绑 `goal_id`；`/habitat/nav_goal`；C++ REACH≠observation_pose。
-- budget400_v2 相对 DIAG500：confirm↓、blocked↑、MM-SR≈2.4%；主嫌疑 yaw/Hybrid 门控与错目标 STOP。**v1.2.1(0.25) 不能单独解释全部 blocked**。重启正式批前先对照诊断。
+- 普通 path：参考 yaw（face best_step）+ **`yaw_required=False`**；勿对每个路径点硬约束终端朝向。
+- Hybrid C：仅转向受阻 / path_behind / 有界 post-reverse 对齐；STOP/LOOK 优先；blocked 清队列。
+- 执行层：**v1.2.1 / SUPPORT_NORMAL_Y_MIN=0.25**。
+- budget400_v2 已删大体积产物；诊断最小集 `budget400_v2_DIAG_MINIMAL_20261203`。正式下一批：`mm_large600_budget400_v3`。

@@ -1,0 +1,10 @@
+{
+  "step": 110,
+  "score": {
+    "metric_version": "mm_v1",
+    "observation_ok": false,
+    "best_instance": null,
+    "per_instance": [],
+    "n_visible_instances": 0
+  }
+}

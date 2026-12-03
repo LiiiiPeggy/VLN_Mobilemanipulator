@@ -1,0 +1,90 @@
+[
+  {
+    "id": "large_chair_028",
+    "n_blocked": 40,
+    "last_blocked": {
+      "step": 40,
+      "action": "MOVE_FORWARD",
+      "reason": "robot_env_collision",
+      "contacts": null
+    },
+    "reverse": {
+      "mode": "C",
+      "n_reverse_actions": 3,
+      "sum_reverse_m": 0.869170007869553,
+      "n_gear_switches": 6,
+      "n_hybrid_calls": 3,
+      "n_hybrid_fail": 0,
+      "n_path_guided_reverse": 3,
+      "blocked_turn_streak_final": 36,
+      "note": "A=2D A* baseline; B=path-guided PPO reverse; C=PPO-primitive Hybrid A* lattice (not KinoAstar/Reeds-Shepp)"
+    },
+    "executor": "kinematic_collision_v1.2.1"
+  },
+  {
+    "id": "large_chair_010",
+    "n_blocked": 71,
+    "last_blocked": {
+      "step": 178,
+      "action": "TURN_LEFT",
+      "reason": "robot_env_collision",
+      "contacts": null
+    },
+    "reverse": {
+      "mode": "C",
+      "n_reverse_actions": 6,
+      "sum_reverse_m": 1.738340015739106,
+      "n_gear_switches": 6,
+      "n_hybrid_calls": 87,
+      "n_hybrid_fail": 30,
+      "n_path_guided_reverse": 6,
+      "blocked_turn_streak_final": 24,
+      "note": "A=2D A* baseline; B=path-guided PPO reverse; C=PPO-primitive Hybrid A* lattice (not KinoAstar/Reeds-Shepp)"
+    },
+    "executor": "kinematic_collision_v1.2.1"
+  },
+  {
+    "id": "large_chair_076",
+    "n_blocked": 80,
+    "last_blocked": {
+      "step": 109,
+      "action": "MOVE_FORWARD",
+      "reason": "robot_env_collision",
+      "contacts": null
+    },
+    "reverse": {
+      "mode": "C",
+      "n_reverse_actions": 39,
+      "sum_reverse_m": 11.2992101023042,
+      "n_gear_switches": 12,
+      "n_hybrid_calls": 16,
+      "n_hybrid_fail": 0,
+      "n_path_guided_reverse": 39,
+      "blocked_turn_streak_final": 0,
+      "note": "A=2D A* baseline; B=path-guided PPO reverse; C=PPO-primitive Hybrid A* lattice (not KinoAstar/Reeds-Shepp)"
+    },
+    "executor": "kinematic_collision_v1.2.1"
+  },
+  {
+    "id": "large_bed_001",
+    "n_blocked": 48,
+    "last_blocked": {
+      "step": 107,
+      "action": "MOVE_BACKWARD",
+      "reason": "truncated_at_robot_env_collision",
+      "contacts": null
+    },
+    "reverse": {
+      "mode": "C",
+      "n_reverse_actions": 12,
+      "sum_reverse_m": 3.476680031478212,
+      "n_gear_switches": 13,
+      "n_hybrid_calls": 45,
+      "n_hybrid_fail": 6,
+      "n_path_guided_reverse": 12,
+      "blocked_turn_streak_final": 0,
+      "note": "A=2D A* baseline; B=path-guided PPO reverse; C=PPO-primitive Hybrid A* lattice (not KinoAstar/Reeds-Shepp)"
+    },
+    "executor": "kinematic_collision_v1.2.1"
+  }
+]

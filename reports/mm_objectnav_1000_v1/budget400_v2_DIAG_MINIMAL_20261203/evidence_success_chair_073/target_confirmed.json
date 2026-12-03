@@ -1,0 +1,19 @@
+{
+  "step": 274,
+  "metrics": {
+    "metric_version": "mm_v1",
+    "ok": true,
+    "reason": "ok",
+    "visible_ratio": 0.08125325520833333,
+    "visible_ok": true,
+    "median_distance_m": 0.852751106656352,
+    "distance_ok": true,
+    "n_mask_px": 24961,
+    "n_valid_depth_px": 24961,
+    "depth_cover": 1.0,
+    "depth_valid_ok": true,
+    "visible_ratio_min": 0.001,
+    "distance_max_m": 1.0
+  },
+  "n_ok_in_window": 2
+}

@@ -2220,6 +2220,7 @@ class ApexNavRangerBridge:
                     actual_action=str(exec_info.get("actual_action") or ""),
                     moved_m=exec_info.get("moved_m"),
                     ppo_delta=exec_info.get("ppo_delta"),
+                    blocked=bool(fully_blocked or exec_info.get("blocked")),
                 )
                 if fully_blocked and action in BASE_ACTS and recovery_meta is None:
                     if self._last_blocked_action == action:

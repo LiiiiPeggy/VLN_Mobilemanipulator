@@ -1,0 +1,540 @@
+{
+  "status": "failed",
+  "run_id": "mm1000_mm_large600_budget400_v2_20261202_142956_large_chair_047",
+  "control_mode": "kinematic_state_set",
+  "apexnav_planner": "exploration_node_real",
+  "scripted_policy_used": false,
+  "termination": "invalid_initial_penetration",
+  "error": "RuntimeError: INVALID_INITIAL_PENETRATION: abort before explore",
+  "elapsed_sec": 8.785882234573364,
+  "n_steps": 0,
+  "seen_plan_actions": 0,
+  "n_init_lookaround_actions": 0,
+  "n_explore_planner_actions": 0,
+  "entered_callActionPlanner": false,
+  "apexnav_init_lookaround_budget": 26,
+  "max_steps": 400,
+  "max_explore_actions": 374,
+  "effective_budget": {
+    "max_steps": 400,
+    "max_explore_actions": 374,
+    "n_init_lookaround_actions": 0,
+    "n_explore_planner_actions": 0,
+    "n_blocked_recovery": 0,
+    "termination": "invalid_initial_penetration"
+  },
+  "sum_moved_m": 0.0,
+  "sum_abs_yaw_delta": 0.0,
+  "n_blocked_exec": 0,
+  "n_truncated_exec": 0,
+  "n_blocked_recovery": 0,
+  "blocked_recovery_mode": "legacy",
+  "spawn_status": "invalid_initial_penetration",
+  "spawn": {
+    "x": -0.19119,
+    "z": 3.7681,
+    "yaw": -1.0142577925534766,
+    "floor_y": -14.95907,
+    "base_y": -14.649748949584962,
+    "adapted_episode": false,
+    "ok": true,
+    "offset_from_episode_m": 0.0,
+    "arm_q_used": [
+      0.2645583850472145,
+      0.3174832537076751,
+      -1.8185084527513258,
+      -1.6109017903815641,
+      -1.286388091422162,
+      0.03989165155717931
+    ],
+    "spawn_source": "original_objectnav",
+    "initial_penetration": false,
+    "forced_from": "/workspace/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_adapted/large_chair_047.json",
+    "robot_scale": 0.7,
+    "scale_tag": "scaled_robot_proxy_070",
+    "upright": {
+      "up_dot_hab_y": 1.0,
+      "fwd_xz_norm": 1.0000001323120584,
+      "wheel_y_min": -14.872147560119629,
+      "wheel_y_max": -14.870991706848145,
+      "wheel_y_spread": 0.001155853271484375
+    },
+    "wheels": {
+      "fr_wheel_link": -14.870992660522461,
+      "fl_wheel_link": -14.872147560119629,
+      "rl_wheel_link": -14.872146606445312,
+      "rr_wheel_link": -14.870991706848145
+    }
+  },
+  "adapted_episode": false,
+  "robot_scale": 0.7,
+  "scale_tag": "scaled_robot_proxy_070",
+  "urdf": "/workspace/VLN_Mobilemanipulator/adapters/habitat_rangercr10/assets/urdf/rangercr10lidar_habitat_stage410d_ec5fd65_s070.urdf",
+  "footprint": {
+    "robot_scale": 0.7,
+    "scale_tag": "scaled_robot_proxy_070",
+    "chassis_half_length_m": 0.4557,
+    "chassis_half_width_m": 0.30428999999999995,
+    "chassis_length_m": 0.9114,
+    "chassis_width_m": 0.6085799999999999,
+    "chassis_circumscribed_radius_m": 0.5479551935149441,
+    "wheel_track_half_y_m": 0.196,
+    "wheel_base_half_x_m": 0.3115,
+    "wheel_radius_mesh_m": 0.10717,
+    "wheel_radius_snap_m": 0.0875,
+    "default_base_y_m": 0.30933,
+    "arm_home_xy_reach_m": 0.735,
+    "cam_height_target_m": 0.616,
+    "min_corridor_width_for_straight_m": 0.7085799999999999,
+    "min_turn_in_place_diameter_m": 1.1959103870298884,
+    "source_1x": "MuJoCo base_link_col Stage4.10d + URDF wheel origins",
+    "note": "proxy geometric scale; not a real Ranger resize"
+  },
+  "planner_inflation_note": "Default INFLATION_PROFILE=inf020_soft030 (hard 0.20 + soft R=0.30/w=2.0 + lock); inf020_soft010/legacy018 are historical reproduce only. Planner success \u2260 scaled footprint safety.",
+  "online_grid_map": {
+    "has_data": true,
+    "has_value_map": true,
+    "last_cosine": null,
+    "stats": {
+      "occupied": 0,
+      "occupied_msgs": 16,
+      "free": 0,
+      "free_msgs": 14,
+      "unknown": 1,
+      "unknown_msgs": 15,
+      "occupied_inflate": 0,
+      "occupied_inflate_msgs": 16,
+      "value_map": 0,
+      "value_map_msgs": 16,
+      "cosine_msgs": 0
+    },
+    "note": "Demo overlays /grid_map/value_map (ApexNav.rviz yellow\u2192red) on free cells"
+  },
+  "floor_y_hab": -14.95907,
+  "ros_z_mode": "hab_y_minus_floor_y_agl",
+  "first_plan_diag": null,
+  "final_distance_to_goal_eval_only": null,
+  "final_distance_to_goal_point_eval_only": null,
+  "final_distance_to_goal_chassis_viewpoints_horizontal_eval_only": null,
+  "distance_to_goal_mode": "CAMERA_VIEW_POINTS_3D",
+  "success_claimed": false,
+  "near_goal": false,
+  "metric_version": "mm_v1",
+  "online_target_confirmed": false,
+  "pred_observation_metrics_final": null,
+  "mm_eval": {
+    "metric_version": "mm_v1",
+    "mm_success": false,
+    "reason": "no_confirmed_stop",
+    "observation_success": false,
+    "correct_confirmation": null,
+    "auto_stop": false,
+    "obs_at_stop": false,
+    "stop_safe": true
+  },
+  "mm_success": false,
+  "observation_success": false,
+  "locomanip_commit": "ec5fd6584bd3d562812c12ef2d8e2f87fba98175",
+  "out_dir": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/mm1000_mm_large600_budget400_v2_20261202_142956_large_chair_047",
+  "executor_version": "kinematic_collision_v1.2.1",
+  "camera_mode": "legacy_arm_look",
+  "look_backend": "ppo_ee_rpy",
+  "exec_backend": "ppo_chassis",
+  "reverse_planning": {
+    "mode": "C",
+    "n_reverse_actions": 0,
+    "sum_reverse_m": 0.0,
+    "n_gear_switches": 0,
+    "n_hybrid_calls": 0,
+    "n_hybrid_fail": 0,
+    "n_path_guided_reverse": 0,
+    "blocked_turn_streak_final": 0,
+    "note": "A=2D A* baseline; B=path-guided PPO reverse; C=PPO-primitive Hybrid A* lattice (not KinoAstar/Reeds-Shepp)"
+  },
+  "simulated_gimbal": false,
+  "camera_mode_meta": {
+    "camera_mode": "legacy_arm_look",
+    "simulated_gimbal": false,
+    "arm_baseline": [
+      0.2645583850472145,
+      0.3174832537076751,
+      -1.8185084527513258,
+      -1.6109017903815641,
+      -1.286388091422162,
+      0.03989165155717931
+    ],
+    "hfov_deg": 79.0,
+    "resolution_hw": [
+      480,
+      640
+    ],
+    "note": "legacy joint3 LOOK; optical center moves with arm",
+    "look_backend": "ppo_ee_rpy",
+    "ppo_look_dir": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_look_bundle_model9999",
+    "ppo_look_targets_loaded": [
+      "look_down",
+      "look_level",
+      "look_up"
+    ],
+    "exec_backend": "ppo_chassis",
+    "ppo_chassis_dir": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_chassis_bundle_model9999",
+    "ppo_chassis_segments_loaded": [
+      "move_backward",
+      "move_forward",
+      "turn_left",
+      "turn_right"
+    ],
+    "reverse_planning_mode": "C"
+  },
+  "initial_penetration": {
+    "initial_penetration": true,
+    "contacts": {
+      "wheel_support": 13,
+      "robot_env": 22,
+      "self_collision": 0,
+      "other": 0,
+      "total": 35,
+      "robot_env_links": [
+        "base_link",
+        "box_link",
+        "d455_link",
+        "gripper_base_link",
+        "gripper_finger1_finger_link",
+        "gripper_finger1_finger_tip_link",
+        "gripper_finger1_inner_knuckle_link",
+        "gripper_finger2_finger_tip_link",
+        "rl_wheel_link",
+        "rr_wheel_link"
+      ],
+      "min_robot_env_distance": -0.05812085419893265,
+      "blocking": true,
+      "details": [
+        {
+          "kind": "robot_env",
+          "robot_link": "gripper_finger1_inner_knuckle_link",
+          "other_object_id": 0,
+          "other_object": "stage_static",
+          "vs_stage": true,
+          "position_xyz": [
+            -0.8052451014518738,
+            -14.143518447875977,
+            4.023243427276611
+          ],
+          "normal_on_b_xyz": [
+            0.999787449836731,
+            -0.004212834406644106,
+            -0.020179996266961098
+          ],
+          "normal_y_abs": 0.004212834406644106,
+          "distance": -0.030831867828965187,
+          "near_floor": false,
+          "upright": false,
+          "shallow": true,
+          "is_wheel": false
+        },
+        {
+          "kind": "robot_env",
+          "robot_link": "gripper_finger1_inner_knuckle_link",
+          "other_object_id": 0,
+          "other_object": "stage_static",
+          "vs_stage": true,
+          "position_xyz": [
+            -0.8047308325767517,
+            -14.159235954284668,
+            4.021330833435059
+          ],
+          "normal_on_b_xyz": [
+            0.30411297082901,
+            0.8295555710792542,
+            0.46835121512413025
+          ],
+          "normal_y_abs": 0.8295555710792542,
+          "distance": -0.006351476535201073,
+          "near_floor": false,
+          "upright": true,
+          "shallow": true,
+          "is_wheel": false
+        },
+        {
+          "kind": "robot_env",
+          "robot_link": "gripper_finger1_finger_link",
+          "other_object_id": 0,
+          "other_object": "stage_static",
+          "vs_stage": true,
+          "position_xyz": [
+            -0.8043534755706787,
+            -14.14353084564209,
+            4.01710319519043
+          ],
+          "normal_on_b_xyz": [
+            0.9993661642074585,
+            -0.01249990426003933,
+            -0.033333078026771545
+          ],
+          "normal_y_abs": 0.01249990426003933,
+          "distance": -0.029814664274454117,
+          "near_floor": false,
+          "upright": false,
+          "shallow": true,
+          "is_wheel": false
+        },
+        {
+          "kind": "robot_env",
+          "robot_link": "gripper_finger1_finger_link",
+          "other_object_id": 0,
+          "other_object": "stage_static",
+          "vs_stage": true,
+          "position_xyz": [
+            -0.8059970140457153,
+            -14.15975570678711,
+            4.013527870178223
+          ],
+          "normal_on_b_xyz": [
+            0.3107365071773529,
+            0.8288295269012451,
+            0.4652790129184723
+          ],
+          "normal_y_abs": 0.8288295269012451,
+          "distance": -0.010821533389389515,
+          "near_floor": false,
+          "upright": true,
+          "shallow": true,
+          "is_wheel": false
+        },
+        {
+          "kind": "robot_env",
+          "robot_link": "base_link",
+          "other_object_id": 0,
+          "other_object": "stage_static",
+          "vs_stage": true,
+          "position_xyz": [
+            0.2730145752429962,
+            -14.62470817565918,
+            3.7174673080444336
+          ],
+          "normal_on_b_xyz": [
+            -0.9998995661735535,
+            0.0027501611039042473,
+            -0.01390522625297308
+          ],
+          "normal_y_abs": 0.0027501611039042473,
+          "distance": -0.007577078882604837,
+          "near_floor": false,
+          "upright": false,
+          "shallow": true,
+          "is_wheel": false
+        },
+        {
+          "kind": "robot_env",
+          "robot_link": "base_link",
+          "other_object_id": 0,
+          "other_object": "stage_static",
+          "vs_stage": true,
+          "position_xyz": [
+            0.2597467005252838,
+            -14.678008079528809,
+            3.8054091930389404
+          ],
+          "normal_on_b_xyz": [
+            -0.909200131893158,
+            0.058226577937603,
+            -0.4122679531574249
+          ],
+          "normal_y_abs": 0.058226577937603,
+          "distance": 0.008529924787580967,
+          "near_floor": false,
+          "upright": false,
+          "shallow": true,
+          "is_wheel": false
+        },
+        {
+          "kind": "robot_env",
+          "robot_link": "base_link",
+          "other_object_id": 0,
+          "other_object": "stage_static",
+          "vs_stage": true,
+          "position_xyz": [
+            0.26128268241882324,
+            -14.625182151794434,
+            3.801917552947998
+          ],
+          "normal_on_b_xyz": [
+            -0.8060171604156494,
+            0.034904845058918,
+            -0.5908620953559875
+          ],
+          "normal_y_abs": 0.034904845058918,
+          "distance": 0.012786240316927433,
+          "near_floor": false,
+          "upright": false,
+          "shallow": true,
+          "is_wheel": false
+        },
+        {
+          "kind": "robot_env",
+          "robot_link": "base_link",
+          "other_object_id": 0,
+          "other_object": "stage_static",
+          "vs_stage": true,
+          "position_xyz": [
+            0.2658205032348633,
+            -14.70560073852539,
+            3.737488269805908
+          ],
+          "normal_on_b_xyz": [
+            -0.9884746074676514,
+            0.14417941868305206,
+            -0.04615514352917671
+          ],
+          "normal_y_abs": 0.14417941868305206,
+          "distance": -0.0001940322108566761,
+          "near_floor": false,
+          "upright": false,
+          "shallow": true,
+          "is_wheel": false
+        },
+        {
+          "kind": "robot_env",
+          "robot_link": "box_link",
+          "other_object_id": 0,
+          "other_object": "stage_static",
+          "vs_stage": true,
+          "position_xyz": [
+            0.26686668395996094,
+            -14.438630104064941,
+            3.7688186168670654
+          ],
+          "normal_on_b_xyz": [
+            -0.5002341270446777,
+            -0.8658820986747742,
+            -0.003729146672412753
+          ],
+          "normal_y_abs": 0.8658820986747742,
+          "distance": 0.006351717282086611,
+          "near_floor": false,
+          "upright": true,
+          "shallow": true,
+          "is_wheel": false
+        },
+        {
+          "kind": "robot_env",
+          "robot_link": "box_link",
+          "other_object_id": 0,
+          "other_object": "stage_static",
+          "vs_stage": true,
+          "position_xyz": [
+            0.28470540046691895,
+            -14.449943542480469,
+            3.8043031692504883
+          ],
+          "normal_on_b_xyz": [
+            -0.9932270646095276,
+            -0.11536535620689392,
+            -0.013815606012940407
+          ],
+          "normal_y_abs": 0.11536535620689392,
+          "distance": -0.026996824890375137,
+          "near_floor": false,
+          "upright": false,
+          "shallow": true,
+          "is_wheel": false
+        },
+        {
+          "kind": "robot_env",
+          "robot_link": "box_link",
+          "other_object_id": 0,
+          "other_object": "stage_static",
+          "vs_stage": true,
+          "position_xyz": [
+            0.27893924713134766,
+            -14.624296188354492,
+            3.793658494949341
+          ],
+          "normal_on_b_xyz": [
+            -0.5337539911270142,
+            0.11923938244581223,
+            -0.8371909260749817
+          ],
+          "normal_y_abs": 0.11923938244581223,
+          "distance": 0.006636250298470259,
+          "near_floor": false,
+          "upright": false,
+          "shallow": true,
+          "is_wheel": false
+        },
+        {
+          "kind": "robot_env",
+          "robot_link": "box_link",
+          "other_object_id": 0,
+          "other_object": "stage_static",
+          "vs_stage": true,
+          "position_xyz": [
+            0.28345608711242676,
+            -14.506316184997559,
+            3.800591230392456
+          ],
+          "normal_on_b_xyz": [
+            -0.9996050596237183,
+            0.024412941187620163,
+            -0.013916967436671257
+          ],
+          "normal_y_abs": 0.024412941187620163,
+          "distance": -0.019022583961486816,
+          "near_floor": false,
+          "upright": false,
+          "shallow": true,
+          "is_wheel": false
+        }
+      ],
+      "contact_test_raw": true,
+      "note": "contact_test_raw is True whenever any contact exists (incl. wheel support); do NOT treat contact_test_raw==False as clear, or True as blocking."
+    },
+    "executor_version": "kinematic_collision_v1.2.1",
+    "spawn_status": "invalid_initial_penetration",
+    "note": "Initial penetration is reported separately and is NOT a legal motion baseline. Do not enlarge contact tolerance to clear invalid spawns."
+  },
+  "camera_runtime": {
+    "camera_mode": "legacy_arm_look",
+    "simulated_gimbal": false,
+    "gimbal_pitch_rad": 0.0,
+    "arm_q": [
+      0.2645583850472145,
+      0.3174832537076751,
+      -1.8185084527513258,
+      -1.6109017903815641,
+      -1.286388091422162,
+      0.03989165155717931
+    ],
+    "arm_is_apexnav_init": false
+  },
+  "notes": [
+    "Executor kinematic_collision_v1.2.1: probe/commit; start/first_blocking/committed contacts logged.",
+    "Wheel support requires upright normal (SUPPORT_NORMAL_Y_MIN=0.25); vs_stage alone does not exempt side hits.",
+    "ApexNav primary camera_mode=fixed_base_gimbal (simulated_gimbal); LOOK does not move optical center.",
+    "Default LOOK_BACKEND=ppo_ee_rpy; EXEC_BACKEND=ppo_chassis (MuJoCo vel_cmd unit segments + Habitat probe).",
+    "legacy_arm_look keeps joint3 LOOK for old-result review only.",
+    "F0/expand affect map query only \u2014 do not exempt execution collision.",
+    "Initial EE uses ARM_APEXNAV_INIT FK (height \u00d7 robot_scale); runtime sensor_pose is full SE3.",
+    "ROS Z = Habitat AGL (hab_y - floor_y) so ApexNav map_ros height filter [0.28,1.18] matches furniture.",
+    "Formal metric_version=mm_v1: MM-Success = confirmed STOP \u2227 GT obs \u2227 safe.",
+    "Online STOP uses pred mask+depth only; Habitat semantic is eval-only.",
+    "VIEW_POINTS / near_goal / sr_proxy are archive diagnostics \u2014 not formal MM-SR.",
+    "ACTION_FINISH means handler done, not that requested yaw/translation completed.",
+    "Blocked-recovery LOOK/opposite-turn after 3 identical full rejects; counts against budget.",
+    "Initial penetration \u2192 spawn_status=invalid_initial_penetration; do not enlarge contact tolerance.",
+    "URDF Z-up\u2192Habitat Y-up via Ry(-90)*Rx(-90); wheels snapped to floor_y.",
+    "Init lookaround \u2260 adaptive explore; explore starts after 26 FSM init actions.",
+    "SAVE_DEMO_FRAMES=0 skips third/demo/map frame IO (formal 1000-ep).",
+    "scaled_robot_proxy_* results are Habitat adapter proxies \u2014 NOT real Ranger+CR10 scores."
+  ],
+  "initial_camera": {
+    "config": "ARM_APEXNAV_INIT",
+    "record_dir": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/mm1000_mm_large600_budget400_v2_20261202_142956_large_chair_047/camera_init",
+    "cam_height_target_m": 0.88
+  },
+  "demo": {
+    "layout": "16:9 third + EE semantic + /grid_map",
+    "frames_dir": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/mm1000_mm_large600_budget400_v2_20261202_142956_large_chair_047/demo",
+    "save_demo_frames": false
+  }
+}

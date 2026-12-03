@@ -24,19 +24,30 @@ class TestNavigationGoalYaw(unittest.TestCase):
     def test_wrap_pi(self):
         self.assertAlmostEqual(wrap_pi(math.pi + 0.1), -math.pi + 0.1, places=5)
 
-    def test_goal_from_path_faces_beyond(self):
-        # path along +z in Habitat → yaw ~ 0; look beyond terminal
+    def test_goal_from_path_reference_yaw_not_required(self):
+        # Ordinary path: reference yaw along first segment, yaw_required=False.
         path = [(0.0, 0.0), (0.0, 1.0), (0.0, 2.0)]
-        g = navigation_goal_from_path_hab(path, yaw_required=True)
+        g = navigation_goal_from_path_hab(path)
         assert g is not None
-        self.assertTrue(g.yaw_required)
+        self.assertFalse(g.yaw_required)
         self.assertIsNotNone(g.yaw_hab)
         self.assertLess(abs(wrap_pi(float(g.yaw_hab) - 0.0)), math.radians(5))
-        err = g.pose_errors(0.0, 2.0, 0.0)
+        err = g.pose_errors(0.0, 2.0, math.pi)
+        self.assertTrue(err["position_reached"])
+        # Without yaw_required, orientation is not a hard fail.
+        self.assertTrue(err["orientation_reached"])
         self.assertTrue(err["observation_pose_reached"])
-        err_back = g.pose_errors(0.0, 2.0, math.pi)
-        self.assertTrue(err_back["position_reached"])
-        self.assertFalse(err_back["orientation_reached"])
+
+    def test_path_geom_does_not_force_yaw(self):
+        geom = rp.path_geometry(
+            hx=0.0,
+            hz=0.0,
+            yaw=0.0,
+            selected_path_ros=[(0.0, 0.0), (0.0, -1.0), (0.0, -2.0)],
+        )
+        ng = geom.get("nav_goal_obj")
+        self.assertIsNotNone(ng)
+        self.assertFalse(bool(ng.yaw_required))
 
     def test_hybrid_requires_yaw(self):
         # synthetic segments: turn_left ~ +30deg, move_forward small

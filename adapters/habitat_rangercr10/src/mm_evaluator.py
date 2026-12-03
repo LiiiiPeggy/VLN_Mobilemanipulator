@@ -99,26 +99,42 @@ def evaluate_episode_mm(
     evidence_missing: bool = False,
 ) -> Dict[str, Any]:
     """Independent offline MM verdict. Does not mutate robot state."""
-    if evidence_missing or stop_frame_gt is None and termination in (
-        "target_confirmed_stop",
-        "planner_stop",
-    ):
-        # STOP claimed but no GT frame → unscorable
-        if evidence_missing:
-            return {
-                "metric_version": METRIC_VERSION,
-                "mm_success": None,
-                "reason": "evidence_missing",
-                "observation_success": None,
-                "correct_confirmation": None,
-            }
-
     term = str(termination or "")
+    # ################################
+    # VLN adapt: missing STOP evidence must not be scored as failure/success.
+    # ################################
+    if evidence_missing or (
+        stop_frame_gt is None
+        and term in ("target_confirmed_stop", "planner_stop")
+        and bool(online_confirmed)
+    ):
+        return {
+            "metric_version": METRIC_VERSION,
+            "mm_success": None,
+            "reason": "evidence_missing",
+            "observation_success": None,
+            "correct_confirmation": None,
+        }
+
     auto_stop = term == "target_confirmed_stop" or (
         term == "planner_stop" and bool(online_confirmed)
     )
     obs_at_stop = bool((stop_frame_gt or {}).get("observation_ok"))
-    safe = True if stop_safe is None else bool(stop_safe)
+    # ################################
+    # stop_safe=None is NOT assumed safe (was incorrectly True).
+    # ################################
+    if stop_safe is None and auto_stop:
+        return {
+            "metric_version": METRIC_VERSION,
+            "mm_success": None,
+            "reason": "safety_evidence_missing",
+            "observation_success": bool(any_frame_observation_ok),
+            "correct_confirmation": None,
+            "auto_stop": True,
+            "obs_at_stop": obs_at_stop,
+            "stop_safe": None,
+        }
+    safe = bool(stop_safe) if stop_safe is not None else False
 
     if term in ("infrastructure_failure", "exception", "perception_error"):
         return {

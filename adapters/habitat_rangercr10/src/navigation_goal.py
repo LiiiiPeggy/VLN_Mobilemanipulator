@@ -127,21 +127,31 @@ def navigation_goal_from_path_hab(
     *,
     goal_type: str = "path",
     goal_id: Optional[str] = None,
-    yaw_required: bool = True,
+    yaw_required: bool = False,
     goal_tol_m: float = 0.45,
     look_extend_m: float = 0.6,
+    reference_yaw_hab: Optional[float] = None,
 ) -> Optional[NavigationGoal]:
-    """Build observation-oriented goal from Habitat path samples (xz)."""
+    """Build chassis goal from Habitat path samples (xz).
+
+    ################################
+    VLN adapt: ordinary path / recovery goals keep a *reference* yaw
+    (ApexNav-like face-best_step) but default yaw_required=False so Hybrid
+    does not hard-constrain terminal heading on every waypoint.
+    ################################
+    """
     path = [(float(p[0]), float(p[1])) for p in path_hab if len(p) >= 2]
     if not path:
         return None
     goal_xz = path[-1]
-    yaw = None
+    yaw = reference_yaw_hab
     look_at = None
     if len(path) >= 2:
-        yaw = yaw_from_hab_points(path[-2], path[-1])
-        if yaw is not None:
-            # look beyond the terminal segment (object / unknown side)
+        # Prefer first segment as local best_step heading (matches ApexNav target_yaw).
+        if yaw is None:
+            yaw = yaw_from_hab_points(path[0], path[1])
+        look_at = (float(path[1][0]), float(path[1][1]))
+        if look_at is None and yaw is not None:
             dx = path[-1][0] - path[-2][0]
             dz = path[-1][1] - path[-2][1]
             n = math.hypot(dx, dz) or 1.0
@@ -149,7 +159,6 @@ def navigation_goal_from_path_hab(
                 goal_xz[0] + look_extend_m * dx / n,
                 goal_xz[1] + look_extend_m * dz / n,
             )
-            yaw = yaw_face_look_at_hab(goal_xz, look_at) or yaw
     gid = goal_id or f"{goal_type}:{goal_xz[0]:.2f},{goal_xz[1]:.2f},{yaw if yaw is not None else 'ny'}"
     return NavigationGoal(
         goal_id=gid,
@@ -166,7 +175,7 @@ def navigation_goal_from_ros_path(
     path_ros: Sequence[Sequence[float]],
     *,
     goal_type: str = "path",
-    yaw_required: bool = True,
+    yaw_required: bool = False,
     goal_tol_m: float = 0.45,
 ) -> Optional[NavigationGoal]:
     path_hab = [ros_to_hab_xz(float(p[0]), float(p[1])) for p in path_ros if len(p) >= 2]

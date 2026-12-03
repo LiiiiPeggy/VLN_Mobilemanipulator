@@ -1449,3 +1449,11 @@
 **停机**：`mm_large600_budget400_v2_20261202_142956` STOPPED（124/600，MM-SR≈2.4%）。相对 DIAG500：confirm↓、blocked↑；0.25 **不能**单独解释全部回归。结果仅诊断、不混批。
 
 **相关**：`navigation_goal.py`；`execution_collision.py`；`formal600_budget400_v2_STOPPED.json`
+
+## 2026-12-03 — 恢复 path 无硬 yaw + 清理 budget400_v2
+
+**根因**：`goal_type=path` 上 `yaw_required=True` 使 Hybrid 强制终端朝向 → blocked 暴增、过早 planner_stop。
+
+**修复**：参考 yaw 保留、默认不强制；Hybrid 回归 stuck/behind；MM `stop_safe=None` 不默认安全；确认窗按实例重置。删除 v2 运行树，保留最小诊断。启动 v3。
+
+**相关**：`navigation_goal.py`；`reverse_planning.py`；`mm_evaluator.py`；`target_confirm.py`

@@ -1,0 +1,90 @@
+{
+  "step": 275,
+  "score": {
+    "metric_version": "mm_v1",
+    "observation_ok": true,
+    "best_instance": {
+      "semantic_id": 216,
+      "metric_version": "mm_v1",
+      "ok": true,
+      "reason": "ok",
+      "visible_ratio": 0.10888997395833333,
+      "visible_ok": true,
+      "median_distance_m": 0.8940420970541136,
+      "distance_ok": true,
+      "n_mask_px": 33451,
+      "n_valid_depth_px": 33451,
+      "depth_cover": 1.0,
+      "depth_valid_ok": true,
+      "visible_ratio_min": 0.001,
+      "distance_max_m": 1.0
+    },
+    "per_instance": [
+      {
+        "semantic_id": 216,
+        "metric_version": "mm_v1",
+        "ok": true,
+        "reason": "ok",
+        "visible_ratio": 0.10888997395833333,
+        "visible_ok": true,
+        "median_distance_m": 0.8940420970541136,
+        "distance_ok": true,
+        "n_mask_px": 33451,
+        "n_valid_depth_px": 33451,
+        "depth_cover": 1.0,
+        "depth_valid_ok": true,
+        "visible_ratio_min": 0.001,
+        "distance_max_m": 1.0
+      },
+      {
+        "semantic_id": 217,
+        "metric_version": "mm_v1",
+        "ok": false,
+        "reason": "distance_above_threshold",
+        "visible_ratio": 0.015423177083333333,
+        "visible_ok": true,
+        "median_distance_m": 1.990857899929794,
+        "distance_ok": false,
+        "n_mask_px": 4738,
+        "n_valid_depth_px": 4738,
+        "depth_cover": 1.0,
+        "depth_valid_ok": true,
+        "visible_ratio_min": 0.001,
+        "distance_max_m": 1.0
+      },
+      {
+        "semantic_id": 219,
+        "metric_version": "mm_v1",
+        "ok": true,
+        "reason": "ok",
+        "visible_ratio": 0.09782877604166666,
+        "visible_ok": true,
+        "median_distance_m": 0.44421295534841543,
+        "distance_ok": true,
+        "n_mask_px": 30053,
+        "n_valid_depth_px": 30053,
+        "depth_cover": 1.0,
+        "depth_valid_ok": true,
+        "visible_ratio_min": 0.001,
+        "distance_max_m": 1.0
+      },
+      {
+        "semantic_id": 220,
+        "metric_version": "mm_v1",
+        "ok": false,
+        "reason": "distance_above_threshold",
+        "visible_ratio": 0.018004557291666667,
+        "visible_ok": true,
+        "median_distance_m": 1.8742075135187724,
+        "distance_ok": false,
+        "n_mask_px": 5531,
+        "n_valid_depth_px": 5531,
+        "depth_cover": 1.0,
+        "depth_valid_ok": true,
+        "visible_ratio_min": 0.001,
+        "distance_max_m": 1.0
+      }
+    ],
+    "n_visible_instances": 4
+  }
+}

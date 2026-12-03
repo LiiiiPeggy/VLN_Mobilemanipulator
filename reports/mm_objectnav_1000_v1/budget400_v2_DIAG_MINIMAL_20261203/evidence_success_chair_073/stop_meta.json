@@ -1,0 +1,35 @@
+{
+  "step": 275,
+  "termination": "target_confirmed_stop",
+  "online_confirmed": true,
+  "pred_metrics": {
+    "metric_version": "mm_v1",
+    "ok": true,
+    "reason": "ok",
+    "visible_ratio": 0.08125325520833333,
+    "visible_ok": true,
+    "median_distance_m": 0.852751106656352,
+    "distance_ok": true,
+    "n_mask_px": 24961,
+    "n_valid_depth_px": 24961,
+    "depth_cover": 1.0,
+    "depth_valid_ok": true,
+    "visible_ratio_min": 0.001,
+    "distance_max_m": 1.0
+  },
+  "metric_version": "mm_v1",
+  "base": {
+    "x": 4.256567630303767,
+    "y": 0.33954079063653947,
+    "z": 0.8798419843685572,
+    "yaw": -2.1818362110109035
+  },
+  "arm": [
+    0.28770128769163633,
+    0.32950032659274087,
+    -1.832466337936199,
+    -1.6118079407977803,
+    -1.2641182783793934,
+    0.02578155584516297
+  ]
+}

@@ -1,0 +1,301 @@
+{
+  "initial_penetration": true,
+  "contacts": {
+    "wheel_support": 11,
+    "robot_env": 12,
+    "self_collision": 0,
+    "other": 0,
+    "total": 23,
+    "robot_env_links": [
+      "fl_wheel_link",
+      "fr_wheel_link",
+      "rl_wheel_link",
+      "rr_wheel_link"
+    ],
+    "min_robot_env_distance": -0.08723943680524826,
+    "blocking": true,
+    "details": [
+      {
+        "kind": "robot_env",
+        "robot_link": "fr_wheel_link",
+        "other_object_id": 0,
+        "other_object": "stage_static",
+        "vs_stage": true,
+        "position_xyz": [
+          2.11456298828125,
+          -14.936540603637695,
+          1.9669235944747925
+        ],
+        "normal_on_b_xyz": [
+          -0.05568639561533928,
+          0.22267520427703857,
+          -0.9733009338378906
+        ],
+        "normal_y_abs": 0.22267520427703857,
+        "distance": 0.0006565405055880547,
+        "near_floor": true,
+        "upright": false,
+        "shallow": true,
+        "is_wheel": true
+      },
+      {
+        "kind": "wheel_support",
+        "robot_link": "fr_wheel_link",
+        "other_object_id": 0,
+        "other_object": "stage_static",
+        "vs_stage": true,
+        "position_xyz": [
+          2.090986490249634,
+          -14.927934646606445,
+          1.9589437246322632
+        ],
+        "normal_on_b_xyz": [
+          0.5025696754455566,
+          0.5839573740959167,
+          -0.6375088095664978
+        ],
+        "normal_y_abs": 0.5839573740959167,
+        "distance": -0.009874314069747925,
+        "near_floor": true,
+        "upright": true,
+        "shallow": true,
+        "is_wheel": true
+      },
+      {
+        "kind": "robot_env",
+        "robot_link": "fr_wheel_link",
+        "other_object_id": 0,
+        "other_object": "stage_static",
+        "vs_stage": true,
+        "position_xyz": [
+          2.1644487380981445,
+          -14.989845275878906,
+          1.8846409320831299
+        ],
+        "normal_on_b_xyz": [
+          -0.028106892481446266,
+          0.9995061755180359,
+          0.014049346558749676
+        ],
+        "normal_y_abs": 0.9995061755180359,
+        "distance": -0.08723943680524826,
+        "near_floor": true,
+        "upright": true,
+        "shallow": false,
+        "is_wheel": true
+      },
+      {
+        "kind": "wheel_support",
+        "robot_link": "fr_wheel_link",
+        "other_object_id": 0,
+        "other_object": "stage_static",
+        "vs_stage": true,
+        "position_xyz": [
+          2.1612141132354736,
+          -14.929104804992676,
+          1.959760069847107
+        ],
+        "normal_on_b_xyz": [
+          -0.19675388932228088,
+          0.3651396334171295,
+          -0.9099236130714417
+        ],
+        "normal_y_abs": 0.3651396334171295,
+        "distance": 0.0008706958615221083,
+        "near_floor": true,
+        "upright": true,
+        "shallow": true,
+        "is_wheel": true
+      },
+      {
+        "kind": "wheel_support",
+        "robot_link": "fr_wheel_link",
+        "other_object_id": 0,
+        "other_object": "stage_static",
+        "vs_stage": true,
+        "position_xyz": [
+          2.0830440521240234,
+          -14.948701858520508,
+          1.9308414459228516
+        ],
+        "normal_on_b_xyz": [
+          0.7918131351470947,
+          0.5676090717315674,
+          -0.2255035787820816
+        ],
+        "normal_y_abs": 0.5676090717315674,
+        "distance": -0.04847933351993561,
+        "near_floor": true,
+        "upright": true,
+        "shallow": true,
+        "is_wheel": true
+      },
+      {
+        "kind": "wheel_support",
+        "robot_link": "fr_wheel_link",
+        "other_object_id": 0,
+        "other_object": "stage_static",
+        "vs_stage": true,
+        "position_xyz": [
+          2.2000296115875244,
+          -14.940423011779785,
+          1.827364444732666
+        ],
+        "normal_on_b_xyz": [
+          0.16374611854553223,
+          0.3181842267513275,
+          0.9337805509567261
+        ],
+        "normal_y_abs": 0.3181842267513275,
+        "distance": -0.04011211544275284,
+        "near_floor": true,
+        "upright": true,
+        "shallow": true,
+        "is_wheel": true
+      },
+      {
+        "kind": "robot_env",
+        "robot_link": "fr_wheel_link",
+        "other_object_id": 0,
+        "other_object": "stage_static",
+        "vs_stage": true,
+        "position_xyz": [
+          2.1494126319885254,
+          -14.987919807434082,
+          1.914527416229248
+        ],
+        "normal_on_b_xyz": [
+          0.09086775034666061,
+          0.9788200855255127,
+          -0.18345089256763458
+        ],
+        "normal_y_abs": 0.9788200855255127,
+        "distance": -0.08572079986333847,
+        "near_floor": true,
+        "upright": true,
+        "shallow": false,
+        "is_wheel": true
+      },
+      {
+        "kind": "wheel_support",
+        "robot_link": "fl_wheel_link",
+        "other_object_id": 0,
+        "other_object": "stage_static",
+        "vs_stage": true,
+        "position_xyz": [
+          2.0123677253723145,
+          -14.93151569366455,
+          1.5052056312561035
+        ],
+        "normal_on_b_xyz": [
+          -0.6013954281806946,
+          0.36382946372032166,
+          0.7113028764724731
+        ],
+        "normal_y_abs": 0.36382946372032166,
+        "distance": -0.02359383925795555,
+        "near_floor": true,
+        "upright": true,
+        "shallow": true,
+        "is_wheel": true
+      },
+      {
+        "kind": "robot_env",
+        "robot_link": "fl_wheel_link",
+        "other_object_id": 0,
+        "other_object": "stage_static",
+        "vs_stage": true,
+        "position_xyz": [
+          1.941591739654541,
+          -14.959020614624023,
+          1.5202314853668213
+        ],
+        "normal_on_b_xyz": [
+          0.3871937096118927,
+          0.4649074375629425,
+          0.7962047457695007
+        ],
+        "normal_y_abs": 0.4649074375629425,
+        "distance": -0.07283218950033188,
+        "near_floor": true,
+        "upright": true,
+        "shallow": false,
+        "is_wheel": true
+      },
+      {
+        "kind": "robot_env",
+        "robot_link": "fl_wheel_link",
+        "other_object_id": 0,
+        "other_object": "stage_static",
+        "vs_stage": true,
+        "position_xyz": [
+          1.9403685331344604,
+          -14.990882873535156,
+          1.568701982498169
+        ],
+        "normal_on_b_xyz": [
+          0.029811782762408257,
+          0.9993136525154114,
+          0.021989736706018448
+        ],
+        "normal_y_abs": 0.9993136525154114,
+        "distance": -0.08696040511131287,
+        "near_floor": true,
+        "upright": true,
+        "shallow": false,
+        "is_wheel": true
+      },
+      {
+        "kind": "robot_env",
+        "robot_link": "fl_wheel_link",
+        "other_object_id": 0,
+        "other_object": "stage_static",
+        "vs_stage": true,
+        "position_xyz": [
+          1.943697214126587,
+          -14.991018295288086,
+          1.5732574462890625
+        ],
+        "normal_on_b_xyz": [
+          0.0027056767139583826,
+          0.9999864101409912,
+          0.004449091851711273
+        ],
+        "normal_y_abs": 0.9999864101409912,
+        "distance": -0.08721470087766647,
+        "near_floor": true,
+        "upright": true,
+        "shallow": false,
+        "is_wheel": true
+      },
+      {
+        "kind": "wheel_support",
+        "robot_link": "rl_wheel_link",
+        "other_object_id": 0,
+        "other_object": "stage_static",
+        "vs_stage": true,
+        "position_xyz": [
+          1.433885931968689,
+          -14.933724403381348,
+          1.9730002880096436
+        ],
+        "normal_on_b_xyz": [
+          -0.3766400218009949,
+          0.3240141272544861,
+          -0.8678462505340576
+        ],
+        "normal_y_abs": 0.3240141272544861,
+        "distance": -0.00680103013291955,
+        "near_floor": true,
+        "upright": true,
+        "shallow": true,
+        "is_wheel": true
+      }
+    ],
+    "contact_test_raw": true,
+    "note": "contact_test_raw is True whenever any contact exists (incl. wheel support); do NOT treat contact_test_raw==False as clear, or True as blocking."
+  },
+  "executor_version": "kinematic_collision_v1.2.1",
+  "spawn_status": "invalid_initial_penetration",
+  "note": "Initial penetration is reported separately and is NOT a legal motion baseline. Do not enlarge contact tolerance to clear invalid spawns."
+}
