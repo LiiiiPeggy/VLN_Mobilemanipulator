@@ -1484,3 +1484,15 @@
 **结果**：离线 89/97；在线误标 0；位移 0.28→4.90 m；剩余 blocked 主因 base/夹爪真碰撞。可进下一阶段导航修复。
 
 **相关**：`reports/mm_objectnav_1000_v1/wheel_support_v122_offline/REPORT.md`
+
+## 2026-12-05 — 目标误确认 STOP 门控（ObjectMap 对齐）
+
+**模块**：`target_confirm.py` / `apexnav_real_episode.py`
+
+**问题**：Python 2-of-3 用原始 YOLO+SAM 直接 latch STOP，绕过 ObjectMap；fill_086 橱柜边缘误确认。
+
+**修复**：可靠 SEARCH（BEST/OVER_DEPTH/SUSPICIOUS）优先；explore 需 vis≥0.05；贴边残缺 defer；世界系关联。
+
+**结果**：离线正负向通过；在线负向通过；在线正向因未靠近存在验证缺口。
+
+**相关**：`reports/mm_objectnav_1000_v1/target_confirm_gate_v1/REPORT.md`

@@ -44,7 +44,7 @@ from .constants import (
     MODE_KINEMATIC,
     URDF_HABITAT,
 )
-from .coord_habitat_ros import hab_pos_to_ros
+from .coord_habitat_ros import hab_optical_rot_to_ros, hab_pos_to_ros
 from .demo_compose import compose_frame
 from .execution_collision import (
     EXECUTOR_VERSION,
@@ -67,7 +67,11 @@ from .camera_model import pinhole_from_hfov
 from .episode_loader import detect_label_for_category
 from .mm_evaluator import evaluate_episode_mm, score_frame_gt
 from .observation_metrics import METRIC_VERSION as MM_METRIC_VERSION
-from .target_confirm import TargetConfirmTracker
+from .target_confirm import (  # noqa: E402
+    TargetConfirmTracker,
+    mask_bbox_xyxy,
+    world_centroid_from_mask_depth,
+)
 # ################################
 from .ppo_mujoco_raise import (
     LOOK_PITCH_STEP_RAD,
@@ -2313,6 +2317,48 @@ class ApexNavRangerBridge:
                 _h, _w = _depth_hw.shape[:2]
                 K = pinhole_from_hfov(_w, _h, 79.0)
                 try:
+                    # ################################
+                    # VLN adapt: confirm gates on ApexNav EXPL_RESULT + world XY
+                    # identity (ObjectMap SEARCH preferred; no GT). Chair is COCO
+                    # → YOLO primary; detector_source is informational only.
+                    # ################################
+                    _world_c = None
+                    _bbox = None
+                    _primary_mask, _pi, _ = None, None, None
+                    try:
+                        from .observation_metrics import best_primary_mask as _bpm
+
+                        _primary_mask, _pi, _ = _bpm(
+                            list(masks), list(label_list), list(score_list)
+                        )
+                    except Exception:
+                        _primary_mask = None
+                    if _primary_mask is not None:
+                        _bbox = mask_bbox_xyxy(_primary_mask)
+                        try:
+                            _T = self.env.camera_world_matrix()
+                            if hasattr(_T, "rotation"):
+                                _R_hab = np.array(_T.rotation(), dtype=np.float64).reshape(3, 3)
+                                _p_hab = np.array(
+                                    [
+                                        _T.translation.x,
+                                        _T.translation.y,
+                                        _T.translation.z,
+                                    ],
+                                    dtype=np.float64,
+                                )
+                            else:
+                                _M = np.asarray(_T, dtype=np.float64).reshape(4, 4)
+                                _R_hab, _p_hab = _M[:3, :3], _M[:3, 3]
+                            _world_c = world_centroid_from_mask_depth(
+                                _primary_mask,
+                                depth,
+                                intrinsics=K,
+                                camera_R_ros=hab_optical_rot_to_ros(_R_hab),
+                                camera_t_ros=hab_pos_to_ros(_p_hab, floor_y=self.floor_y),
+                            )
+                        except Exception:
+                            _world_c = None
                     conf_out = self._confirm.update(
                         step=step,
                         depth=depth,
@@ -2321,8 +2367,15 @@ class ApexNavRangerBridge:
                         score_list=score_list,
                         intrinsics=K,
                         observation_id=f"step_{step}",
+                        expl_result=self.expl_result,
+                        world_centroid=_world_c,
+                        bbox_xyxy=_bbox,
+                        image_hw=(_h, _w),
+                        detector_source="yolo_or_dino_via_get_object",
+                        detected_class=str(label),
                     )
                     self._last_pred_metrics = conf_out.get("metrics")
+                    self._last_confirm_diag = conf_out.get("diag")
                     if conf_out.get("confirmed") and not self._online_confirmed:
                         self._online_confirmed = True
                         # ################################
@@ -2343,6 +2396,9 @@ class ApexNavRangerBridge:
                                     "step": step,
                                     "metrics": conf_out.get("metrics"),
                                     "n_ok_in_window": conf_out.get("n_ok_in_window"),
+                                    "frame_reason": conf_out.get("frame_reason"),
+                                    "expl_result": self.expl_result,
+                                    "diag": conf_out.get("diag"),
                                 },
                                 indent=2,
                             )

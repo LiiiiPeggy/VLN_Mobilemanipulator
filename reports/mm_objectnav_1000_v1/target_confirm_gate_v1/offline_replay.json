@@ -1,0 +1,347 @@
+{
+  "negative": {
+    "steps_path": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/mm1000_mm_large600_budget400_v3_20261204_021534_large_chair_fill_086/steps.jsonl",
+    "n_detection_frames": 10,
+    "would_confirm": false,
+    "confirm_step": null,
+    "events_tail": [
+      {
+        "step": 7,
+        "expl_result": null,
+        "vis": 0.0015690104166666667,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "distance_above_threshold",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 8,
+        "expl_result": null,
+        "vis": 0.0015690104166666667,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "distance_above_threshold",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 9,
+        "expl_result": null,
+        "vis": 0.0015690104166666667,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "distance_above_threshold",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 10,
+        "expl_result": null,
+        "vis": 0.0015690104166666667,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "distance_above_threshold",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 26,
+        "expl_result": 0,
+        "vis": 0.0021809895833333334,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "distance_above_threshold",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 31,
+        "expl_result": 0,
+        "vis": 0.0015234375,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "distance_above_threshold",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 34,
+        "expl_result": 0,
+        "vis": 0.0015592447916666667,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "distance_above_threshold",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 50,
+        "expl_result": 0,
+        "vis": 0.009150390625,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "incomplete_boundary_observation",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 52,
+        "expl_result": 0,
+        "vis": 0.021044921875,
+        "hist_online_confirmed": true,
+        "frame_ok": false,
+        "frame_reason": "incomplete_boundary_observation",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 53,
+        "expl_result": 0,
+        "vis": 0.021044921875,
+        "hist_online_confirmed": true,
+        "frame_ok": false,
+        "frame_reason": "incomplete_boundary_observation",
+        "confirmed": false,
+        "n_ok": 0
+      }
+    ],
+    "final_snapshot": {
+      "confirmed": false,
+      "n_ok_in_window": 0,
+      "window_len": 3,
+      "last_metrics": {
+        "metric_version": "mm_v1",
+        "ok": true,
+        "reason": "ok",
+        "visible_ratio": 0.0203125,
+        "visible_ok": true,
+        "median_distance_m": 0.6945469458205108,
+        "distance_ok": true,
+        "n_mask_px": 6240,
+        "n_valid_depth_px": 6240,
+        "depth_cover": 1.0,
+        "depth_valid_ok": true,
+        "visible_ratio_min": 0.001,
+        "distance_max_m": 1.0
+      },
+      "last_diag": {
+        "observation_id": "step_53",
+        "timestamp_step": 53,
+        "observation_independent": true,
+        "detector_source": null,
+        "detected_class": "target",
+        "raw_detection_confidence": 0.7,
+        "bbox": [
+          0.0,
+          0.0,
+          12.0,
+          479.0
+        ],
+        "bbox_touches_image_boundary": true,
+        "mask_area_ratio": 0.0203125,
+        "mask_depth_valid_ratio": 1.0,
+        "median_depth": 0.6945469458205108,
+        "world_points_valid": true,
+        "world_centroid": [
+          0.0,
+          0.53,
+          0.4
+        ],
+        "object_cluster_id": null,
+        "associated_class": "target",
+        "fused_class_confidence": null,
+        "expl_result": 0,
+        "apexnav_search_ok": false,
+        "apexnav_gate_reason": "apexnav_not_in_search_and_incomplete",
+        "assoc_mode": "none",
+        "confirmation_count": 0,
+        "confirmation_reason": "incomplete_boundary_observation",
+        "stop_decision": "continue"
+      }
+    }
+  },
+  "positive": {
+    "steps_path": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/mm1000_mm_large600_budget400_v3_20261204_021534_large_chair_083/steps.jsonl",
+    "n_detection_frames": 23,
+    "would_confirm": true,
+    "confirm_step": 142,
+    "events_tail": [
+      {
+        "step": 29,
+        "expl_result": 1,
+        "vis": 0.055634765625,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "distance_above_threshold",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 30,
+        "expl_result": 1,
+        "vis": 0.028610026041666667,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "distance_above_threshold",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 31,
+        "expl_result": 1,
+        "vis": 0.05925130208333333,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "distance_above_threshold",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 33,
+        "expl_result": 1,
+        "vis": 0.032470703125,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "distance_above_threshold",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 34,
+        "expl_result": 1,
+        "vis": 0.0523046875,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "distance_above_threshold",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 81,
+        "expl_result": 0,
+        "vis": 0.00025065104166666665,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "distance_above_threshold",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 93,
+        "expl_result": 3,
+        "vis": 0.047649739583333336,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "distance_above_threshold",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 98,
+        "expl_result": 3,
+        "vis": 0.081787109375,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "distance_above_threshold",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 107,
+        "expl_result": 3,
+        "vis": 0.14094075520833332,
+        "hist_online_confirmed": false,
+        "frame_ok": true,
+        "frame_reason": "ok",
+        "confirmed": false,
+        "n_ok": 1
+      },
+      {
+        "step": 142,
+        "expl_result": 3,
+        "vis": 0.13518229166666668,
+        "hist_online_confirmed": false,
+        "frame_ok": true,
+        "frame_reason": "ok",
+        "confirmed": true,
+        "n_ok": 2
+      },
+      {
+        "step": 144,
+        "expl_result": 3,
+        "vis": 0.125771484375,
+        "hist_online_confirmed": true,
+        "frame_ok": true,
+        "frame_reason": "ok",
+        "confirmed": true,
+        "n_ok": 3
+      },
+      {
+        "step": 145,
+        "expl_result": 3,
+        "vis": 0.125771484375,
+        "hist_online_confirmed": true,
+        "frame_ok": true,
+        "frame_reason": "ok",
+        "confirmed": true,
+        "n_ok": 3
+      }
+    ],
+    "final_snapshot": {
+      "confirmed": true,
+      "n_ok_in_window": 3,
+      "window_len": 3,
+      "last_metrics": {
+        "metric_version": "mm_v1",
+        "ok": true,
+        "reason": "ok",
+        "visible_ratio": 0.12505208333333334,
+        "visible_ok": true,
+        "median_distance_m": 0.7934577821432333,
+        "distance_ok": true,
+        "n_mask_px": 38416,
+        "n_valid_depth_px": 38416,
+        "depth_cover": 1.0,
+        "depth_valid_ok": true,
+        "visible_ratio_min": 0.001,
+        "distance_max_m": 1.0
+      },
+      "last_diag": {
+        "observation_id": "step_145",
+        "timestamp_step": 145,
+        "observation_independent": true,
+        "detector_source": null,
+        "detected_class": "target",
+        "raw_detection_confidence": 0.7,
+        "bbox": [
+          222.0,
+          142.0,
+          417.0,
+          337.0
+        ],
+        "bbox_touches_image_boundary": false,
+        "mask_area_ratio": 0.12505208333333334,
+        "mask_depth_valid_ratio": 1.0,
+        "median_depth": 0.7934577821432333,
+        "world_points_valid": true,
+        "world_centroid": [
+          0.0,
+          1.45,
+          0.4
+        ],
+        "object_cluster_id": null,
+        "associated_class": "target",
+        "fused_class_confidence": null,
+        "expl_result": 3,
+        "apexnav_search_ok": true,
+        "apexnav_gate_reason": "apexnav_reliable_search",
+        "assoc_mode": "world_xy",
+        "confirmation_count": 3,
+        "confirmation_reason": "ok",
+        "stop_decision": "confirm"
+      }
+    }
+  },
+  "acceptance": true
+}
