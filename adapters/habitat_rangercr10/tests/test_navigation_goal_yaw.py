@@ -163,6 +163,50 @@ class TestNavigationGoalYaw(unittest.TestCase):
         # old pending must not be consumed after goal id change
         self.assertNotEqual(d.get("reason"), "hybrid_pending")
 
+    def test_path_behind_alone_does_not_trigger_hybrid(self):
+        # ################################
+        # VLN adapt: path_behind alone must not override ApexNav.
+        # ################################
+        st = rp.ReversePlannerState(mode=rp.MODE_C)
+        segments = {
+            "move_forward": {
+                "delta_final": {"d_forward": 0.25, "d_left": 0.0, "d_yaw": 0.0}
+            },
+            "turn_left": {
+                "delta_final": {"d_forward": 0.0, "d_left": 0.0, "d_yaw": 0.5}
+            },
+            "turn_right": {
+                "delta_final": {"d_forward": 0.0, "d_left": 0.0, "d_yaw": -0.5}
+            },
+            "move_backward": {
+                "delta_final": {"d_forward": -0.25, "d_left": 0.0, "d_yaw": 0.0}
+            },
+        }
+        ng = NavigationGoal(
+            goal_id="g",
+            position_hab=(1.0, 0.0),
+            yaw_hab=0.0,
+            yaw_required=False,
+        )
+        d = rp.scheme_c_decide(
+            state=st,
+            x=0.0,
+            z=0.0,
+            yaw=0.0,
+            requested_action=rp.ACTION_MOVE_FORWARD,
+            path_geom={
+                "path_behind": True,
+                "look_df": -0.5,
+                "goal_hab": (1.0, 0.0),
+                "nav_goal_obj": ng,
+            },
+            segments=segments,
+            occ=None,
+            blocked_turn_streak=0,
+            nav_goal=ng,
+        )
+        self.assertIsNone(d)
+
     def test_blocked_turn_forces_reverse_escape(self):
         # ################################
         # VLN adapt: repeated blocked turns must not keep executing turn-first hybrid.

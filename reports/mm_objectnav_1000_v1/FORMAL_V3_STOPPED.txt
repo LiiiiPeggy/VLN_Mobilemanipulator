@@ -1,0 +1,1 @@
+STOPPED 2026-12-04T18:23:13+08:00 at sofa_fill_098 after summary; do not relaunch

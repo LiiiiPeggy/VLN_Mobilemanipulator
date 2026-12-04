@@ -788,14 +788,19 @@ def scheme_c_decide(
             "pose_errors": pose_err,
         }
 
-    # Hybrid only for stuck / behind / soft post-reverse align — not every path step.
+    # ################################
+    # VLN adapt: Hybrid is escape-only. Do NOT take over on path_behind alone —
+    # that caused ~38% explore-step overrides in budget400_v3 (299 eps) and
+    # starved native ApexNav decideNextAction. Require real turn-block evidence.
+    # ################################
+    path_behind = bool(path_geom.get("path_behind"))
     need = force or (
-        blocked_turn_streak >= 2
-        or bool(path_geom.get("path_behind"))
+        blocked_turn_streak >= 3
+        or (path_behind and blocked_turn_streak >= 2)
         or soft_align
         or (
             requested_action in (ACTION_TURN_LEFT, ACTION_TURN_RIGHT)
-            and blocked_turn_streak >= 1
+            and blocked_turn_streak >= 2
             and (look_df is not None and float(look_df) < 0.1)
         )
     )
@@ -805,7 +810,7 @@ def scheme_c_decide(
     state.n_hybrid_calls += 1
     turn_pen = 0.0
     prefer_rev = False
-    if blocked_turn_streak >= 2 or path_geom.get("path_behind"):
+    if blocked_turn_streak >= 3 or (path_behind and blocked_turn_streak >= 2):
         turn_pen = 1.25 + 0.35 * float(blocked_turn_streak)
         prefer_rev = True
     if soft_align:
@@ -943,6 +948,25 @@ def scheme_c_decide(
 
     acts = [int(a) for a in res["actions"]]
     first = acts[0]
+    # ################################
+    # If Hybrid merely rediscovers the same ApexNav action, do not override —
+    # keep native FSM ownership unless we are seeding a reverse escape.
+    # ################################
+    if (
+        res.get("reason") != "seed_reverse_escape"
+        and int(first) == int(requested_action)
+        and not prefer_rev
+    ):
+        state.pending_hybrid_actions = []
+        state.pending_goal_id = None
+        return {
+            "override_action": None,
+            "accepted": False,
+            "reason": "hybrid_matches_native_keep_apexnav",
+            "planning_time_s": res.get("planning_time_s"),
+            "nav_goal": ng.to_dict() if ng is not None else None,
+            "pose_errors": pose_err,
+        }
     # Do not queue a long hybrid after an escape reverse — replan from new pose.
     if res.get("reason") == "seed_reverse_escape":
         state.pending_hybrid_actions = []
