@@ -111,9 +111,20 @@ C++ `native_plan_diag` 末态抽样：EXPLORATION / SEARCH_* 为主，另有 `NO
 - Hybrid 结果若与 ApexNav 请求动作相同且非脱困，则 **不覆盖**（`hybrid_matches_native_keep_apexnav`）。  
 - **不**自动重启 600 轮。
 
+## 8b. compose「假障碍」与 `high_block_chair_001`（2026-12-04）
+
+| 观感 | 实际含义 |
+|---|---|
+| 主视图黑三角/灰白切面 | Habitat third-person **渲染裁剪伪影**，不进 Bullet / 不单独写占据 |
+| 右下角 minimap 黑格 | 深度投影 **occupied + inflation**；走廊变窄常为膨胀/墙脚，不是主视图伪影本身 |
+
+典型例：`wrong_confirm_chair_fill_086`（误确认 STOP）、`cant_approach_chair_009`（接近失败+高 blocked）、`success_ref_chair_083`（MM 成功，伪影≠失败原因）。
+
+`high_block_chair_001`：净位移 ~0.13 m，blocked 97/103，Hybrid override 74。接触日志中 89 次 `rr_wheel`–`stage_static` 为 near_floor∧upright 但 `distance≈-0.0500..-0.0514`（旧 `SUPPORT_MAX_PENETRATION_M=0.05` → `shallow=False` → 误 `robot_env`）。离线回放：救回 89/97；余 8 步含真实 `base_link` 侧碰。代码已升 **v1.2.2**（阈值 0.06+eps）。
+
 ## 9. 待验证 / 未改
 
 - 非法 spawn 批量复核与补清单。  
 - 错误确认：类别/实例关联与 STOP 证据。  
-- 6–8 案例配对回归（修复后）。  
+- 轮地 v1.2.2 + Hybrid 收紧后重跑含 `large_chair_001` 的小集（diag8 已跑完但未含该 ep / 未含 v1.2.2）。  
 - 原生 `habitat_evaluation.py` 小对照（若环境可起）。

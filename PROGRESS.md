@@ -1,22 +1,18 @@
 # PROGRESS.md — 当前状态
 
-更新时间：2026-12-04（正式 v3 已停；Hybrid 过度接管诊断与收紧）
+更新时间：2026-12-05（chair_001 轮胎误阻塞 v1.2.2 在线验证通过）
 
 ## 已完成
 
-- 正式批 `mm_large600_budget400_v3_20261204_021534` **已安全停止**（299/600，`sofa_fill_098` 断点；锁已释放；不自动重启）。
-- 诊断：`reports/mm_objectnav_1000_v1/budget400_v3_DIAG_20261204/DIAGNOSTIC_REPORT.md`
-  - MM-SR **13/299≈4.35%**；非法初始 76；Hybrid explore 接管 ~38.5%。
-  - 主因：无法接近 / 非法 spawn / 未发现目标；确认 STOP 假阳性偏多。
-- 最小修复：Hybrid **不再**因 `path_behind` 单独接管；streak 阈值提高；与原生同动作则不覆盖。
+- 正式批 `mm_large600_budget400_v3_20261204_021534` **已停**（299/600）；锁释放；不自动重启。
+- Hybrid 收紧（去掉 path_behind 单独触发）已合入；diag8 已跑。
+- **`kinematic_collision_v1.2.2`**：`SUPPORT_MAX_PENETRATION_M=0.06`(+1mm eps)。
+  - 离线：历史 chair_001 **89/97** 假 blocked 复现可救。
+  - 在线单轮：位移 0.28→**4.90 m**；轮胎–地板误 `robot_env` **89→0**；`base_link`/臂仍拒。
+  - 报告：`reports/mm_objectnav_1000_v1/wheel_support_v122_offline/REPORT.md`
 
-## 进行中
+## 进行中 / 下一步
 
-- 固定 6–8 案例回归验证（不启动 600）。
-- 非法 spawn / 错误确认仍为后续项。
-
-## 下一步
-
-- 验证 Hybrid 收紧后 blocked/位移是否改善。
-- 确认导航基本恢复后再安排正式实验。
+- 轮胎 bug **已闭环**；可进入后续导航问题（接近效率、真 base 卡住、错误确认等），**分任务**处理。
+- **不**重启正式 600，直至明确批准。
 - 小物体 400 暂缓。

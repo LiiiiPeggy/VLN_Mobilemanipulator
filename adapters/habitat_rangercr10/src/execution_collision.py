@@ -10,6 +10,8 @@ v1.2: save start / first_blocking / committed contact evidence on reject;
       tighten wheel-support (require upright normal; vs_stage alone is not enough).
 v1.2.1: loosen floor-support normal gate (0.45→0.25) for HM3D mesh noise;
         still reject near-horizontal wall/foot side hits; vs_stage alone ≠ support.
+v1.2.2: wheel–floor SUPPORT_MAX_PENETRATION_M 0.05→0.06 (+eps); fix false
+        robot_env on resting tires (~5.0–5.1 cm) that froze large_chair_001.
 ################################
 """
 
@@ -24,7 +26,7 @@ import numpy as np
 # ################################
 # Executor protocol version (reported in summary / Cursor B handoff).
 # ################################
-EXECUTOR_VERSION = "kinematic_collision_v1.2.1"
+EXECUTOR_VERSION = "kinematic_collision_v1.2.2"
 
 WHEEL_LINK_NAMES = frozenset(
     {"fr_wheel_link", "fl_wheel_link", "rl_wheel_link", "rr_wheel_link"}
@@ -35,7 +37,13 @@ DEFAULT_TRANS_STEP_M = 0.05
 DEFAULT_YAW_STEP_RAD = math.radians(5.0)
 DEFAULT_ARM_SAMPLES = 8
 # Penetration deeper than this on a support contact is still allowed (resting).
-SUPPORT_MAX_PENETRATION_M = 0.05
+# ################################
+# VLN adapt (budget400_v3 / large_chair_001): kinematic wheel snap often rests
+# at contact_distance ≈ -0.0500..-0.0514 m. Hard 0.05 labeled those as
+# robot_env → 97/103 blocked with empty hallway. Allow 6 cm + tiny epsilon.
+# ################################
+SUPPORT_MAX_PENETRATION_M = 0.06
+SUPPORT_PENETRATION_EPS_M = 1e-3
 # Contact height band relative to floor for wheel support (× wheel radius).
 SUPPORT_HEIGHT_BAND_FACTOR = 1.8
 # ################################
@@ -139,7 +147,11 @@ def classify_contacts(env) -> ContactClassCounts:
         is_wheel = name in WHEEL_LINK_NAMES
         near_floor = height_lo <= py <= height_hi
         upright = n_y >= SUPPORT_NORMAL_Y_MIN
-        shallow = dist >= -SUPPORT_MAX_PENETRATION_M
+        # ################################
+        # Shallow = resting tire vs deep shove. Include eps so -0.0500..-0.051
+        # wheel–floor contacts stay support (see SUPPORT_MAX_PENETRATION_M).
+        # ################################
+        shallow = dist >= -(SUPPORT_MAX_PENETRATION_M + SUPPORT_PENETRATION_EPS_M)
         other_id = b if a == rid else a
         vs_stage = int(other_id) in STAGE_OBJECT_IDS
         other_name = _object_label(env, other_id)

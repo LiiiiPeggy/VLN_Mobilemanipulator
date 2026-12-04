@@ -1,0 +1,246 @@
+{
+  "synthetic": {
+    "pass": true,
+    "cases": [
+      {
+        "name": "rr_wheel_floor_5p003cm",
+        "v121": "robot_env",
+        "v122": "wheel_support",
+        "expect_v121": "robot_env",
+        "expect_v122": "wheel_support",
+        "pass": true
+      },
+      {
+        "name": "rr_wheel_floor_5p14cm",
+        "v121": "robot_env",
+        "v122": "wheel_support",
+        "expect_v121": "robot_env",
+        "expect_v122": "wheel_support",
+        "pass": true
+      },
+      {
+        "name": "rr_wheel_wall_side",
+        "v121": "robot_env",
+        "v122": "robot_env",
+        "expect_v121": "robot_env",
+        "expect_v122": "robot_env",
+        "pass": true
+      },
+      {
+        "name": "rr_wheel_furniture_side",
+        "v121": "robot_env",
+        "v122": "robot_env",
+        "expect_v121": "robot_env",
+        "expect_v122": "robot_env",
+        "pass": true
+      },
+      {
+        "name": "base_link_wall",
+        "v121": "robot_env",
+        "v122": "robot_env",
+        "expect_v121": "robot_env",
+        "expect_v122": "robot_env",
+        "pass": true
+      },
+      {
+        "name": "arm_env",
+        "v121": "robot_env",
+        "v122": "robot_env",
+        "expect_v121": "robot_env",
+        "expect_v122": "robot_env",
+        "pass": true
+      },
+      {
+        "name": "rr_wheel_deep_7cm",
+        "v121": "robot_env",
+        "v122": "robot_env",
+        "expect_v121": "robot_env",
+        "expect_v122": "robot_env",
+        "pass": true
+      }
+    ]
+  },
+  "chair_001": {
+    "v1.2.1": {
+      "label": "v1.2.1",
+      "steps_path": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/mm1000_mm_large600_budget400_v3_20261204_021534_large_chair_001/steps.jsonl",
+      "max_pen_m": 0.05,
+      "eps_m": 0.0,
+      "n_steps": 103,
+      "n_blocked_exec_logged": 97,
+      "contact_detail_events": 1207,
+      "logged_kind_counts": {
+        "wheel_support": 1090,
+        "robot_env": 117
+      },
+      "wheel_floor_logged_as_robot_env": 89,
+      "wheel_floor_rescued_to_support": 0,
+      "wheel_floor_still_robot_env": 89,
+      "reclass_robot_env_by_bucket": {
+        "wheel": 89,
+        "base_link": 28
+      },
+      "base_link_robot_env": 28,
+      "arm_or_box_robot_env": 0,
+      "wheel_side_or_nonfloor_robot_env": 0,
+      "prev_blocked_would_still_block": 97,
+      "prev_blocked_would_allow": 0,
+      "blocked_only_false_wheel_est": 0,
+      "blocked_with_remaining_re_est": 97
+    },
+    "v1.2.2": {
+      "label": "v1.2.2",
+      "steps_path": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/mm1000_mm_large600_budget400_v3_20261204_021534_large_chair_001/steps.jsonl",
+      "max_pen_m": 0.06,
+      "eps_m": 0.001,
+      "n_steps": 103,
+      "n_blocked_exec_logged": 97,
+      "contact_detail_events": 1207,
+      "logged_kind_counts": {
+        "wheel_support": 1090,
+        "robot_env": 117
+      },
+      "wheel_floor_logged_as_robot_env": 89,
+      "wheel_floor_rescued_to_support": 89,
+      "wheel_floor_still_robot_env": 0,
+      "reclass_robot_env_by_bucket": {
+        "base_link": 28
+      },
+      "base_link_robot_env": 28,
+      "arm_or_box_robot_env": 0,
+      "wheel_side_or_nonfloor_robot_env": 0,
+      "prev_blocked_would_still_block": 8,
+      "prev_blocked_would_allow": 89,
+      "blocked_only_false_wheel_est": 89,
+      "blocked_with_remaining_re_est": 8
+    },
+    "delta_blocked_steps_allowed": 89,
+    "delta_blocked_steps_still": 8,
+    "historical_claim_89_of_97": {
+      "logged_blocked": 97,
+      "v122_would_allow": 89,
+      "v122_would_still_block": 8
+    }
+  },
+  "extras": [
+    {
+      "path": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/mm1000_mm_large600_budget400_v3_20261204_021534_large_chair_083/steps.jsonl",
+      "v121": {
+        "label": "v1.2.1",
+        "steps_path": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/mm1000_mm_large600_budget400_v3_20261204_021534_large_chair_083/steps.jsonl",
+        "max_pen_m": 0.05,
+        "eps_m": 0.0,
+        "n_steps": 146,
+        "n_blocked_exec_logged": 38,
+        "contact_detail_events": 1334,
+        "logged_kind_counts": {
+          "wheel_support": 1159,
+          "robot_env": 175
+        },
+        "wheel_floor_logged_as_robot_env": 0,
+        "wheel_floor_rescued_to_support": 0,
+        "wheel_floor_still_robot_env": 0,
+        "reclass_robot_env_by_bucket": {
+          "base_link": 163,
+          "arm_or_box": 12
+        },
+        "base_link_robot_env": 163,
+        "arm_or_box_robot_env": 12,
+        "wheel_side_or_nonfloor_robot_env": 0,
+        "prev_blocked_would_still_block": 38,
+        "prev_blocked_would_allow": 0,
+        "blocked_only_false_wheel_est": 0,
+        "blocked_with_remaining_re_est": 38
+      },
+      "v122": {
+        "label": "v1.2.2",
+        "steps_path": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/mm1000_mm_large600_budget400_v3_20261204_021534_large_chair_083/steps.jsonl",
+        "max_pen_m": 0.06,
+        "eps_m": 0.001,
+        "n_steps": 146,
+        "n_blocked_exec_logged": 38,
+        "contact_detail_events": 1334,
+        "logged_kind_counts": {
+          "wheel_support": 1159,
+          "robot_env": 175
+        },
+        "wheel_floor_logged_as_robot_env": 0,
+        "wheel_floor_rescued_to_support": 0,
+        "wheel_floor_still_robot_env": 0,
+        "reclass_robot_env_by_bucket": {
+          "base_link": 163,
+          "arm_or_box": 12
+        },
+        "base_link_robot_env": 163,
+        "arm_or_box_robot_env": 12,
+        "wheel_side_or_nonfloor_robot_env": 0,
+        "prev_blocked_would_still_block": 38,
+        "prev_blocked_would_allow": 0,
+        "blocked_only_false_wheel_est": 0,
+        "blocked_with_remaining_re_est": 38
+      }
+    },
+    {
+      "path": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/mm1000_mm_large600_budget400_v3_20261204_021534_large_chair_009/steps.jsonl",
+      "v121": {
+        "label": "v1.2.1",
+        "steps_path": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/mm1000_mm_large600_budget400_v3_20261204_021534_large_chair_009/steps.jsonl",
+        "max_pen_m": 0.05,
+        "eps_m": 0.0,
+        "n_steps": 184,
+        "n_blocked_exec_logged": 105,
+        "contact_detail_events": 2170,
+        "logged_kind_counts": {
+          "wheel_support": 1883,
+          "robot_env": 287
+        },
+        "wheel_floor_logged_as_robot_env": 0,
+        "wheel_floor_rescued_to_support": 0,
+        "wheel_floor_still_robot_env": 0,
+        "reclass_robot_env_by_bucket": {
+          "base_link": 136,
+          "wheel": 2,
+          "arm_or_box": 145,
+          "other_link": 4
+        },
+        "base_link_robot_env": 136,
+        "arm_or_box_robot_env": 145,
+        "wheel_side_or_nonfloor_robot_env": 2,
+        "prev_blocked_would_still_block": 88,
+        "prev_blocked_would_allow": 17,
+        "blocked_only_false_wheel_est": 17,
+        "blocked_with_remaining_re_est": 88
+      },
+      "v122": {
+        "label": "v1.2.2",
+        "steps_path": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/mm1000_mm_large600_budget400_v3_20261204_021534_large_chair_009/steps.jsonl",
+        "max_pen_m": 0.06,
+        "eps_m": 0.001,
+        "n_steps": 184,
+        "n_blocked_exec_logged": 105,
+        "contact_detail_events": 2170,
+        "logged_kind_counts": {
+          "wheel_support": 1883,
+          "robot_env": 287
+        },
+        "wheel_floor_logged_as_robot_env": 0,
+        "wheel_floor_rescued_to_support": 0,
+        "wheel_floor_still_robot_env": 0,
+        "reclass_robot_env_by_bucket": {
+          "base_link": 136,
+          "wheel": 2,
+          "arm_or_box": 145,
+          "other_link": 4
+        },
+        "base_link_robot_env": 136,
+        "arm_or_box_robot_env": 145,
+        "wheel_side_or_nonfloor_robot_env": 2,
+        "prev_blocked_would_still_block": 88,
+        "prev_blocked_would_allow": 17,
+        "blocked_only_false_wheel_est": 17,
+        "blocked_with_remaining_re_est": 88
+      }
+    }
+  ],
+  "acceptance_offline": true
+}

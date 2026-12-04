@@ -1,0 +1,204 @@
+{
+  "old": {
+    "run_id": "mm1000_mm_large600_budget400_v3_20261204_021534_large_chair_001",
+    "executor_version": "kinematic_collision_v1.2.1",
+    "termination": "planner_stop",
+    "n_steps": 103,
+    "sum_moved_m": 0.2755322110784717,
+    "n_blocked_exec": 97,
+    "reverse_planning": {
+      "mode": "C",
+      "n_reverse_actions": 36,
+      "sum_reverse_m": 10.430040094434645,
+      "n_gear_switches": 4,
+      "n_hybrid_calls": 74,
+      "n_hybrid_fail": 0,
+      "n_path_guided_reverse": 36,
+      "blocked_turn_streak_final": 40,
+      "note": "A=2D A* baseline; B=path-guided PPO reverse; C=PPO-primitive Hybrid A* lattice (not KinoAstar/Reeds-Shepp)"
+    },
+    "mm_eval": {
+      "metric_version": "mm_v1",
+      "mm_success": false,
+      "reason": "no_confirmed_stop",
+      "observation_success": false,
+      "correct_confirmation": null,
+      "auto_stop": false,
+      "obs_at_stop": false,
+      "stop_safe": true
+    },
+    "steps_analysis": {
+      "n_steps": 103,
+      "n_blocked_exec": 97,
+      "blocked_ratio": 0.941747572815534,
+      "action_source": {
+        "apexnav_/habitat/plan_action": 29,
+        "reverse_planning_override": 74
+      },
+      "actions": {
+        "TURN_DOWN": 1,
+        "TURN_LEFT": 23,
+        "TURN_RIGHT": 8,
+        "TURN_UP": 1,
+        "MOVE_BACKWARD": 36,
+        "MOVE_FORWARD": 33,
+        "STOP": 1
+      },
+      "wheel_support_detail_events": 1090,
+      "robot_env_detail_events": 117,
+      "wheel_floor_support_events": 1090,
+      "wheel_floor_false_robot_env": 89,
+      "base_link_robot_env": 28,
+      "arm_or_other_robot_env": 0,
+      "wheel_side_robot_env": 0,
+      "robot_env_links": {
+        "rr_wheel_link": 89,
+        "base_link": 28
+      },
+      "blocked_only_wheel_links": 89,
+      "blocked_with_base_link": 8,
+      "n_hybrid_override_steps": 74,
+      "n_move_backward": 36,
+      "net_xy_m": null,
+      "start_xyz": null,
+      "end_xyz": null
+    }
+  },
+  "new": {
+    "run_id": "mm1000_mm_large_chair001_wheel_v122_20261205_013742_large_chair_001",
+    "executor_version": "kinematic_collision_v1.2.2",
+    "termination": "planner_stop",
+    "n_steps": 215,
+    "sum_moved_m": 4.8987498823712246,
+    "n_blocked_exec": 185,
+    "reverse_planning": {
+      "mode": "C",
+      "n_reverse_actions": 7,
+      "sum_reverse_m": 2.0280633516956237,
+      "n_gear_switches": 12,
+      "n_hybrid_calls": 133,
+      "n_hybrid_fail": 70,
+      "n_path_guided_reverse": 7,
+      "blocked_turn_streak_final": 82,
+      "note": "A=2D A* baseline; B=path-guided PPO reverse; C=PPO-primitive Hybrid A* lattice (not KinoAstar/Reeds-Shepp)"
+    },
+    "mm_eval": {
+      "metric_version": "mm_v1",
+      "mm_success": false,
+      "reason": "no_confirmed_stop",
+      "observation_success": false,
+      "correct_confirmation": null,
+      "auto_stop": false,
+      "obs_at_stop": false,
+      "stop_safe": true
+    },
+    "spawn": {
+      "x": -5.6130499839782715,
+      "z": -3.9247798919677734,
+      "yaw": -2.2791715759144675,
+      "floor_y": 0.02468,
+      "base_y": 0.3340008002245426,
+      "adapted_episode": true,
+      "ok": true,
+      "offset_from_episode_m": 0.40000010803222646,
+      "arm_q_used": [
+        0.2645583850472145,
+        0.3174832537076751,
+        -1.8185084527513258,
+        -1.6109017903815641,
+        -1.286388091422162,
+        0.03989165155717931
+      ],
+      "spawn_source": "navmesh_neighborhood",
+      "initial_penetration": false,
+      "nav_clearance_m": 0.39193060994148254,
+      "contacts": 9,
+      "forced_from": "/workspace/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_adapted/large_chair_001.json",
+      "robot_scale": 0.7,
+      "scale_tag": "scaled_robot_proxy_070",
+      "upright": {
+        "up_dot_hab_y": 1.0,
+        "fwd_xz_norm": 1.000000058820845,
+        "wheel_y_min": 0.11160248517990112,
+        "wheel_y_max": 0.11275751888751984,
+        "wheel_y_spread": 0.0011550337076187134
+      },
+      "wheels": {
+        "fr_wheel_link": 0.11275751888751984,
+        "fl_wheel_link": 0.11160248517990112,
+        "rl_wheel_link": 0.11160248517990112,
+        "rr_wheel_link": 0.11275744438171387
+      }
+    },
+    "steps_analysis": {
+      "n_steps": 215,
+      "n_blocked_exec": 185,
+      "blocked_ratio": 0.8604651162790697,
+      "action_source": {
+        "apexnav_/habitat/plan_action": 174,
+        "reverse_planning_override": 41
+      },
+      "actions": {
+        "TURN_DOWN": 1,
+        "TURN_LEFT": 92,
+        "TURN_RIGHT": 58,
+        "TURN_UP": 1,
+        "MOVE_BACKWARD": 7,
+        "MOVE_FORWARD": 55,
+        "STOP": 1
+      },
+      "wheel_support_detail_events": 2060,
+      "robot_env_detail_events": 477,
+      "wheel_floor_support_events": 2060,
+      "wheel_floor_false_robot_env": 0,
+      "base_link_robot_env": 382,
+      "arm_or_other_robot_env": 92,
+      "wheel_side_robot_env": 3,
+      "robot_env_links": {
+        "cr10_Link6": 7,
+        "gripper_finger2_finger_link": 15,
+        "gripper_finger2_inner_knuckle_link": 13,
+        "base_link": 382,
+        "gripper_finger2_finger_tip_link": 3,
+        "box_link": 30,
+        "d455_link": 9,
+        "rr_wheel_link": 1,
+        "gripper_finger1_finger_tip_link": 15,
+        "rl_wheel_link": 1,
+        "fr_wheel_link": 1
+      },
+      "blocked_only_wheel_links": 3,
+      "blocked_with_base_link": 126,
+      "n_hybrid_override_steps": 41,
+      "n_move_backward": 7,
+      "net_xy_m": null,
+      "start_xyz": null,
+      "end_xyz": null
+    },
+    "process_meta": {
+      "executor_version": "kinematic_collision_v1.2.2",
+      "code_git_sha": null,
+      "force_spawn_json": "/workspace/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_adapted/large_chair_001.json",
+      "look_backend": "ppo_ee_rpy",
+      "exec_backend": "ppo_chassis",
+      "max_steps": 400,
+      "max_explore_actions": 374,
+      "inflation_profile_env": "",
+      "reverse_planning_mode": null
+    }
+  },
+  "delta": {
+    "sum_moved_m": 4.623217671292753,
+    "n_blocked_exec": 88,
+    "blocked_ratio_old": 0.941747572815534,
+    "blocked_ratio_new": 0.8604651162790697,
+    "false_wheel_floor_re_old": 89,
+    "false_wheel_floor_re_new": 0
+  },
+  "acceptance": {
+    "executor_v122_online": true,
+    "false_wheel_floor_gone": true,
+    "moved_much_more": true,
+    "base_still_can_block": true
+  }
+}

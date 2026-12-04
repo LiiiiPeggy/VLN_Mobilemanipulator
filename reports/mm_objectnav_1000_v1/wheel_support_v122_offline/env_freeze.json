@@ -1,0 +1,23 @@
+{
+  "git_sha_worktree_pre_commit": "f6557724bcdce3fb832100ea77c05a6c34ce893f",
+  "branch": "cursor/habitat-rangercr10-scale070",
+  "formal_v3_stopped": true,
+  "sim_lock": "free",
+  "executor_version_code": "kinematic_collision_v1.2.2",
+  "SUPPORT_MAX_PENETRATION_M": 0.06,
+  "SUPPORT_PENETRATION_EPS_M": 0.001,
+  "SUPPORT_NORMAL_Y_MIN": 0.25,
+  "ppo_ckpt": "/home/ubuntu/locomani/LocoManip_Lab/models/ranger_cr10/model_9999.pt",
+  "ppo_ckpt_sha256": "94ffb7af2f9d0d8864920fb2a38f799938f2b7afffe8c7a75a1050057a5d7ce5",
+  "ppo_look_dir": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_look_bundle_model9999",
+  "ppo_chassis_dir": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_chassis_bundle_model9999",
+  "scene": "hm3d_v0.2/val/00873-bxsVRursffK/bxsVRursffK.basis.glb",
+  "episode_id": "2",
+  "force_spawn": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_adapted/large_chair_001.json",
+  "inflation_profile": "inf020_soft030",
+  "reverse_planning_mode": "C",
+  "max_steps": 400,
+  "max_explore_actions": 374,
+  "container": "vln-rangercr10-integrate",
+  "note": "formal600 not relaunched; single-ep only"
+}

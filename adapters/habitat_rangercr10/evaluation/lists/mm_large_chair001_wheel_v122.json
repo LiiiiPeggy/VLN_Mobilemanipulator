@@ -1,0 +1,67 @@
+{
+  "name": "mm_large_chair001_wheel_v122",
+  "description": "Single-ep online verify kinematic_collision_v1.2.2 on high_block large_chair_001; no formal 600.",
+  "episodes": [
+    {
+      "id": "large_chair_001",
+      "episode_id": "2",
+      "scene_id": "hm3d_v0.2/val/00873-bxsVRursffK/bxsVRursffK.basis.glb",
+      "scene_filter": "bxsVRursffK",
+      "object_category": "chair",
+      "category": "chair",
+      "task_group": "large",
+      "dataset_source": "hm3d_objectnav_v2",
+      "start_position": [
+        -5.6130499839782715,
+        0.02468,
+        -3.9247798919677734
+      ],
+      "start_rotation": [
+        0,
+        0.90846,
+        0,
+        -0.41797
+      ],
+      "object_id": 253,
+      "n_view_points": 1298,
+      "random_seed": 20261129,
+      "shortfall_note": null,
+      "original_start_position": [
+        -5.61305,
+        0.02468,
+        -4.32478
+      ],
+      "original_start_rotation": [
+        0,
+        0.90846,
+        0,
+        -0.41797
+      ],
+      "adapted_spawn": {
+        "x": -5.6130499839782715,
+        "z": -3.9247798919677734,
+        "yaw": -2.2791715759144675,
+        "floor_y": 0.02468,
+        "base_y": 0.3340008002245426,
+        "adapted_episode": true,
+        "ok": true,
+        "offset_from_episode_m": 0.40000010803222646,
+        "arm_q_used": [
+          0.2645583850472145,
+          0.3174832537076751,
+          -1.8185084527513258,
+          -1.6109017903815641,
+          -1.286388091422162,
+          0.03989165155717931
+        ],
+        "spawn_source": "navmesh_neighborhood",
+        "initial_penetration": false,
+        "nav_clearance_m": 0.39193060994148254,
+        "contacts": 9
+      },
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_adapted/large_chair_001.json",
+      "validation_status": "habitat_ok",
+      "spawn_source": "navmesh_neighborhood"
+    }
+  ]
+}

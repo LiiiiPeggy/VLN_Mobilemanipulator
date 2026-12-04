@@ -1457,3 +1457,30 @@
 **修复**：参考 yaw 保留、默认不强制；Hybrid 回归 stuck/behind；MM `stop_safe=None` 不默认安全；确认窗按实例重置。删除 v2 运行树，保留最小诊断。启动 v3。
 
 **相关**：`navigation_goal.py`；`reverse_planning.py`；`mm_evaluator.py`；`target_confirm.py`
+
+## 2026-12-04 — budget400_v3 停机诊断；假障碍解读；轮地穿透阈值
+
+**模块**：Hybrid C / 碰撞分类 / STOP 证据观感
+
+**问题**：
+- 正式 v3 Hybrid 接管过高（~38.5%）；MM-SR 4.35%@299。
+- compose 主视图「空地大量黑障碍」；`high_block_chair_001` 几乎不动。
+
+**操作/结论**：
+- Hybrid：去掉 `path_behind` 单独触发；streak≥3 或 (behind∧streak≥2)；同动作不覆盖。diag8（8 ep）已跑完（未含 chair_001）。
+- 主视图黑块 = third-person **渲染伪影**；minimap 黑 = occ+inflation。
+- `large_chair_001`：89/97 blocked 来自 `rr_wheel` 地面接触 `distance≈-0.050~-0.051` 刚过旧 5 cm → 误 `robot_env`。升 **v1.2.2**（`SUPPORT_MAX_PENETRATION_M=0.06`+eps）。未重启 600。
+
+**相关**：`execution_collision.py`；`reverse_planning.py`；`reports/.../budget400_v3_DIAG_20261204/`
+
+## 2026-12-05 — chair_001 轮胎误阻塞 v1.2.2 在线验证
+
+**模块**：`execution_collision` kinematic gate
+
+**问题**：静息轮胎穿透约 5.00–5.14 cm 在 v1.2.1（阈值 5 cm）被标 `robot_env`，chair_001 几乎不动。
+
+**操作**：阈值 0.06+eps；离线回放脚本；单轮在线（同 spawn/场景/PPO/C/inf020）；未启 600。
+
+**结果**：离线 89/97；在线误标 0；位移 0.28→4.90 m；剩余 blocked 主因 base/夹爪真碰撞。可进下一阶段导航修复。
+
+**相关**：`reports/mm_objectnav_1000_v1/wheel_support_v122_offline/REPORT.md`
