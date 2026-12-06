@@ -151,12 +151,27 @@ void ExplorationFSM::FSMCallback(const ros::TimerEvent& e)
         if (fp_->enable_visual_confirm_stop_ && fd_->target_confirmed_) {
           ROS_WARN("[VisualConfirm] target confirmed → FINISH/STOP");
           fd_->reach_confirm_look_count_ = 0;
+          fd_->reach_confirm_anchor_pos_ = Eigen::Vector2d(-1000.0, -1000.0);
           transitState(ROS_STATE::FINISH, "FSM");
         } else if (fd_->final_result_ == FINAL_RESULT::EXPLORE ||
             fd_->final_result_ == FINAL_RESULT::SEARCH_OBJECT) {
           // ################################
           fd_->no_frontier_look_count_ = 0;
-          fd_->reach_confirm_look_count_ = 0;
+          // VLN adapt: keep ReachConfirmLook budget across SEARCH re-plans to the
+          // same stand-off (otherwise count resets to 1 forever and LOOK never
+          // progresses while stuck-escape burns the episode).
+          // ################################
+          {
+            const Eigen::Vector2d& np = expl_manager_->ed_->next_pos_;
+            const bool same_approach =
+                fd_->final_result_ == FINAL_RESULT::SEARCH_OBJECT &&
+                fd_->reach_confirm_look_count_ > 0 &&
+                (np - fd_->reach_confirm_anchor_pos_).norm() < 0.75;
+            if (!same_approach) {
+              fd_->reach_confirm_look_count_ = 0;
+              fd_->reach_confirm_anchor_pos_ = Eigen::Vector2d(-1000.0, -1000.0);
+            }
+          }
           // ################################
           transitState(ROS_STATE::PUB_ACTION, "FSM");
         }
@@ -168,6 +183,8 @@ void ExplorationFSM::FSMCallback(const ros::TimerEvent& e)
                  fd_->final_result_ == FINAL_RESULT::REACH_OBJECT &&
                  !fd_->target_confirmed_) {
           if (fd_->reach_confirm_look_count_ < fp_->reach_confirm_look_max_) {
+            if (fd_->reach_confirm_look_count_ == 0)
+              fd_->reach_confirm_anchor_pos_ = expl_manager_->ed_->next_pos_;
             fd_->reach_confirm_look_count_++;
             const int k = fd_->reach_confirm_look_count_;
             if (k % 3 == 0)
@@ -185,6 +202,7 @@ void ExplorationFSM::FSMCallback(const ros::TimerEvent& e)
             // Give up this approach: clear hold so next plan can leave REACH.
             ROS_WARN("[ReachConfirmLook] exhausted without confirm — resume explore");
             fd_->reach_confirm_look_count_ = 0;
+            fd_->reach_confirm_anchor_pos_ = Eigen::Vector2d(-1000.0, -1000.0);
             fd_->object_hold_miss_count_ = FSMConstants::MAX_OBJECT_HOLD_MISS;
             fd_->last_next_pos_ = Eigen::Vector2d(-100.0, -100.0);
             expl_manager_->ed_->next_pos_ = Eigen::Vector2d(-1000.0, -1000.0);
@@ -309,14 +327,32 @@ int ExplorationFSM::callActionPlanner()
   } else {
     soft_reach_stuck = false;  // LOOK / other: do not treat chassis-XY idle as arrival
   }
+  // ################################
+  // VLN adapt: near stand-off + pose stuck → soft REACH even when last action was
+  // TURN (stuck-escape). chair_083 died at ~0.25 m from next_pos spinning
+  // TURN_RIGHT until MAX_STUCKING_COUNT; camera never entered 1 m.
+  // ################################
+  const double dist_to_next = (current_pos - expl_manager_->ed_->next_pos_).norm();
+  if (!fd_->escape_stucking_flag_ && pose_stuck &&
+      fd_->final_result_ == FINAL_RESULT::SEARCH_OBJECT &&
+      dist_to_next < soft_reach_distance) {
+    soft_reach_stuck = true;
+  }
+  // ################################
   if (!fd_->escape_stucking_flag_ && soft_reach_stuck) {
     if (fd_->final_result_ == FINAL_RESULT::SEARCH_OBJECT &&
-        (current_pos - expl_manager_->ed_->next_pos_).norm() < soft_reach_distance) {
+        dist_to_next < soft_reach_distance) {
       ROS_ERROR(
           "Reach the object successfully!!! (soft_reach dist=%.2fm last_action=%d "
           "any_stuck=%d pose_stuck=%d yaw_stuck=%d dyaw=%.3f)",
-          (current_pos - expl_manager_->ed_->next_pos_).norm(), last_action,
+          dist_to_next, last_action,
           fp_->soft_reach_on_any_stuck_ ? 1 : 0, pose_stuck ? 1 : 0, yaw_stuck ? 1 : 0, dyaw);
+      // ################################
+      // Clear escape so REACH confirm looks are not overridden by stuck turns.
+      // ################################
+      fd_->escape_stucking_flag_ = false;
+      fd_->stucking_action_count_ = 0;
+      // ################################
       final_res = FINAL_RESULT::REACH_OBJECT;
       return final_res;
     }
@@ -518,6 +554,22 @@ int ExplorationFSM::callActionPlanner()
 
   // If stuck for too long globally, terminate episode
   if (fd_->stucking_action_count_ >= FSMConstants::MAX_STUCKING_COUNT) {
+    // ################################
+    // VLN adapt: if we are already at the object stand-off ring, convert to
+    // REACH for visual confirm instead of killing the episode (chair_083).
+    // ################################
+    if (fp_->enable_visual_confirm_stop_ &&
+        (final_res == FINAL_RESULT::SEARCH_OBJECT ||
+            fd_->final_result_ == FINAL_RESULT::SEARCH_OBJECT) &&
+        (current_pos - expl_manager_->ed_->next_pos_).norm() < soft_reach_distance * 2.0) {
+      ROS_WARN("[NearObjectStuck] STUCKING→REACH for visual confirm (dist=%.2fm count=%d)",
+          (current_pos - expl_manager_->ed_->next_pos_).norm(), fd_->stucking_action_count_);
+      fd_->stucking_action_count_ = 0;
+      fd_->escape_stucking_flag_ = false;
+      final_res = FINAL_RESULT::REACH_OBJECT;
+      return final_res;
+    }
+    // ################################
     ROS_ERROR("Stuck for too long, stopping episode.");
     final_res = FINAL_RESULT::STUCKING;
     return final_res;

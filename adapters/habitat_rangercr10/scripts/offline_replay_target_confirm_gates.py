@@ -54,6 +54,13 @@ def replay(steps_path: Path) -> dict:
         # Heuristic: historical wrong edge cases had vis < 0.05; treat as edge.
         edge = vis < 0.05
         m, d, bbox = _synth_mask_depth(vis, dist, edge=edge)
+        # ################################
+        # VLN adapt: hist logs lack /object/reliable_target; use SEARCH fallback
+        # and treat ObjectMap reliable when expl_result in {1,2,3}.
+        # ################################
+        er = s.get("expl_result")
+        om_rel = True if er in (1, 2, 3) else (False if er == 0 else None)
+        wc = [0.0, float(s["step"]) * 0.01, 0.4]
         out = tr.update(
             step=int(s["step"]),
             depth=d,
@@ -61,12 +68,17 @@ def replay(steps_path: Path) -> dict:
             label_list=[0],
             score_list=[0.7],
             observation_id=f"step_{s['step']}",
-            expl_result=s.get("expl_result"),
-            world_centroid=[0.0, float(s["step"]) * 0.01, 0.4],  # stable-ish
+            expl_result=er,
+            world_centroid=wc,
             bbox_xyxy=bbox,
             image_hw=(480, 640),
             detected_class="target",
+            objectmap_reliable=om_rel,
+            object_cluster_id=0 if om_rel else None,
+            fused_class_confidence=0.7 if om_rel else 0.2,
+            object_world_xy=[wc[0], wc[1]] if om_rel else None,
         )
+        # ################################
         events.append(
             {
                 "step": s["step"],

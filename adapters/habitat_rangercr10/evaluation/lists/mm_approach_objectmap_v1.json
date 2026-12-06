@@ -1,0 +1,197 @@
+{
+  "name": "mm_approach_objectmap_v1",
+  "description": "Approach+ObjectMap STOP regression: fill_086, chair_083, chair_009",
+  "episodes": [
+    {
+      "id": "large_chair_fill_086",
+      "episode_id": "0",
+      "scene_id": "hm3d_v0.2/val/00853-5cdEh9F2hJL/5cdEh9F2hJL.basis.glb",
+      "scene_filter": "5cdEh9F2hJL",
+      "object_category": "chair",
+      "category": "chair",
+      "task_group": "large",
+      "dataset_source": "hm3d_objectnav_v2",
+      "start_position": [
+        8.318794250488281,
+        0.04216,
+        -0.8743010759353638
+      ],
+      "start_rotation": [
+        0.0,
+        0.7363677521197365,
+        0.0,
+        0.676581505539522
+      ],
+      "object_id": 165,
+      "n_view_points": 3534,
+      "random_seed": 20261129,
+      "shortfall_note": "navmesh_fill_to_100_per_cat",
+      "original_start_position": [
+        4.279709815979004,
+        0.04216,
+        -2.3493597507476807
+      ],
+      "original_start_rotation": [
+        0,
+        0.92372,
+        0,
+        0.38306
+      ],
+      "adapted_spawn": {
+        "x": 8.318794250488281,
+        "z": -0.8743010759353638,
+        "yaw": 1.655372052576674,
+        "floor_y": 0.04216,
+        "base_y": 0.35148081427216527,
+        "adapted_episode": true,
+        "ok": true,
+        "offset_from_episode_m": 4.300000135259788,
+        "arm_q_used": [
+          0.2645583850472145,
+          0.3174832537076751,
+          -1.8185084527513258,
+          -1.6109017903815641,
+          -1.286388091422162,
+          0.03989165155717931
+        ],
+        "spawn_source": "navmesh_fill_gap",
+        "initial_penetration": false,
+        "nav_clearance_m": 0.4789807200431824,
+        "min_goal_dist_m": null,
+        "donor_id": "large_chair_030",
+        "donor_object_id": 165,
+        "instance_reuse": true
+      },
+      "force_spawn_json": "/workspace/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_final_fill/large_chair_fill_086.json",
+      "validation_status": "habitat_ok",
+      "spawn_source": "navmesh_fill_gap",
+      "fill_meta": {
+        "donor_id": "large_chair_030",
+        "instance_reuse": true,
+        "min_goal_dist_m": null
+      }
+    },
+    {
+      "id": "large_chair_083",
+      "episode_id": "3",
+      "scene_id": "hm3d_v0.2/val/00861-GLAQ4DNUx5U/GLAQ4DNUx5U.basis.glb",
+      "scene_filter": "GLAQ4DNUx5U",
+      "object_category": "chair",
+      "category": "chair",
+      "task_group": "large",
+      "dataset_source": "hm3d_objectnav_v2",
+      "start_position": [
+        -10.6289701461792,
+        1.16613,
+        1.7819600105285645
+      ],
+      "start_rotation": [
+        0,
+        0.51564,
+        0,
+        0.85681
+      ],
+      "object_id": 149,
+      "n_view_points": 4944,
+      "random_seed": 20261129,
+      "shortfall_note": null,
+      "original_start_position": [
+        -10.62897,
+        1.16613,
+        5.28196
+      ],
+      "original_start_rotation": [
+        0,
+        0.51564,
+        0,
+        0.85681
+      ],
+      "adapted_spawn": {
+        "x": -10.6289701461792,
+        "z": 1.7819600105285645,
+        "yaw": 1.083511134867946,
+        "floor_y": 1.16613,
+        "base_y": 1.4754507490062714,
+        "adapted_episode": true,
+        "ok": true,
+        "offset_from_episode_m": 3.4999999894714384,
+        "arm_q_used": [
+          0.2645583850472145,
+          0.3174832537076751,
+          -1.8185084527513258,
+          -1.6109017903815641,
+          -1.286388091422162,
+          0.03989165155717931
+        ],
+        "spawn_source": "navmesh_neighborhood",
+        "initial_penetration": false,
+        "nav_clearance_m": 0.34583204984664917,
+        "contacts": 0
+      },
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_adapted/large_chair_083.json",
+      "validation_status": "habitat_ok",
+      "spawn_source": "navmesh_neighborhood"
+    },
+    {
+      "id": "large_chair_009",
+      "episode_id": "4",
+      "scene_id": "hm3d_v0.2/val/00835-q3zU7Yy5E5s/q3zU7Yy5E5s.basis.glb",
+      "scene_filter": "q3zU7Yy5E5s",
+      "object_category": "chair",
+      "category": "chair",
+      "task_group": "large",
+      "dataset_source": "hm3d_objectnav_v2",
+      "start_position": [
+        -4.940100193023682,
+        2.57066,
+        -2.883769989013672
+      ],
+      "start_rotation": [
+        0,
+        0.96346,
+        0,
+        -0.26785
+      ],
+      "object_id": 118,
+      "n_view_points": 2231,
+      "random_seed": 20261129,
+      "shortfall_note": null,
+      "original_start_position": [
+        -4.9401,
+        2.57066,
+        -3.28377
+      ],
+      "original_start_rotation": [
+        0,
+        0.96346,
+        0,
+        -0.26785
+      ],
+      "adapted_spawn": {
+        "x": -4.940100193023682,
+        "z": -2.883769989013672,
+        "yaw": -2.59927010007151,
+        "floor_y": 2.57066,
+        "base_y": 2.8799807304382328,
+        "adapted_episode": true,
+        "ok": true,
+        "offset_from_episode_m": 0.4000000109863747,
+        "arm_q_used": [
+          0.2645583850472145,
+          0.3174832537076751,
+          -1.8185084527513258,
+          -1.6109017903815641,
+          -1.286388091422162,
+          0.03989165155717931
+        ],
+        "spawn_source": "navmesh_neighborhood",
+        "initial_penetration": false,
+        "nav_clearance_m": 0.5142240524291992,
+        "contacts": 7
+      },
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_adapted/large_chair_009.json",
+      "validation_status": "habitat_ok",
+      "spawn_source": "navmesh_neighborhood"
+    }
+  ]
+}

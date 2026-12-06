@@ -11,6 +11,9 @@
  */
 
 #include <plan_env/object_map2d.h>
+// ################################
+#include <std_msgs/Float32MultiArray.h>
+// ################################
 
 namespace apexnav_planner {
 ObjectMap2D::ObjectMap2D(SDFMap2D* sdf_map, ros::NodeHandle& nh)
@@ -34,6 +37,10 @@ ObjectMap2D::ObjectMap2D(SDFMap2D* sdf_map, ros::NodeHandle& nh)
 
   // Setup ROS communication
   object_cloud_pub_ = nh.advertise<sensor_msgs::PointCloud2>("/object/clouds", 10);
+  // ################################
+  // VLN adapt: [id, conf, obs_n, reliable, avg_x, avg_y, best_label, stamp]
+  // ################################
+  reliable_target_pub_ = nh.advertise<std_msgs::Float32MultiArray>("/object/reliable_target", 10);
 
   // Configure raycasting for spatial queries
   raycaster_.reset(new RayCaster2D);
@@ -203,6 +210,11 @@ int ObjectMap2D::searchSingleObjectCluster(const DetectedObject& detected_object
   updateObjectBestLabel(obj_idx);
   if (is_vis_cloud_)
     publishObjectClouds();
+  // ################################
+  // VLN adapt: publish reliable target even when vis_cloud is off.
+  // ################################
+  publishReliableTarget();
+  // ################################
 
   // Validate successful clustering
   if (obj_idx == -1) {
@@ -638,5 +650,80 @@ bool ObjectMap2D::isConfidenceObject(const ObjectCluster& obj)
     return true;
   return false;
 }
+
+// ################################
+// VLN adapt: best primary-label reliable cluster (same filter as Navigation Mode).
+// ################################
+bool ObjectMap2D::getBestReliableTarget(int& id, double& fused_confidence, int& observation_num,
+    Eigen::Vector2d& average_xy, int& best_label)
+{
+  id = -1;
+  fused_confidence = 0.0;
+  observation_num = 0;
+  average_xy = Eigen::Vector2d(0.0, 0.0);
+  best_label = -1;
+  double best_conf = -1.0;
+  bool found = false;
+  for (const auto& object : objects_) {
+    if (object.best_label_ != 0)
+      continue;
+    if (!isConfidenceObject(object))
+      continue;
+    const double conf = object.confidence_scores_[0];
+    if (!found || conf > best_conf) {
+      found = true;
+      best_conf = conf;
+      id = object.id_;
+      fused_confidence = conf;
+      observation_num = object.observation_nums_[0];
+      average_xy = object.average_;
+      best_label = object.best_label_;
+    }
+  }
+  return found;
+}
+
+void ObjectMap2D::publishReliableTarget()
+{
+  int id = -1;
+  double conf = 0.0;
+  int obs_n = 0;
+  Eigen::Vector2d avg(0.0, 0.0);
+  int best_label = -1;
+  const bool reliable = getBestReliableTarget(id, conf, obs_n, avg, best_label);
+  // ################################
+  // VLN adapt: if no isConfidenceObject yet, still publish top primary-label
+  // cluster so Python logs fused_conf during SEARCH_SUSPICIOUS (not zeros).
+  // ################################
+  if (!reliable) {
+    double best_conf = -1.0;
+    for (const auto& object : objects_) {
+      if (object.best_label_ != 0)
+        continue;
+      const double c = object.confidence_scores_[0];
+      if (c > best_conf) {
+        best_conf = c;
+        id = object.id_;
+        conf = c;
+        obs_n = object.observation_nums_[0];
+        avg = object.average_;
+        best_label = object.best_label_;
+      }
+    }
+  }
+  // ################################
+  std_msgs::Float32MultiArray msg;
+  msg.data.resize(8);
+  msg.data[0] = static_cast<float>(id);
+  msg.data[1] = static_cast<float>(conf);
+  msg.data[2] = static_cast<float>(obs_n);
+  msg.data[3] = reliable ? 1.0f : 0.0f;
+  msg.data[4] = static_cast<float>(avg.x());
+  msg.data[5] = static_cast<float>(avg.y());
+  msg.data[6] = static_cast<float>(best_label);
+  msg.data[7] = static_cast<float>(ros::Time::now().toSec());
+  reliable_target_pub_.publish(msg);
+}
+// ################################
 
 }  // namespace apexnav_planner

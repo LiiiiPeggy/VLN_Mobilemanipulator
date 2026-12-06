@@ -25,7 +25,7 @@ from PIL import Image
 import rospy
 from geometry_msgs.msg import PoseStamped
 from plan_env.msg import MultipleMasksWithConfidence
-from std_msgs.msg import Bool, Float64, Int32, Int32MultiArray
+from std_msgs.msg import Bool, Float32MultiArray, Float64, Int32, Int32MultiArray
 
 from .camera_modes import (
     CAMERA_MODE_FIXED_BASE,
@@ -407,6 +407,17 @@ class ApexNavRangerBridge:
         self.ros_state = ROS_STATE.INIT
         self.final_state = None
         self.expl_result = None
+        # ################################
+        # VLN adapt: latest ObjectMap reliable target (/object/reliable_target).
+        # Layout: [id, conf, obs_n, reliable, avg_x, avg_y, best_label, stamp]
+        # ################################
+        self._objectmap_reliable: Optional[bool] = None
+        self._objectmap_cluster_id: Optional[int] = None
+        self._objectmap_fused_conf: Optional[float] = None
+        self._objectmap_obs_n: Optional[int] = None
+        self._objectmap_world_xy: Optional[List[float]] = None
+        self._objectmap_stamp: Optional[float] = None
+        # ################################
         self.last_action_stamp = 0.0
         self.seen_action_ids = 0
 
@@ -500,10 +511,31 @@ class ApexNavRangerBridge:
         def on_expl(msg):
             self.expl_result = int(msg.data)
 
+        # ################################
+        # VLN adapt: ObjectMap reliable target for STOP (native fusion, not Python).
+        # ################################
+        def on_reliable_target(msg):
+            data = list(msg.data) if msg.data is not None else []
+            if len(data) < 4:
+                return
+            cid = int(round(float(data[0])))
+            self._objectmap_cluster_id = cid if cid >= 0 else None
+            self._objectmap_fused_conf = float(data[1])
+            self._objectmap_obs_n = int(round(float(data[2])))
+            self._objectmap_reliable = bool(float(data[3]) >= 0.5)
+            if len(data) >= 6:
+                self._objectmap_world_xy = [float(data[4]), float(data[5])]
+            if len(data) >= 8:
+                self._objectmap_stamp = float(data[7])
+
+        # ################################
         rospy.Subscriber("/habitat/plan_action", Int32, on_action, queue_size=1, buff_size=2**20)
         rospy.Subscriber("/ros/state", Int32, on_state, queue_size=10)
         rospy.Subscriber("/ros/expl_state", Int32, on_final, queue_size=10)
         rospy.Subscriber("/ros/expl_result", Int32, on_expl, queue_size=10)
+        rospy.Subscriber(
+            "/object/reliable_target", Float32MultiArray, on_reliable_target, queue_size=10
+        )
 
     def _require_planner(self) -> None:
         import subprocess
@@ -2359,6 +2391,9 @@ class ApexNavRangerBridge:
                             )
                         except Exception:
                             _world_c = None
+                    # ################################
+                    # VLN adapt: pass ObjectMap reliable target into confirm.
+                    # ################################
                     conf_out = self._confirm.update(
                         step=step,
                         depth=depth,
@@ -2373,7 +2408,13 @@ class ApexNavRangerBridge:
                         image_hw=(_h, _w),
                         detector_source="yolo_or_dino_via_get_object",
                         detected_class=str(label),
+                        objectmap_reliable=self._objectmap_reliable,
+                        object_cluster_id=self._objectmap_cluster_id,
+                        fused_class_confidence=self._objectmap_fused_conf,
+                        object_world_xy=self._objectmap_world_xy,
+                        objectmap_observation_num=self._objectmap_obs_n,
                     )
+                    # ################################
                     self._last_pred_metrics = conf_out.get("metrics")
                     self._last_confirm_diag = conf_out.get("diag")
                     if conf_out.get("confirmed") and not self._online_confirmed:
@@ -2398,6 +2439,9 @@ class ApexNavRangerBridge:
                                     "n_ok_in_window": conf_out.get("n_ok_in_window"),
                                     "frame_reason": conf_out.get("frame_reason"),
                                     "expl_result": self.expl_result,
+                                    "objectmap_reliable": self._objectmap_reliable,
+                                    "objectmap_cluster_id": self._objectmap_cluster_id,
+                                    "objectmap_fused_conf": self._objectmap_fused_conf,
                                     "diag": conf_out.get("diag"),
                                 },
                                 indent=2,
@@ -2672,6 +2716,16 @@ class ApexNavRangerBridge:
                     # ################################
                     "online_target_confirmed": bool(self._online_confirmed),
                     "pred_observation_metrics": self._last_pred_metrics,
+                    "confirm_diag": getattr(self, "_last_confirm_diag", None),
+                    # ################################
+                    # VLN adapt: ObjectMap reliable target snapshot (STOP alignment).
+                    # ################################
+                    "objectmap_reliable": self._objectmap_reliable,
+                    "objectmap_cluster_id": self._objectmap_cluster_id,
+                    "objectmap_fused_conf": self._objectmap_fused_conf,
+                    "objectmap_obs_n": self._objectmap_obs_n,
+                    "objectmap_world_xy": self._objectmap_world_xy,
+                    # ################################
                     "metric_version": MM_METRIC_VERSION,
                 }
                 self.log.append(rec)

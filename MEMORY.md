@@ -297,7 +297,9 @@ VLN_Mobilemanipulator/
 | 证据 | hy1：hold 8.0 时 keep×26，dtg 0.485→0.167，moved↑；仍无 REACH/STOP（阻断见 soft_reach） |
 | 注意 | 正式套件改用 **MM-SR (`metric_version=mm_v1`)**；旧 `SR_proxy`/VIEW_POINTS 仅历史复现 |
 | Demo 紫 A* / 红目标：`selected_path`（尾点=红目标）；**默认 `PLAN_DIAG_ENABLE=true`**；缺 `native_plan_diag.jsonl` 则无叠加 | `exploration_rangercr10.launch`；`_refresh_astar_plan_ros` |
-| 机载 D455 相对底盘 XY≈0.65 m；正式接近 stand-off = {0.5,0.70,0.85}+`camera_forward_offset_m`(0.65) | `exploration_manager.cpp`；launch `camera_forward_offset_m` |
+| 机载 D455 相对底盘 XY≈0.65 m；正式接近 stand-off 优先 {0.5,0.70,0.85}+`camera_forward_offset_m`(0.65)，失败再试 native 无 offset | `exploration_manager.cpp`；launch `camera_forward_offset_m` |
+| ObjectMap 可靠目标 ROS：`/object/reliable_target`（id/conf/obs/reliable/xy/label/stamp）；STOP 复用融合结果 + EE 几何 2-of-3；空检测不写入确认窗 | `object_map2d.cpp`；`target_confirm.py` |
+| 近 stand-off pose_stuck → soft REACH；同 next_pos 保留 ReachConfirmLook 预算，避免 Stuck 杀局 | `exploration_fsm.cpp` |
 
 ## MM ObjectNav 1000-v1（2026-11-29）
 

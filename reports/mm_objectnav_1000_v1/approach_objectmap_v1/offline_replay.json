@@ -1,0 +1,600 @@
+{
+  "negative": {
+    "steps_path": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/mm1000_mm_large600_budget400_v3_20261204_021534_large_chair_fill_086/steps.jsonl",
+    "n_detection_frames": 10,
+    "would_confirm": false,
+    "confirm_step": null,
+    "events_tail": [
+      {
+        "step": 7,
+        "expl_result": null,
+        "vis": 0.0015690104166666667,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "distance_above_threshold",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 8,
+        "expl_result": null,
+        "vis": 0.0015690104166666667,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "distance_above_threshold",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 9,
+        "expl_result": null,
+        "vis": 0.0015690104166666667,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "distance_above_threshold",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 10,
+        "expl_result": null,
+        "vis": 0.0015690104166666667,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "distance_above_threshold",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 26,
+        "expl_result": 0,
+        "vis": 0.0021809895833333334,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "distance_above_threshold",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 31,
+        "expl_result": 0,
+        "vis": 0.0015234375,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "distance_above_threshold",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 34,
+        "expl_result": 0,
+        "vis": 0.0015592447916666667,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "distance_above_threshold",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 50,
+        "expl_result": 0,
+        "vis": 0.009150390625,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "objectmap_not_reliable",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 52,
+        "expl_result": 0,
+        "vis": 0.021044921875,
+        "hist_online_confirmed": true,
+        "frame_ok": false,
+        "frame_reason": "objectmap_not_reliable",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 53,
+        "expl_result": 0,
+        "vis": 0.021044921875,
+        "hist_online_confirmed": true,
+        "frame_ok": false,
+        "frame_reason": "objectmap_not_reliable",
+        "confirmed": false,
+        "n_ok": 0
+      }
+    ],
+    "final_snapshot": {
+      "confirmed": false,
+      "n_ok_in_window": 0,
+      "window": [
+        {
+          "step": 50,
+          "ok": false,
+          "reason": "objectmap_not_reliable",
+          "assoc_ok": true,
+          "assoc_mode": "none",
+          "observation_id": "step_50",
+          "score": 0.7,
+          "mask_index": 0,
+          "centroid": [
+            2.0,
+            239.5,
+            0.5519692897796631
+          ],
+          "world_centroid": [
+            0.0,
+            0.5,
+            0.4
+          ],
+          "bbox_xyxy": [
+            0.0,
+            0.0,
+            4.0,
+            479.0
+          ],
+          "bbox_touches_image_boundary": true,
+          "expl_result": 0,
+          "apexnav_search_ok": false,
+          "apexnav_gate_reason": "objectmap_not_reliable",
+          "object_cluster_id": null,
+          "fused_class_confidence": 0.2,
+          "reliable_target": false,
+          "detector_source": null,
+          "detected_class": "target",
+          "metrics": {
+            "visible_ratio": 0.0078125,
+            "median_distance_m": 0.7336462732604312,
+            "ok": true
+          }
+        },
+        {
+          "step": 52,
+          "ok": false,
+          "reason": "objectmap_not_reliable",
+          "assoc_ok": true,
+          "assoc_mode": "none",
+          "observation_id": "step_52",
+          "score": 0.7,
+          "mask_index": 0,
+          "centroid": [
+            6.0,
+            239.5,
+            0.5249497294425964
+          ],
+          "world_centroid": [
+            0.0,
+            0.52,
+            0.4
+          ],
+          "bbox_xyxy": [
+            0.0,
+            0.0,
+            12.0,
+            479.0
+          ],
+          "bbox_touches_image_boundary": true,
+          "expl_result": 0,
+          "apexnav_search_ok": false,
+          "apexnav_gate_reason": "objectmap_not_reliable",
+          "object_cluster_id": null,
+          "fused_class_confidence": 0.2,
+          "reliable_target": false,
+          "detector_source": null,
+          "detected_class": "target",
+          "metrics": {
+            "visible_ratio": 0.0203125,
+            "median_distance_m": 0.6945469458205108,
+            "ok": true
+          }
+        },
+        {
+          "step": 53,
+          "ok": false,
+          "reason": "objectmap_not_reliable",
+          "assoc_ok": true,
+          "assoc_mode": "none",
+          "observation_id": "step_53",
+          "score": 0.7,
+          "mask_index": 0,
+          "centroid": [
+            6.0,
+            239.5,
+            0.5249497294425964
+          ],
+          "world_centroid": [
+            0.0,
+            0.53,
+            0.4
+          ],
+          "bbox_xyxy": [
+            0.0,
+            0.0,
+            12.0,
+            479.0
+          ],
+          "bbox_touches_image_boundary": true,
+          "expl_result": 0,
+          "apexnav_search_ok": false,
+          "apexnav_gate_reason": "objectmap_not_reliable",
+          "object_cluster_id": null,
+          "fused_class_confidence": 0.2,
+          "reliable_target": false,
+          "detector_source": null,
+          "detected_class": "target",
+          "metrics": {
+            "visible_ratio": 0.0203125,
+            "median_distance_m": 0.6945469458205108,
+            "ok": true
+          }
+        }
+      ],
+      "last_metrics": {
+        "metric_version": "mm_v1",
+        "ok": true,
+        "reason": "ok",
+        "visible_ratio": 0.0203125,
+        "visible_ok": true,
+        "median_distance_m": 0.6945469458205108,
+        "distance_ok": true,
+        "n_mask_px": 6240,
+        "n_valid_depth_px": 6240,
+        "depth_cover": 1.0,
+        "depth_valid_ok": true,
+        "visible_ratio_min": 0.001,
+        "distance_max_m": 1.0
+      },
+      "last_diag": {
+        "observation_id": "step_53",
+        "timestamp_step": 53,
+        "observation_independent": true,
+        "detector_source": null,
+        "detected_class": "target",
+        "raw_detection_confidence": 0.7,
+        "bbox": [
+          0.0,
+          0.0,
+          12.0,
+          479.0
+        ],
+        "bbox_touches_image_boundary": true,
+        "mask_area_ratio": 0.0203125,
+        "mask_depth_valid_ratio": 1.0,
+        "median_depth": 0.6945469458205108,
+        "world_points_valid": true,
+        "world_centroid": [
+          0.0,
+          0.53,
+          0.4
+        ],
+        "object_cluster_id": null,
+        "associated_class": "target",
+        "fused_class_confidence": 0.2,
+        "reliable_target": false,
+        "objectmap_observation_num": null,
+        "object_world_xy": null,
+        "objectmap_assoc_reason": "skip",
+        "expl_result": 0,
+        "apexnav_search_ok": false,
+        "apexnav_gate_reason": "objectmap_not_reliable",
+        "assoc_mode": "none",
+        "confirmation_count": 0,
+        "confirmation_reason": "objectmap_not_reliable",
+        "stop_decision": "continue"
+      }
+    }
+  },
+  "positive": {
+    "steps_path": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/approach_objectmap_v1/mm1000_mm_approach_083_winfix_20261206_210614_large_chair_083/steps.jsonl",
+    "n_detection_frames": 20,
+    "would_confirm": true,
+    "confirm_step": 78,
+    "events_tail": [
+      {
+        "step": 25,
+        "expl_result": null,
+        "vis": 0.05873697916666667,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "distance_above_threshold",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 27,
+        "expl_result": 1,
+        "vis": 0.08683919270833333,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "distance_above_threshold",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 28,
+        "expl_result": 1,
+        "vis": 0.08683919270833333,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "distance_above_threshold",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 29,
+        "expl_result": 1,
+        "vis": 0.08683919270833333,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "distance_above_threshold",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 30,
+        "expl_result": 1,
+        "vis": 0.055634765625,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "distance_above_threshold",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 31,
+        "expl_result": 1,
+        "vis": 0.028610026041666667,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "distance_above_threshold",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 32,
+        "expl_result": 1,
+        "vis": 0.05925130208333333,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "distance_above_threshold",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 34,
+        "expl_result": 1,
+        "vis": 0.032470703125,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "distance_above_threshold",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 35,
+        "expl_result": 1,
+        "vis": 0.0523046875,
+        "hist_online_confirmed": false,
+        "frame_ok": false,
+        "frame_reason": "distance_above_threshold",
+        "confirmed": false,
+        "n_ok": 0
+      },
+      {
+        "step": 72,
+        "expl_result": 3,
+        "vis": 0.11913411458333334,
+        "hist_online_confirmed": false,
+        "frame_ok": true,
+        "frame_reason": "ok",
+        "confirmed": false,
+        "n_ok": 1
+      },
+      {
+        "step": 78,
+        "expl_result": 3,
+        "vis": 0.24364908854166667,
+        "hist_online_confirmed": true,
+        "frame_ok": true,
+        "frame_reason": "ok",
+        "confirmed": true,
+        "n_ok": 2
+      },
+      {
+        "step": 79,
+        "expl_result": 3,
+        "vis": 0.24364908854166667,
+        "hist_online_confirmed": true,
+        "frame_ok": true,
+        "frame_reason": "ok",
+        "confirmed": true,
+        "n_ok": 3
+      }
+    ],
+    "final_snapshot": {
+      "confirmed": true,
+      "n_ok_in_window": 3,
+      "window": [
+        {
+          "step": 72,
+          "ok": true,
+          "reason": "ok",
+          "assoc_ok": true,
+          "assoc_mode": "none",
+          "observation_id": "step_72",
+          "score": 0.7,
+          "mask_index": 0,
+          "centroid": [
+            319.0,
+            239.0,
+            0.8242380619049072
+          ],
+          "world_centroid": [
+            0.0,
+            0.72,
+            0.4
+          ],
+          "bbox_xyxy": [
+            224.0,
+            144.0,
+            414.0,
+            334.0
+          ],
+          "bbox_touches_image_boundary": false,
+          "expl_result": 3,
+          "apexnav_search_ok": true,
+          "apexnav_gate_reason": "objectmap_reliable",
+          "object_cluster_id": 0,
+          "fused_class_confidence": 0.7,
+          "reliable_target": true,
+          "detector_source": null,
+          "detected_class": "target",
+          "metrics": {
+            "visible_ratio": 0.11875325520833334,
+            "median_distance_m": 0.8399530473174431,
+            "ok": true
+          }
+        },
+        {
+          "step": 78,
+          "ok": true,
+          "reason": "ok",
+          "assoc_ok": true,
+          "assoc_mode": "object_cluster_id",
+          "observation_id": "step_78",
+          "score": 0.7,
+          "mask_index": 0,
+          "centroid": [
+            319.0,
+            239.0,
+            0.5972381234169006
+          ],
+          "world_centroid": [
+            0.0,
+            0.78,
+            0.4
+          ],
+          "bbox_xyxy": [
+            183.0,
+            103.0,
+            455.0,
+            375.0
+          ],
+          "bbox_touches_image_boundary": false,
+          "expl_result": 3,
+          "apexnav_search_ok": true,
+          "apexnav_gate_reason": "objectmap_reliable",
+          "object_cluster_id": 0,
+          "fused_class_confidence": 0.7,
+          "reliable_target": true,
+          "detector_source": null,
+          "detected_class": "target",
+          "metrics": {
+            "visible_ratio": 0.242607421875,
+            "median_distance_m": 0.6203068363232932,
+            "ok": true
+          }
+        },
+        {
+          "step": 79,
+          "ok": true,
+          "reason": "ok",
+          "assoc_ok": true,
+          "assoc_mode": "object_cluster_id",
+          "observation_id": "step_79",
+          "score": 0.7,
+          "mask_index": 0,
+          "centroid": [
+            319.0,
+            239.0,
+            0.5972381234169006
+          ],
+          "world_centroid": [
+            0.0,
+            0.79,
+            0.4
+          ],
+          "bbox_xyxy": [
+            183.0,
+            103.0,
+            455.0,
+            375.0
+          ],
+          "bbox_touches_image_boundary": false,
+          "expl_result": 3,
+          "apexnav_search_ok": true,
+          "apexnav_gate_reason": "objectmap_reliable",
+          "object_cluster_id": 0,
+          "fused_class_confidence": 0.7,
+          "reliable_target": true,
+          "detector_source": null,
+          "detected_class": "target",
+          "metrics": {
+            "visible_ratio": 0.242607421875,
+            "median_distance_m": 0.6203068363232932,
+            "ok": true
+          }
+        }
+      ],
+      "last_metrics": {
+        "metric_version": "mm_v1",
+        "ok": true,
+        "reason": "ok",
+        "visible_ratio": 0.242607421875,
+        "visible_ok": true,
+        "median_distance_m": 0.6203068363232932,
+        "distance_ok": true,
+        "n_mask_px": 74529,
+        "n_valid_depth_px": 74529,
+        "depth_cover": 1.0,
+        "depth_valid_ok": true,
+        "visible_ratio_min": 0.001,
+        "distance_max_m": 1.0
+      },
+      "last_diag": {
+        "observation_id": "step_79",
+        "timestamp_step": 79,
+        "observation_independent": true,
+        "detector_source": null,
+        "detected_class": "target",
+        "raw_detection_confidence": 0.7,
+        "bbox": [
+          183.0,
+          103.0,
+          455.0,
+          375.0
+        ],
+        "bbox_touches_image_boundary": false,
+        "mask_area_ratio": 0.242607421875,
+        "mask_depth_valid_ratio": 1.0,
+        "median_depth": 0.6203068363232932,
+        "world_points_valid": true,
+        "world_centroid": [
+          0.0,
+          0.79,
+          0.4
+        ],
+        "object_cluster_id": 0,
+        "associated_class": "target",
+        "fused_class_confidence": 0.7,
+        "reliable_target": true,
+        "objectmap_observation_num": null,
+        "object_world_xy": [
+          0.0,
+          0.79
+        ],
+        "objectmap_assoc_reason": "matched_objectmap_xy",
+        "expl_result": 3,
+        "apexnav_search_ok": true,
+        "apexnav_gate_reason": "objectmap_reliable",
+        "assoc_mode": "object_cluster_id",
+        "confirmation_count": 3,
+        "confirmation_reason": "ok",
+        "stop_decision": "confirm"
+      }
+    }
+  },
+  "acceptance": true
+}

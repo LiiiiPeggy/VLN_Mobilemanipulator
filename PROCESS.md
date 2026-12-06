@@ -1496,3 +1496,15 @@
 **结果**：离线正负向通过；在线负向通过；在线正向因未靠近存在验证缺口。
 
 **相关**：`reports/mm_objectnav_1000_v1/target_confirm_gate_v1/REPORT.md`
+
+## 2026-12-06 — 接近效率 + ObjectMap 统一 STOP
+
+**模块**：`exploration_fsm.cpp` / `exploration_manager.cpp` / `object_map2d.*` / `target_confirm.py`
+
+**问题**：chair_083 在 0.25 m 处 Stuck 杀局、未进 1 m；STOP 仍靠 5%/贴边启发式而非 ObjectMap。
+
+**修复**：近目标 soft REACH + confirm-look 预算保留；stand-off native 回退；发布 `/object/reliable_target`；删 5%/贴边硬门；空检测不挤占 2-of-3。
+
+**结果**：083 在线 MM 成功（0.60 m@78）；fill 无错误确认；009 仍高 blocked。
+
+**相关**：`reports/mm_objectnav_1000_v1/approach_objectmap_v1/REPORT.md`

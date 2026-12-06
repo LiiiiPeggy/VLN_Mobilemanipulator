@@ -249,6 +249,12 @@ int ExplorationManager::planNextBestPoint(const Vector3d& pos, const double& yaw
   sdf_map_->object_map2d_->getTopConfidenceObjectCloud(object_clouds);
 
   // ==================== Navigation Mode: High-Confidence Objects ====================
+  // ################################
+  // VLN adapt: publish ObjectMap reliable target for Python STOP handshake.
+  // ################################
+  if (sdf_map_->object_map2d_)
+    sdf_map_->object_map2d_->publishReliableTarget();
+  // ################################
   if (!object_clouds.empty()) {
     ROS_WARN("[Navigation Mode] Get object_cloud num = %ld", object_clouds.size());
 
@@ -765,25 +771,29 @@ bool ExplorationManager::searchObjectPath(const Vector3d& start,
     return false;  // Error indicator from findNearestObjectPoint
 
   // ################################
-  // VLN adapt: base stand-offs {0.5,0.70,0.85} + camera_forward_offset so the
-  // optical center (not chassis) approaches the observation envelope.
+  // VLN adapt: prefer cam-aware stand-offs {0.5,0.70,0.85}+camera_forward_offset
+  // so the optical center (not chassis) approaches the observation envelope.
+  // If the inflated ring is unpathable (tight rooms / inflation), fall back to
+  // native ApexNav distances without the isotropic +offset — offset is a forward
+  // mount length, not a guaranteed free radius in every direction.
   // ################################
   const std::vector<double> base_distances = { 0.5, 0.70, 0.85 };
   std::vector<double> distances;
-  distances.reserve(base_distances.size());
+  distances.reserve(base_distances.size() * 2);
   for (double d : base_distances)
     distances.push_back(d + std::max(0.0, camera_forward_offset_m_));
-  const std::vector<std::string> debug_messages = {
-    "I'm going to the object! cam-aware dist[0]!",
-    "I'm going to the object! cam-aware dist[1]!",
-    "I'm going to the object! cam-aware dist[2]!"
-  };
+  for (double d : base_distances)
+    distances.push_back(d);
 
   // Attempt path planning with each safety distance
   for (size_t i = 0; i < distances.size(); ++i) {
+    const bool cam_aware = i < base_distances.size();
+    const std::string dbg = cam_aware ? "I'm going to the object! cam-aware dist!" :
+                                        "I'm going to the object! native-fallback dist!";
     if (trySearchObjectPathWithDistance(start2d, object_pose, distances[i], max_search_time,
-            refined_pos, refined_path, debug_messages[i])) {
-      ROS_WARN("Object approach stand-off=%.2fm (base+cam_off)", distances[i]);
+            refined_pos, refined_path, dbg)) {
+      ROS_WARN("Object approach stand-off=%.2fm (%s)", distances[i],
+          cam_aware ? "base+cam_off" : "native_fallback");
       return true;
     }
   }

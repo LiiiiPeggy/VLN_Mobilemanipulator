@@ -1,0 +1,66 @@
+{
+  "name": "083_retest",
+  "episodes": [
+    {
+      "id": "large_chair_083",
+      "episode_id": "3",
+      "scene_id": "hm3d_v0.2/val/00861-GLAQ4DNUx5U/GLAQ4DNUx5U.basis.glb",
+      "scene_filter": "GLAQ4DNUx5U",
+      "object_category": "chair",
+      "category": "chair",
+      "task_group": "large",
+      "dataset_source": "hm3d_objectnav_v2",
+      "start_position": [
+        -10.6289701461792,
+        1.16613,
+        1.7819600105285645
+      ],
+      "start_rotation": [
+        0,
+        0.51564,
+        0,
+        0.85681
+      ],
+      "object_id": 149,
+      "n_view_points": 4944,
+      "random_seed": 20261129,
+      "shortfall_note": null,
+      "original_start_position": [
+        -10.62897,
+        1.16613,
+        5.28196
+      ],
+      "original_start_rotation": [
+        0,
+        0.51564,
+        0,
+        0.85681
+      ],
+      "adapted_spawn": {
+        "x": -10.6289701461792,
+        "z": 1.7819600105285645,
+        "yaw": 1.083511134867946,
+        "floor_y": 1.16613,
+        "base_y": 1.4754507490062714,
+        "adapted_episode": true,
+        "ok": true,
+        "offset_from_episode_m": 3.4999999894714384,
+        "arm_q_used": [
+          0.2645583850472145,
+          0.3174832537076751,
+          -1.8185084527513258,
+          -1.6109017903815641,
+          -1.286388091422162,
+          0.03989165155717931
+        ],
+        "spawn_source": "navmesh_neighborhood",
+        "initial_penetration": false,
+        "nav_clearance_m": 0.34583204984664917,
+        "contacts": 0
+      },
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_adapted/large_chair_083.json",
+      "validation_status": "habitat_ok",
+      "spawn_source": "navmesh_neighborhood"
+    }
+  ]
+}

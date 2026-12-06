@@ -1,0 +1,13 @@
+{
+  "batch_id": "mm_approach_083_winfix_20261206_210614",
+  "list": "/home/ubuntu/locomani/VLN_Mobilemanipulator/adapters/habitat_rangercr10/evaluation/lists/mm_approach_objectmap_v1_083.json",
+  "eval_suite": "mm_objectnav_1000_v1",
+  "metric_version": "mm_v1",
+  "max_steps": 400,
+  "max_explore_actions": 374,
+  "inflation_profile": "inf020_soft030",
+  "reverse_planning_mode": "C",
+  "n_jobs": 1,
+  "smoke_n": 0,
+  "start_index": 0
+}

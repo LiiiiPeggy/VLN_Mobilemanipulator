@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ################################
-# VLN adapt: target confirm gates (ApexNav SEARCH + boundary + explore completeness)
+# VLN adapt: target confirm gates (ObjectMap reliable + assoc + dedupe)
 # ################################
 """Unit tests — no Habitat/ROS."""
 
@@ -32,14 +32,10 @@ def _depth_const(h, w, z=0.55):
     return np.full((h, w), float(z), dtype=np.float32)
 
 
-def test_fill086_cabinet_edge_no_confirm():
-    """Replay wrong_confirm_chair_fill_086 pattern: explore + tiny edge mask."""
+def test_fill086_cabinet_edge_no_confirm_without_objectmap():
+    """Explore + tiny edge mask + ObjectMap not reliable → no STOP."""
     h, w = 480, 640
     tr = TargetConfirmTracker(window=3, need=2)
-    # Edge strip ~2.1% of frame (≈6465 px)
-    # 6465 / (480*640) ≈ 0.021
-    edge_w = max(1, int(0.021 * h * w / h))  # width of full-height strip
-    # better: height strip on left
     n_pix = int(0.021 * h * w)
     strip_w = max(1, n_pix // h)
     m = _mask_blob(h, w, 0, 0, strip_w, h)
@@ -58,18 +54,49 @@ def test_fill086_cabinet_edge_no_confirm():
             bbox_xyxy=(0, 0, strip_w - 1, h - 1),
             image_hw=(h, w),
             detected_class="chair",
+            objectmap_reliable=False,
+            object_cluster_id=None,
+            fused_class_confidence=0.2,
         )
         assert out["accepted"]
         assert out.get("frame_ok") is False
         assert out["confirmed"] is False
+        assert out["frame_reason"] == "objectmap_not_reliable"
     assert tr.confirmed is False
 
 
-def test_chair083_search_suspicious_confirms():
-    """Large chair under SEARCH_SUSPICIOUS with ~12% mask → 2-of-3 confirm."""
+def test_fill086_objectmap_reliable_but_far_cluster_rejected():
+    """ObjectMap reliable cabinet far from edge detection XY → no STOP."""
     h, w = 480, 640
     tr = TargetConfirmTracker(window=3, need=2)
-    # ~12.5% of frame
+    n_pix = int(0.021 * h * w)
+    strip_w = max(1, n_pix // h)
+    m = _mask_blob(h, w, 0, 0, strip_w, h)
+    d = _depth_const(h, w, 0.52)
+    for step, oid in [(50, "a"), (52, "b")]:
+        out = tr.update(
+            step=step,
+            depth=d,
+            masks=[m],
+            label_list=[0],
+            score_list=[0.69],
+            observation_id=oid,
+            expl_result=1,
+            world_centroid=[8.2, -0.9, 0.5],
+            image_hw=(h, w),
+            objectmap_reliable=True,
+            object_cluster_id=0,
+            fused_class_confidence=0.77,
+            object_world_xy=[0.0, 0.0],  # far from detection
+        )
+        assert out["confirmed"] is False
+        assert out["frame_reason"] == "detection_far_from_objectmap_cluster"
+
+
+def test_chair083_objectmap_reliable_confirms():
+    """Large chair + ObjectMap reliable + matched XY → 2-of-3 confirm."""
+    h, w = 480, 640
+    tr = TargetConfirmTracker(window=3, need=2)
     side = int((0.125 * h * w) ** 0.5)
     m = _mask_blob(h, w, 200, 150, 200 + side, 150 + side)
     d = _depth_const(h, w, 0.78)
@@ -91,18 +118,23 @@ def test_chair083_search_suspicious_confirms():
                 bbox_xyxy=(200, 150, 200 + side, 150 + side),
                 image_hw=(h, w),
                 detected_class="chair",
+                objectmap_reliable=True,
+                object_cluster_id=3,
+                fused_class_confidence=0.72,
+                object_world_xy=[1.02, 2.01],
             )
         )
     assert outs[-1]["confirmed"] is True
-    assert outs[-1]["diag"]["apexnav_search_ok"] is True
+    assert outs[-1]["diag"]["reliable_target"] is True
+    assert outs[-1]["diag"]["object_cluster_id"] == 3
 
 
-def test_explore_complete_observation_still_confirms():
-    """Preserve explore-mode successes with large filled masks (chair_072-like)."""
+def test_search_fallback_without_objectmap_topic():
+    """Missing ObjectMap topic: SEARCH_SUSPICIOUS still allows confirm (fallback)."""
     h, w = 480, 640
     tr = TargetConfirmTracker(window=3, need=2)
-    side = int((0.35 * h * w) ** 0.5)
-    m = _mask_blob(h, w, 100, 80, 100 + side, 80 + side)
+    side = int((0.12 * h * w) ** 0.5)
+    m = _mask_blob(h, w, 180, 140, 180 + side, 140 + side)
     d = _depth_const(h, w, 0.7)
     for step, oid in [(10, "a"), (11, "b")]:
         out = tr.update(
@@ -112,16 +144,43 @@ def test_explore_complete_observation_still_confirms():
             label_list=[0],
             score_list=[0.85],
             observation_id=oid,
-            expl_result=0,
+            expl_result=EXPL_SEARCH_SUSPICIOUS,
             world_centroid=[0.0, 0.0, 0.5],
             image_hw=(h, w),
-            detected_class="chair",
+            objectmap_reliable=None,  # topic not yet seen
         )
     assert out["confirmed"] is True
-    assert out["diag"]["apexnav_gate_reason"] == "explore_complete_observation"
+    assert out["diag"]["apexnav_gate_reason"] == "apexnav_reliable_search_fallback"
 
 
-def test_search_extreme_alone_incomplete_rejected():
+def test_search_suspicious_allows_when_objectmap_unreliable():
+    """chair_083 pattern: SEARCH_SUSPICIOUS + EE near + ObjectMap reliable=false."""
+    h, w = 480, 640
+    tr = TargetConfirmTracker(window=3, need=2)
+    side = int((0.24 * h * w) ** 0.5)
+    m = _mask_blob(h, w, 160, 120, 160 + side, 120 + side)
+    d = _depth_const(h, w, 0.59)
+    for step, oid in [(72, "s72"), (78, "s78")]:
+        out = tr.update(
+            step=step,
+            depth=d,
+            masks=[m],
+            label_list=[0],
+            score_list=[0.8],
+            observation_id=oid,
+            expl_result=EXPL_SEARCH_SUSPICIOUS,
+            world_centroid=[1.0, 2.0, 0.4],
+            image_hw=(h, w),
+            objectmap_reliable=False,
+            fused_class_confidence=0.35,
+            object_cluster_id=2,
+            object_world_xy=[1.05, 2.02],
+        )
+    assert out["confirmed"] is True
+    assert out["diag"]["apexnav_gate_reason"] == "apexnav_search_with_unreliable_objectmap"
+
+
+def test_search_extreme_alone_rejected():
     tr = TargetConfirmTracker(window=3, need=2)
     h, w = 480, 640
     n_pix = int(0.02 * h * w)
@@ -140,8 +199,61 @@ def test_search_extreme_alone_incomplete_rejected():
             world_centroid=[1.0, 1.0, 0.4],
             bbox_xyxy=(0, 0, strip_w - 1, h - 1),
             image_hw=(h, w),
+            objectmap_reliable=None,
         )
         assert out["confirmed"] is False
+
+
+def test_no_detection_does_not_evict_ok_window():
+    """Gaps without detections must not wipe prior oks (2-of-3)."""
+    h, w = 480, 640
+    tr = TargetConfirmTracker(window=3, need=2)
+    side = int((0.2 * h * w) ** 0.5)
+    m = _mask_blob(h, w, 160, 120, 160 + side, 120 + side)
+    d = _depth_const(h, w, 0.7)
+    empty = np.zeros((h, w), dtype=np.uint8)
+    tr.update(
+        step=1,
+        depth=d,
+        masks=[m],
+        label_list=[0],
+        score_list=[0.8],
+        observation_id="d1",
+        expl_result=EXPL_SEARCH_SUSPICIOUS,
+        world_centroid=[1.0, 2.0, 0.4],
+        image_hw=(h, w),
+        objectmap_reliable=True,
+        object_cluster_id=1,
+        object_world_xy=[1.0, 2.0],
+    )
+    for i in range(5):
+        tr.update(
+            step=2 + i,
+            depth=d,
+            masks=[empty],
+            label_list=[],
+            score_list=[],
+            observation_id=f"e{i}",
+            expl_result=EXPL_SEARCH_SUSPICIOUS,
+            image_hw=(h, w),
+            objectmap_reliable=False,
+        )
+    out = tr.update(
+        step=20,
+        depth=d,
+        masks=[m],
+        label_list=[0],
+        score_list=[0.8],
+        observation_id="d2",
+        expl_result=EXPL_SEARCH_SUSPICIOUS,
+        world_centroid=[1.02, 2.01, 0.4],
+        image_hw=(h, w),
+        objectmap_reliable=True,
+        object_cluster_id=1,
+        object_world_xy=[1.0, 2.0],
+    )
+    assert out["confirmed"] is True
+    assert out["n_ok_in_window"] >= 2
 
 
 def test_duplicate_observation_id_ignored():
@@ -159,6 +271,9 @@ def test_duplicate_observation_id_ignored():
         expl_result=EXPL_SEARCH_SUSPICIOUS,
         world_centroid=[0, 0, 0],
         image_hw=(h, w),
+        objectmap_reliable=True,
+        object_cluster_id=1,
+        object_world_xy=[0.0, 0.0],
     )
     b = tr.update(
         step=1,
@@ -170,6 +285,9 @@ def test_duplicate_observation_id_ignored():
         expl_result=EXPL_SEARCH_SUSPICIOUS,
         world_centroid=[0, 0, 0],
         image_hw=(h, w),
+        objectmap_reliable=True,
+        object_cluster_id=1,
+        object_world_xy=[0.0, 0.0],
     )
     assert a["accepted"] is True
     assert b["accepted"] is False
@@ -177,9 +295,12 @@ def test_duplicate_observation_id_ignored():
 
 
 if __name__ == "__main__":
-    test_fill086_cabinet_edge_no_confirm()
-    test_chair083_search_suspicious_confirms()
-    test_explore_complete_observation_still_confirms()
-    test_search_extreme_alone_incomplete_rejected()
+    test_fill086_cabinet_edge_no_confirm_without_objectmap()
+    test_fill086_objectmap_reliable_but_far_cluster_rejected()
+    test_chair083_objectmap_reliable_confirms()
+    test_search_fallback_without_objectmap_topic()
+    test_search_suspicious_allows_when_objectmap_unreliable()
+    test_no_detection_does_not_evict_ok_window()
+    test_search_extreme_alone_rejected()
     test_duplicate_observation_id_ignored()
     print("ok")

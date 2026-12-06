@@ -6,18 +6,17 @@
 Does NOT use Habitat semantic_id / GT.
 
 ################################
-v1 (legacy): 2-of-3 on raw YOLO/DINO+SAM masks with camera-frame association.
-  Problem: ApexNav ObjectMap may still be EXPLORATION (no reliable cluster) while
-  Python latches /habitat/target_confirmed on edge false positives
-  (e.g. large_chair_fill_086 cabinet edge, chair@0.69, vis≈2.1%).
+v3: ApexNav ObjectMap owns semantic reliability / cluster identity.
+  Python only checks that the EE camera still sees that reliable target under
+  MM observation gates (distance ≤1 m, visible ≥0.1%, 2-of-3, observation_id
+  dedupe, world/cluster association).
 
-v2: Keep 2-of-3, but align with ApexNav search modes + world-frame identity:
-  - Prefer EXPL_RESULT in {SEARCH_BEST, OVER_DEPTH, SUSPICIOUS} (ObjectMap path).
-  - SEARCH_EXTREME alone is not enough (low-conf ObjectMap path).
-  - During pure EXPLORATION, only accept geometrically complete observations
-    (higher visible_ratio) so real large chairs can still confirm without SEARCH.
-  - Incomplete image-boundary crops need more evidence (not a hard edge ban).
-  - Associate on world-frame XY when available (same physical instance).
+  Removed as hard STOP rules (were heuristic workarounds, not ObjectMap):
+  - explore-mode fixed 5% visible_ratio gate
+  - incomplete image-boundary hard reject
+
+  Fallback when /object/reliable_target is missing: EXPL_RESULT in
+  {SEARCH_BEST, OVER_DEPTH, SUSPICIOUS} (same ObjectMap path as Navigation Mode).
 ################################
 """
 
@@ -56,12 +55,9 @@ EXPL_SEARCH_EXTREME = 6
 APEXNAV_RELIABLE_SEARCH = frozenset(
     {EXPL_SEARCH_BEST, EXPL_SEARCH_OVER_DEPTH, EXPL_SEARCH_SUSPICIOUS}
 )
-# Explore-mode confirm needs a clearly filled object (not a 2% edge scrap).
-# Does NOT change MM-SR DEFAULT_VISIBLE_RATIO_MIN (still 0.1% for distance/vis ok).
-DEFAULT_EXPLORE_CONFIRM_VISIBLE_MIN = 0.05
-# Boundary-cropped masks below this are "incomplete" even in SEARCH — defer STOP.
-DEFAULT_BOUNDARY_INCOMPLETE_VISIBLE_MIN = 0.05
 DEFAULT_BOUNDARY_MARGIN_PX = 2
+# Cluster / ObjectMap centroid association (world XY).
+DEFAULT_OBJECTMAP_ASSOC_DIST_M = 1.25
 
 
 def mask_bbox_xyxy(mask: np.ndarray) -> Optional[Tuple[int, int, int, int]]:
@@ -136,21 +132,20 @@ class TargetConfirmTracker:
         visible_ratio_min: float = DEFAULT_VISIBLE_RATIO_MIN,
         distance_max_m: float = DEFAULT_DISTANCE_MAX_M,
         assoc_dist_m: float = DEFAULT_ASSOC_DIST_M,
-        explore_confirm_visible_min: float = DEFAULT_EXPLORE_CONFIRM_VISIBLE_MIN,
-        boundary_incomplete_visible_min: float = DEFAULT_BOUNDARY_INCOMPLETE_VISIBLE_MIN,
-        require_apexnav_search: bool = True,
+        objectmap_assoc_dist_m: float = DEFAULT_OBJECTMAP_ASSOC_DIST_M,
+        require_objectmap_reliable: bool = True,
     ) -> None:
         self.window = int(window)
         self.need = int(need)
         self.visible_ratio_min = float(visible_ratio_min)
         self.distance_max_m = float(distance_max_m)
         self.assoc_dist_m = float(assoc_dist_m)
-        self.explore_confirm_visible_min = float(explore_confirm_visible_min)
-        self.boundary_incomplete_visible_min = float(boundary_incomplete_visible_min)
-        self.require_apexnav_search = bool(require_apexnav_search)
+        self.objectmap_assoc_dist_m = float(objectmap_assoc_dist_m)
+        self.require_objectmap_reliable = bool(require_objectmap_reliable)
         self._hist: Deque[Dict[str, Any]] = deque(maxlen=self.window)
         self._last_centroid: Optional[np.ndarray] = None  # camera (u,v,z) fallback
         self._last_world_centroid: Optional[np.ndarray] = None
+        self._last_cluster_id: Optional[int] = None
         self.confirmed = False
         self.last_metrics: Optional[Dict[str, Any]] = None
         self.last_diag: Optional[Dict[str, Any]] = None
@@ -159,6 +154,7 @@ class TargetConfirmTracker:
         self._hist.clear()
         self._last_centroid = None
         self._last_world_centroid = None
+        self._last_cluster_id = None
         self.confirmed = False
         self.last_metrics = None
         self.last_diag = None
@@ -192,6 +188,36 @@ class TargetConfirmTracker:
             return False
         return int(expl_result) in APEXNAV_RELIABLE_SEARCH
 
+    def _objectmap_gate(
+        self,
+        *,
+        objectmap_reliable: Optional[bool],
+        expl_result: Optional[int],
+    ) -> Tuple[bool, str]:
+        """Prefer ObjectMap reliable; ApexNav SEARCH_* still allows (incl. SUSPICIOUS).
+
+        ################################
+        chair_083 online: EE saw chair at 0.59 m under SEARCH_SUSPICIOUS while
+        /object/reliable_target reported reliable=false (no isConfidenceObject
+        cluster). Hard-blocking on False killed the hist-success path. ApexNav
+        intentionally approaches suspicious clusters — Python must still allow
+        EE confirm there; ObjectMap True remains the preferred signal.
+        Explore + ObjectMap False stays blocked (fill_086-class).
+        ################################
+        """
+        if objectmap_reliable is True:
+            return True, "objectmap_reliable"
+        # Navigation Mode / suspicious approach: same ObjectMap-driven SEARCH set.
+        if self._apexnav_search_ok(expl_result):
+            return True, (
+                "apexnav_search_with_unreliable_objectmap"
+                if objectmap_reliable is False
+                else "apexnav_reliable_search_fallback"
+            )
+        if objectmap_reliable is False:
+            return False, "objectmap_not_reliable"
+        return False, "no_objectmap_reliable_or_search"
+
     def update(
         self,
         *,
@@ -208,6 +234,11 @@ class TargetConfirmTracker:
         image_hw: Optional[Sequence[int]] = None,
         detector_source: Optional[str] = None,
         detected_class: Optional[str] = None,
+        objectmap_reliable: Optional[bool] = None,
+        object_cluster_id: Optional[int] = None,
+        fused_class_confidence: Optional[float] = None,
+        object_world_xy: Optional[Sequence[float]] = None,
+        objectmap_observation_num: Optional[int] = None,
     ) -> Dict[str, Any]:
         """Ingest one independent observation. Same observation_id twice is ignored."""
         if observation_id is not None and self._hist:
@@ -222,6 +253,9 @@ class TargetConfirmTracker:
                         "observation_id": observation_id,
                         "observation_independent": False,
                         "stop_decision": "hold_duplicate",
+                        "object_cluster_id": object_cluster_id,
+                        "fused_class_confidence": fused_class_confidence,
+                        "reliable_target": objectmap_reliable,
                     },
                 }
                 self.last_diag = out["diag"]
@@ -229,38 +263,37 @@ class TargetConfirmTracker:
 
         mask, idx, score = best_primary_mask(list(masks), list(label_list), list(score_list))
         if mask is None:
-            entry = {
-                "step": step,
-                "ok": False,
-                "reason": "no_primary_detection",
-                "observation_id": observation_id,
-                "score": None,
-                "centroid": None,
-                "world_centroid": None,
-            }
-            self._hist.append(entry)
-            self.confirmed = False
-            self.last_metrics = None
+            # ################################
+            # VLN adapt: empty frames are NOT independent evidence and must not
+            # evict prior oks from the 2-of-3 window (chair_083: ok@72 then five
+            # no-det frames wiped the window before ok@78 → never reached need=2).
+            # ################################
+            n_ok = sum(1 for h in self._hist if h.get("ok"))
             diag = {
                 "observation_id": observation_id,
-                "observation_independent": True,
+                "observation_independent": False,
                 "detector_source": detector_source,
                 "detected_class": detected_class,
                 "expl_result": expl_result,
                 "apexnav_search_ok": self._apexnav_search_ok(expl_result),
-                "confirmation_count": 0,
+                "object_cluster_id": object_cluster_id,
+                "fused_class_confidence": fused_class_confidence,
+                "reliable_target": objectmap_reliable,
+                "confirmation_count": n_ok,
                 "confirmation_reason": "no_primary_detection",
-                "stop_decision": "no_detection",
+                "stop_decision": "no_detection_hold_window",
             }
             self.last_diag = diag
+            self.last_metrics = None
             return {
                 "accepted": True,
                 "reason": "no_primary_detection",
-                "confirmed": False,
+                "confirmed": self.confirmed,
                 "metrics": None,
-                "n_ok_in_window": sum(1 for h in self._hist if h.get("ok")),
+                "n_ok_in_window": n_ok,
                 "diag": diag,
             }
+            # ################################
 
         metrics = observation_metrics(
             mask,
@@ -283,37 +316,49 @@ class TargetConfirmTracker:
             d_hw = np.asarray(depth)
             image_hw = (int(d_hw.shape[0]), int(d_hw.shape[1]))
         touches_boundary = bbox_touches_image_boundary(bbox_xyxy, image_hw)
-        vis = float(metrics.get("visible_ratio") or 0.0)
-        search_ok = self._apexnav_search_ok(expl_result)
 
         # ################################
-        # Gate A: incomplete boundary crop (cabinet edge / heavy truncation).
-        # Real chairs may sit on the border if they still fill enough of the frame.
+        # Gate: ObjectMap reliable (or SEARCH fallback). No 5% / edge hard reject.
         # ################################
-        incomplete_boundary = bool(
-            touches_boundary and vis < self.boundary_incomplete_visible_min
-        )
+        if self.require_objectmap_reliable:
+            apexnav_gate_ok, apexnav_gate_reason = self._objectmap_gate(
+                objectmap_reliable=objectmap_reliable, expl_result=expl_result
+            )
+        else:
+            apexnav_gate_ok, apexnav_gate_reason = True, "objectmap_gate_disabled"
 
         # ################################
-        # Gate B: ApexNav ObjectMap search vs explore-mode completeness.
+        # Associate current detection to ObjectMap cluster when both have XY.
         # ################################
-        apexnav_gate_ok = True
-        apexnav_gate_reason = "ok"
-        if self.require_apexnav_search:
-            if search_ok:
-                apexnav_gate_ok = True
-                apexnav_gate_reason = "apexnav_reliable_search"
-            elif vis >= self.explore_confirm_visible_min:
-                apexnav_gate_ok = True
-                apexnav_gate_reason = "explore_complete_observation"
+        objectmap_assoc_ok = True
+        objectmap_assoc_reason = "skip"
+        if (
+            apexnav_gate_ok
+            and world_c is not None
+            and object_world_xy is not None
+            and len(object_world_xy) >= 2
+            and objectmap_reliable is True
+        ):
+            dxy = float(
+                np.hypot(
+                    float(world_c[0]) - float(object_world_xy[0]),
+                    float(world_c[1]) - float(object_world_xy[1]),
+                )
+            )
+            if dxy > self.objectmap_assoc_dist_m:
+                objectmap_assoc_ok = False
+                objectmap_assoc_reason = "detection_far_from_objectmap_cluster"
             else:
-                apexnav_gate_ok = False
-                apexnav_gate_reason = "apexnav_not_in_search_and_incomplete"
+                objectmap_assoc_reason = "matched_objectmap_xy"
 
-        # Association: prefer world XY; fall back to camera (u,v,z).
+        # Cross-frame association: prefer cluster_id, then world XY, then camera.
         assoc_ok = True
         assoc_mode = "none"
-        if metrics.get("ok") and world_c is not None and self._last_world_centroid is not None:
+        if object_cluster_id is not None and self._last_cluster_id is not None:
+            assoc_mode = "object_cluster_id"
+            if int(object_cluster_id) != int(self._last_cluster_id):
+                assoc_ok = False
+        elif metrics.get("ok") and world_c is not None and self._last_world_centroid is not None:
             assoc_mode = "world_xy"
             dxy = float(
                 np.hypot(
@@ -344,20 +389,22 @@ class TargetConfirmTracker:
                 self._last_world_centroid = world_c
             if centroid is not None:
                 self._last_centroid = centroid
+            if object_cluster_id is not None:
+                self._last_cluster_id = int(object_cluster_id)
             assoc_ok = True
             assoc_mode = assoc_mode + "_reset"
 
         geom_ok = bool(metrics.get("ok"))
         frame_ok = bool(
-            geom_ok and assoc_ok and apexnav_gate_ok and (not incomplete_boundary)
+            geom_ok and assoc_ok and apexnav_gate_ok and objectmap_assoc_ok
         )
         reason = "ok"
         if not geom_ok:
             reason = str(metrics.get("reason") or "geometry_fail")
-        elif incomplete_boundary:
-            reason = "incomplete_boundary_observation"
         elif not apexnav_gate_ok:
             reason = apexnav_gate_reason
+        elif not objectmap_assoc_ok:
+            reason = objectmap_assoc_reason
         elif not assoc_ok:
             reason = "assoc_fail"
 
@@ -366,6 +413,8 @@ class TargetConfirmTracker:
                 self._last_world_centroid = world_c
             if centroid is not None:
                 self._last_centroid = centroid
+            if object_cluster_id is not None:
+                self._last_cluster_id = int(object_cluster_id)
 
         entry = {
             "step": step,
@@ -380,10 +429,12 @@ class TargetConfirmTracker:
             "world_centroid": world_c.tolist() if world_c is not None else None,
             "bbox_xyxy": [float(x) for x in bbox_xyxy] if bbox_xyxy is not None else None,
             "bbox_touches_image_boundary": bool(touches_boundary),
-            "incomplete_boundary": bool(incomplete_boundary),
             "expl_result": expl_result,
-            "apexnav_search_ok": bool(search_ok),
+            "apexnav_search_ok": bool(self._apexnav_search_ok(expl_result)),
             "apexnav_gate_reason": apexnav_gate_reason,
+            "object_cluster_id": object_cluster_id,
+            "fused_class_confidence": fused_class_confidence,
+            "reliable_target": objectmap_reliable,
             "detector_source": detector_source,
             "detected_class": detected_class,
             "metrics": {
@@ -409,11 +460,19 @@ class TargetConfirmTracker:
             "median_depth": metrics.get("median_distance_m"),
             "world_points_valid": world_c is not None,
             "world_centroid": world_c.tolist() if world_c is not None else None,
-            "object_cluster_id": None,  # ObjectMap id not exposed over ROS; SEARCH proxy used
+            "object_cluster_id": object_cluster_id,
             "associated_class": detected_class,
-            "fused_class_confidence": None,
+            "fused_class_confidence": fused_class_confidence,
+            "reliable_target": objectmap_reliable,
+            "objectmap_observation_num": objectmap_observation_num,
+            "object_world_xy": (
+                [float(object_world_xy[0]), float(object_world_xy[1])]
+                if object_world_xy is not None and len(object_world_xy) >= 2
+                else None
+            ),
+            "objectmap_assoc_reason": objectmap_assoc_reason,
             "expl_result": expl_result,
-            "apexnav_search_ok": bool(search_ok),
+            "apexnav_search_ok": bool(self._apexnav_search_ok(expl_result)),
             "apexnav_gate_reason": apexnav_gate_reason,
             "assoc_mode": assoc_mode,
             "confirmation_count": n_ok,
@@ -437,7 +496,7 @@ class TargetConfirmTracker:
         return {
             "confirmed": self.confirmed,
             "n_ok_in_window": sum(1 for h in self._hist if h.get("ok")),
-            "window_len": len(self._hist),
+            "window": list(self._hist),
             "last_metrics": self.last_metrics,
             "last_diag": self.last_diag,
         }

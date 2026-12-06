@@ -59,6 +59,10 @@ struct FSMData {
     target_confirmed_ = false;
     reach_confirm_look_count_ = 0;
     // ################################
+    // VLN adapt: anchor next_pos while accumulating ReachConfirmLook budget.
+    // ################################
+    reach_confirm_anchor_pos_ = Eigen::Vector2d(-1000.0, -1000.0);
+    // ################################
 
     local_pos_ = Eigen::Vector2d(0, 0);
   }
@@ -106,6 +110,11 @@ struct FSMData {
   // ################################
   bool target_confirmed_;
   int reach_confirm_look_count_;
+  // ################################
+  // VLN adapt: next_pos snapshot when confirm-look budget started (same approach).
+  // ################################
+  Eigen::Vector2d reach_confirm_anchor_pos_;
+  // ################################
 
   Eigen::Vector2d local_pos_;
   LocalTrajectory newest_traj_;  // Store latest planned trajectory

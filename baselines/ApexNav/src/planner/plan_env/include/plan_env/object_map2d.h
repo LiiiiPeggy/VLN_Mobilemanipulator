@@ -126,6 +126,16 @@ public:
   void publishObjectClouds();
   void wrapYaw(double& yaw);
 
+  // ################################
+  // VLN adapt: expose best ObjectMap-reliable primary target for Python STOP.
+  // Returns false when no cluster passes isConfidenceObject() with best_label==0.
+  // Also publishes /object/reliable_target (Float32MultiArray).
+  // ################################
+  bool getBestReliableTarget(int& id, double& fused_confidence, int& observation_num,
+      Eigen::Vector2d& average_xy, int& best_label);
+  void publishReliableTarget();
+  // ################################
+
   pcl::shared_ptr<pcl::PointCloud<pcl::PointXYZ>> all_object_clouds_;
   pcl::shared_ptr<pcl::PointCloud<pcl::PointXYZ>> over_depth_object_cloud_;
 
@@ -164,6 +174,11 @@ private:
 
   // ==================== Data Members ====================
   ros::Publisher object_cloud_pub_;  ///< Publisher for colored object visualization
+  // ################################
+  // VLN adapt: reliable target summary for MM visual STOP (not a second ObjectMap).
+  // ################################
+  ros::Publisher reliable_target_pub_;
+  // ################################
 
   // Object storage and indexing
   vector<int> object_indexs_;      ///< Grid cell to object ID mapping
@@ -429,6 +444,11 @@ inline void ObjectMap2D::publishObjectClouds()
     }
   }
 
+  // ################################
+  // VLN adapt: always refresh reliable-target summary (even if vis cloud empty).
+  // ################################
+  publishReliableTarget();
+  // ################################
   if (combined_colored_cloud->points.empty())
     return;  // No objects to visualize
 
