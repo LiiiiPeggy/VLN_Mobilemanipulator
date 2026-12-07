@@ -35,6 +35,27 @@ DEFAULT_TELEOP_CKPT_SHA256 = (
     "94ffb7af2f9d0d8864920fb2a38f799938f2b7afffe8c7a75a1050057a5d7ce5"
 )
 DEFAULT_TELEOP_CKPT_PARAMS = "models/ranger_cr10/params/agent.yaml"
+# ################################
+# VLN adapt: Stage 4.16 precision home (model_18000). Same 117D/8D/0.25 interface;
+# joint/TCP defaults differ from Stage 4.10d — must not mix with model_9999 bundles.
+# Source: LocoManip models/ranger_cr10/stage416/manifest.json
+# ################################
+DEFAULT_TELEOP_CKPT_STAGE416 = "models/ranger_cr10/stage416/model_18000.pt"
+DEFAULT_TELEOP_CKPT_STAGE416_SHA256 = (
+    "58d468a99a581696e99e3caf02121230148998dfd4bd72ee3f0e3cc2a8883cdc"
+)
+DEFAULT_TELEOP_CKPT_STAGE416_PARAMS = "models/ranger_cr10/stage416/params/agent.yaml"
+ARM_DEFAULT_STAGE416 = (
+    0.813893,
+    0.896194,
+    -2.569049,
+    -1.469314,
+    -0.757107,
+    0.000329,
+)
+TCP_DEFAULT_POS_B_STAGE416 = (0.6998, -0.065, 0.4727)
+TCP_DEFAULT_QUAT_WXYZ_STAGE416 = (0.499873, 0.500027, 0.500173, 0.499927)
+# ################################
 # Historical stage 4.10d raise default (explicit override / replay only).
 DEFAULT_TELEOP_CKPT_LEGACY_STAGE410D = (
     "logs/rsl_rl/ranger_cr10_teleop/2026-11-03_16-30-44_stage410d_ppo/model_5999.pt"
@@ -74,7 +95,10 @@ WHEEL_JOINT_NAMES = ["fr_wheel_joint", "fl_wheel_joint", "rl_wheel_joint", "rr_w
 # Stage 4.10 default: tool along base +X; D455 remounted ON TOP of AG95.
 # LocoManip reports D455 centre ~0.88 m AGL with optical along base +X.
 # ################################
-ARM_DEFAULT = (0.236, 0.086, -2.398, -0.830, -1.335, 0.0)
+ARM_DEFAULT_STAGE410 = (0.236, 0.086, -2.398, -0.830, -1.335, 0.0)
+# Legacy alias: Stage 4.10d home (model_9999). Formal MM now prefers Stage 4.16
+# via PPO_HOME_PROFILE / raise JSON; keep this name for older scripts.
+ARM_DEFAULT = ARM_DEFAULT_STAGE410
 ARM_APEXNAV_INIT = ARM_DEFAULT
 # Pre-4.10 intermediate default (side-mount era); diagnostics only.
 ARM_DEFAULT_410_INTERMEDIATE = (0.511, 0.494, -2.449, -1.186, -1.060, 0.0)
@@ -114,6 +138,41 @@ NUM_ACTIONS = 8
 OBS_HISTORY = 3
 POLICY_HZ = 10.0
 ACTION_SCALE = 0.25
+
+
+def resolve_teleop_home(profile: str | None = None, policy: str | None = None):
+    """Return (arm_default, tcp_pos_b, tcp_quat_wxyz, profile_name) for MuJoCo/Habitat.
+
+    ################################
+    profile: stage410 | stage416 | auto(None)
+    auto: stage416 if policy path contains stage416/model_18000, else stage410.
+    ################################
+    """
+    import os
+
+    p = (profile or os.environ.get("PPO_HOME_PROFILE") or "auto").strip().lower()
+    pol = (policy or os.environ.get("PPO_LOOK_CKPT") or DEFAULT_TELEOP_CKPT or "").replace(
+        "\\", "/"
+    )
+    if p in ("auto", "", "none"):
+        if "stage416" in pol or "model_18000" in pol:
+            p = "stage416"
+        else:
+            p = "stage410"
+    if p in ("stage416", "416", "m18000", "model_18000"):
+        return (
+            ARM_DEFAULT_STAGE416,
+            TCP_DEFAULT_POS_B_STAGE416,
+            TCP_DEFAULT_QUAT_WXYZ_STAGE416,
+            "stage416",
+        )
+    return (
+        ARM_DEFAULT_STAGE410,
+        (0.8998, -0.0999, 0.3727),
+        (0.499873, 0.500027, 0.500173, 0.499927),
+        "stage410",
+    )
+
 
 # Control-mode labels used in reports (do not blur these)
 MODE_KINEMATIC = "kinematic_state_set"

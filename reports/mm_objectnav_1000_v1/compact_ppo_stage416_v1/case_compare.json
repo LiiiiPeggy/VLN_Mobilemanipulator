@@ -1,0 +1,622 @@
+{
+  "primary_batch_id": "mm_compact_ppo416_z030_20261208_012036",
+  "z000_batch_id": "mm_compact_ppo416_v1_20261208_003606",
+  "hybrid_batch_id": "mm_hybrid_block_om_v1e_20261207_233007",
+  "cases": [
+    {
+      "run_id": "mm1000_mm_hybrid_block_om_v1e_20261207_233007_large_chair_fill_086",
+      "mm_success": false,
+      "reason": "no_confirmed_stop",
+      "observation_success": false,
+      "termination": "planner_stop",
+      "n_steps": 121,
+      "path_m": 4.181109593936254,
+      "n_blocked_exec": 82,
+      "blocked_ratio_pct": 67.8,
+      "elapsed_sec": 375.5,
+      "dtg_final": 2.591939623135806,
+      "dtg_min": 2.5799937383191476,
+      "collision_bucket": {
+        "camera": 33,
+        "gripper": 112,
+        "base_link": 10,
+        "arm": 4,
+        "other": 8
+      },
+      "top_links": [
+        [
+          "d455_link",
+          33
+        ],
+        [
+          "gripper_finger2_finger_tip_link",
+          26
+        ],
+        [
+          "gripper_finger2_finger_link",
+          25
+        ],
+        [
+          "gripper_finger1_finger_tip_link",
+          24
+        ],
+        [
+          "gripper_finger2_inner_knuckle_link",
+          23
+        ],
+        [
+          "base_link",
+          10
+        ],
+        [
+          "gripper_base_link",
+          6
+        ],
+        [
+          "gripper_finger2_knuckle_link",
+          6
+        ],
+        [
+          "d435_link",
+          5
+        ],
+        [
+          "cr10_Link2",
+          4
+        ]
+      ],
+      "arm_baseline": [
+        0.2645583850472145,
+        0.3174832537076751,
+        -1.8185084527513258,
+        -1.6109017903815641,
+        -1.286388091422162,
+        0.03989165155717931
+      ],
+      "ppo_look_dir": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_look_bundle_model9999",
+      "ppo_chassis_dir": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_chassis_bundle_model9999",
+      "n_init_lookaround": 26,
+      "entered_search": null,
+      "label": "hybrid_model9999",
+      "case": "fill_086"
+    },
+    {
+      "run_id": "mm1000_mm_compact_ppo416_v1_20261208_003606_large_chair_fill_086",
+      "mm_success": false,
+      "reason": "no_confirmed_stop",
+      "observation_success": false,
+      "termination": "planner_stop",
+      "n_steps": 133,
+      "path_m": 3.8622949718559045,
+      "n_blocked_exec": 93,
+      "blocked_ratio_pct": 69.9,
+      "elapsed_sec": 673.7,
+      "dtg_final": 0.7239143137963385,
+      "dtg_min": 0.7165086166825324,
+      "collision_bucket": {
+        "base_link": 89,
+        "arm": 16,
+        "camera": 3,
+        "gripper": 9
+      },
+      "top_links": [
+        [
+          "base_link",
+          89
+        ],
+        [
+          "box_link",
+          13
+        ],
+        [
+          "d455_link",
+          3
+        ],
+        [
+          "gripper_finger1_finger_link",
+          3
+        ],
+        [
+          "gripper_finger1_finger_tip_link",
+          3
+        ],
+        [
+          "gripper_finger1_inner_knuckle_link",
+          3
+        ],
+        [
+          "cr10_Link2",
+          3
+        ]
+      ],
+      "arm_baseline": [
+        0.15123650216380735,
+        0.4938948730267429,
+        -2.4991422723781045,
+        -1.139595238912193,
+        -1.466723760680537,
+        0.0001253852984473062
+      ],
+      "ppo_look_dir": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_look_bundle_stage416_m18000",
+      "ppo_chassis_dir": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_chassis_bundle_stage416_m18000",
+      "n_init_lookaround": 26,
+      "entered_search": null,
+      "label": "stage416_z000",
+      "case": "fill_086"
+    },
+    {
+      "run_id": "mm1000_mm_compact_ppo416_z030_20261208_012036_large_chair_fill_086",
+      "mm_success": false,
+      "reason": "no_confirmed_stop",
+      "observation_success": false,
+      "termination": "step_budget_exhausted",
+      "n_steps": 400,
+      "path_m": 4.3776269562553125,
+      "n_blocked_exec": 351,
+      "blocked_ratio_pct": 87.8,
+      "elapsed_sec": 1361.1,
+      "dtg_final": 0.9392550519964494,
+      "dtg_min": 0.9277356869368611,
+      "collision_bucket": {
+        "camera": 6,
+        "gripper": 7,
+        "base_link": 351,
+        "arm": 93
+      },
+      "top_links": [
+        [
+          "base_link",
+          349
+        ],
+        [
+          "box_link",
+          89
+        ],
+        [
+          "d455_link",
+          6
+        ],
+        [
+          "gripper_finger1_finger_tip_link",
+          4
+        ],
+        [
+          "cr10_Link2",
+          4
+        ],
+        [
+          "gripper_finger1_finger_link",
+          3
+        ],
+        [
+          "fr_wheel_link",
+          2
+        ]
+      ],
+      "arm_baseline": [
+        0.11299133284770226,
+        0.5839518817836991,
+        -1.951606706508803,
+        -1.777112081167631,
+        -1.5528778184957106,
+        0.008087597554592972
+      ],
+      "ppo_look_dir": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_look_bundle_stage416_m18000_z030",
+      "ppo_chassis_dir": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_chassis_bundle_stage416_m18000_z030",
+      "n_init_lookaround": 26,
+      "entered_search": null,
+      "label": "stage416_z030",
+      "case": "fill_086"
+    },
+    {
+      "run_id": "mm1000_mm_hybrid_block_om_v1e_20261207_233007_large_chair_083",
+      "mm_success": true,
+      "reason": "success",
+      "observation_success": true,
+      "termination": "target_confirmed_stop",
+      "n_steps": 89,
+      "path_m": 3.548876541637356,
+      "n_blocked_exec": 56,
+      "blocked_ratio_pct": 62.9,
+      "elapsed_sec": 269.6,
+      "dtg_final": 0.8698373629362067,
+      "dtg_min": 0.8698373629362067,
+      "collision_bucket": {
+        "base_link": 58,
+        "arm": 4
+      },
+      "top_links": [
+        [
+          "base_link",
+          56
+        ],
+        [
+          "box_link",
+          4
+        ],
+        [
+          "fr_steering_link",
+          2
+        ]
+      ],
+      "arm_baseline": [
+        0.2645583850472145,
+        0.3174832537076751,
+        -1.8185084527513258,
+        -1.6109017903815641,
+        -1.286388091422162,
+        0.03989165155717931
+      ],
+      "ppo_look_dir": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_look_bundle_model9999",
+      "ppo_chassis_dir": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_chassis_bundle_model9999",
+      "n_init_lookaround": 26,
+      "entered_search": null,
+      "label": "hybrid_model9999",
+      "case": "chair_083"
+    },
+    {
+      "run_id": "mm1000_mm_compact_ppo416_v1_20261208_003606_large_chair_083",
+      "mm_success": false,
+      "reason": "observed_but_no_confirmed_stop",
+      "observation_success": true,
+      "termination": "planner_stop",
+      "n_steps": 255,
+      "path_m": 6.568771110849228,
+      "n_blocked_exec": 219,
+      "blocked_ratio_pct": 85.9,
+      "elapsed_sec": 813.2,
+      "dtg_final": 0.8524712462627546,
+      "dtg_min": 0.6607737867191036,
+      "collision_bucket": {
+        "base_link": 221,
+        "gripper": 1
+      },
+      "top_links": [
+        [
+          "base_link",
+          218
+        ],
+        [
+          "fl_wheel_link",
+          2
+        ],
+        [
+          "gripper_finger2_finger_tip_link",
+          1
+        ],
+        [
+          "rl_wheel_link",
+          1
+        ]
+      ],
+      "arm_baseline": [
+        0.15123650216380735,
+        0.4938948730267429,
+        -2.4991422723781045,
+        -1.139595238912193,
+        -1.466723760680537,
+        0.0001253852984473062
+      ],
+      "ppo_look_dir": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_look_bundle_stage416_m18000",
+      "ppo_chassis_dir": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_chassis_bundle_stage416_m18000",
+      "n_init_lookaround": 26,
+      "entered_search": null,
+      "label": "stage416_z000",
+      "case": "chair_083"
+    },
+    {
+      "run_id": "mm1000_mm_compact_ppo416_z030_20261208_012036_large_chair_083",
+      "mm_success": true,
+      "reason": "success",
+      "observation_success": true,
+      "termination": "target_confirmed_stop",
+      "n_steps": 243,
+      "path_m": 11.280758736812553,
+      "n_blocked_exec": 151,
+      "blocked_ratio_pct": 62.1,
+      "elapsed_sec": 610.6,
+      "dtg_final": 0.9026359121001845,
+      "dtg_min": 0.8875583787840076,
+      "collision_bucket": {
+        "base_link": 144,
+        "arm": 7,
+        "camera": 7,
+        "gripper": 9
+      },
+      "top_links": [
+        [
+          "base_link",
+          144
+        ],
+        [
+          "box_link",
+          7
+        ],
+        [
+          "d455_link",
+          7
+        ],
+        [
+          "gripper_finger1_finger_tip_link",
+          5
+        ],
+        [
+          "gripper_finger1_finger_link",
+          2
+        ],
+        [
+          "gripper_finger1_inner_knuckle_link",
+          2
+        ]
+      ],
+      "arm_baseline": [
+        0.11299133284770226,
+        0.5839518817836991,
+        -1.951606706508803,
+        -1.777112081167631,
+        -1.5528778184957106,
+        0.008087597554592972
+      ],
+      "ppo_look_dir": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_look_bundle_stage416_m18000_z030",
+      "ppo_chassis_dir": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_chassis_bundle_stage416_m18000_z030",
+      "n_init_lookaround": 26,
+      "entered_search": null,
+      "label": "stage416_z030",
+      "case": "chair_083"
+    },
+    {
+      "run_id": "mm1000_mm_hybrid_block_om_v1e_20261207_233007_large_chair_009",
+      "mm_success": false,
+      "reason": "no_confirmed_stop",
+      "observation_success": false,
+      "termination": "planner_stop",
+      "n_steps": 168,
+      "path_m": 5.4907585868689734,
+      "n_blocked_exec": 125,
+      "blocked_ratio_pct": 74.4,
+      "elapsed_sec": 502.2,
+      "dtg_final": 1.5858054712949097,
+      "dtg_min": 1.5607399168744172,
+      "collision_bucket": {
+        "gripper": 79,
+        "base_link": 83,
+        "camera": 9
+      },
+      "top_links": [
+        [
+          "base_link",
+          76
+        ],
+        [
+          "gripper_finger2_finger_tip_link",
+          37
+        ],
+        [
+          "gripper_finger2_finger_link",
+          15
+        ],
+        [
+          "gripper_finger1_finger_tip_link",
+          12
+        ],
+        [
+          "d455_link",
+          9
+        ],
+        [
+          "gripper_finger2_inner_knuckle_link",
+          5
+        ],
+        [
+          "gripper_finger1_finger_link",
+          5
+        ],
+        [
+          "fr_wheel_link",
+          5
+        ],
+        [
+          "gripper_finger1_inner_knuckle_link",
+          4
+        ],
+        [
+          "fl_wheel_link",
+          2
+        ]
+      ],
+      "arm_baseline": [
+        0.2645583850472145,
+        0.3174832537076751,
+        -1.8185084527513258,
+        -1.6109017903815641,
+        -1.286388091422162,
+        0.03989165155717931
+      ],
+      "ppo_look_dir": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_look_bundle_model9999",
+      "ppo_chassis_dir": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_chassis_bundle_model9999",
+      "n_init_lookaround": 26,
+      "entered_search": null,
+      "label": "hybrid_model9999",
+      "case": "chair_009"
+    },
+    {
+      "run_id": "mm1000_mm_compact_ppo416_v1_20261208_003606_large_chair_009",
+      "mm_success": false,
+      "reason": "no_confirmed_stop",
+      "observation_success": false,
+      "termination": "planner_stop",
+      "n_steps": 188,
+      "path_m": 6.887757609729546,
+      "n_blocked_exec": 124,
+      "blocked_ratio_pct": 66.0,
+      "elapsed_sec": 580.7,
+      "dtg_final": 1.7304674088612892,
+      "dtg_min": 1.586927576536028,
+      "collision_bucket": {
+        "camera": 26,
+        "gripper": 65,
+        "base_link": 107,
+        "arm": 25
+      },
+      "top_links": [
+        [
+          "base_link",
+          95
+        ],
+        [
+          "d455_link",
+          26
+        ],
+        [
+          "box_link",
+          25
+        ],
+        [
+          "gripper_finger1_finger_tip_link",
+          24
+        ],
+        [
+          "gripper_finger1_finger_link",
+          18
+        ],
+        [
+          "gripper_finger1_inner_knuckle_link",
+          16
+        ],
+        [
+          "rl_wheel_link",
+          12
+        ],
+        [
+          "gripper_finger2_finger_tip_link",
+          4
+        ],
+        [
+          "gripper_base_link",
+          2
+        ],
+        [
+          "gripper_finger2_inner_knuckle_link",
+          1
+        ]
+      ],
+      "arm_baseline": [
+        0.15123650216380735,
+        0.4938948730267429,
+        -2.4991422723781045,
+        -1.139595238912193,
+        -1.466723760680537,
+        0.0001253852984473062
+      ],
+      "ppo_look_dir": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_look_bundle_stage416_m18000",
+      "ppo_chassis_dir": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_chassis_bundle_stage416_m18000",
+      "n_init_lookaround": 26,
+      "entered_search": null,
+      "label": "stage416_z000",
+      "case": "chair_009"
+    },
+    {
+      "run_id": "mm1000_mm_compact_ppo416_z030_20261208_012036_large_chair_009",
+      "mm_success": false,
+      "reason": "no_confirmed_stop",
+      "observation_success": false,
+      "termination": "planner_stop",
+      "n_steps": 123,
+      "path_m": 4.294377014951217,
+      "n_blocked_exec": 60,
+      "blocked_ratio_pct": 48.8,
+      "elapsed_sec": 331.2,
+      "dtg_final": 1.8031338613155123,
+      "dtg_min": 1.7440255269963583,
+      "collision_bucket": {
+        "arm": 6,
+        "base_link": 60,
+        "camera": 2,
+        "gripper": 1
+      },
+      "top_links": [
+        [
+          "base_link",
+          58
+        ],
+        [
+          "box_link",
+          6
+        ],
+        [
+          "d455_link",
+          2
+        ],
+        [
+          "rl_wheel_link",
+          2
+        ],
+        [
+          "gripper_finger1_finger_tip_link",
+          1
+        ]
+      ],
+      "arm_baseline": [
+        0.11299133284770226,
+        0.5839518817836991,
+        -1.951606706508803,
+        -1.777112081167631,
+        -1.5528778184957106,
+        0.008087597554592972
+      ],
+      "ppo_look_dir": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_look_bundle_stage416_m18000_z030",
+      "ppo_chassis_dir": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_chassis_bundle_stage416_m18000_z030",
+      "n_init_lookaround": 26,
+      "entered_search": null,
+      "label": "stage416_z030",
+      "case": "chair_009"
+    }
+  ],
+  "z030_batch_rows": [
+    {
+      "episode_list_id": "large_chair_fill_086",
+      "mm_success": false,
+      "fail_bucket": "budget_exhausted",
+      "n_blocked_exec": 351,
+      "n_steps_observed": 400,
+      "elapsed_sec": 1361.1276397705078,
+      "dtg_min": 0.9277356869368611,
+      "dtg_final": 0.9392550519964494,
+      "observation_success": false,
+      "path_m": null,
+      "sum_moved_m": 4.3776269562553125,
+      "entered_search_any": true,
+      "n_search_any": 343
+    },
+    {
+      "episode_list_id": "large_chair_083",
+      "mm_success": true,
+      "fail_bucket": "mm_success",
+      "n_blocked_exec": 151,
+      "n_steps_observed": 243,
+      "elapsed_sec": 610.6297347545624,
+      "dtg_min": 0.8875583787840076,
+      "dtg_final": 0.9026359121001845,
+      "observation_success": true,
+      "path_m": null,
+      "sum_moved_m": 11.280758736812553,
+      "entered_search_any": true,
+      "n_search_any": 11
+    },
+    {
+      "episode_list_id": "large_chair_009",
+      "mm_success": false,
+      "fail_bucket": "unconfirmed_planner_stop",
+      "n_blocked_exec": 60,
+      "n_steps_observed": 123,
+      "elapsed_sec": 331.2396078109741,
+      "dtg_min": 1.7440255269963583,
+      "dtg_final": 1.8031338613155123,
+      "observation_success": false,
+      "path_m": null,
+      "sum_moved_m": 4.294377014951217,
+      "entered_search_any": true,
+      "n_search_any": 67
+    }
+  ]
+}

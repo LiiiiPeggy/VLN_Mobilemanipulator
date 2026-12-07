@@ -1462,8 +1462,12 @@ class ApexNavRangerBridge:
                 jsonl = Path(ppo_raise_json).with_suffix(".jsonl")
                 raise_dir = self.out / "ppo_raise"
                 raise_dir.mkdir(exist_ok=True)
-                # Start from ARM_DEFAULT on Habitat, then replay PPO trajectory.
-                self.env.set_arm_joints(ARM_DEFAULT)
+                # ################################
+                # Start from raise JSON home (stage416) when provided; else Stage4.10d.
+                # ################################
+                _home_q = raise_rep.get("arm_default") or list(ARM_DEFAULT)
+                self.env.set_arm_joints(_home_q)
+                # ################################
                 # ################################
                 # VLN adapt (perf): formal skips raise traj PNG + uses arm_q_final
                 # directly; collision gate still runs on final raised pose.

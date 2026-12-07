@@ -1,0 +1,180 @@
+{
+  "model_18000_sha256": "58d468a99a581696e99e3caf02121230148998dfd4bd72ee3f0e3cc2a8883cdc",
+  "model_9999_sha256": "94ffb7af2f9d0d8864920fb2a38f799938f2b7afffe8c7a75a1050057a5d7ce5",
+  "interface": {
+    "obs": 117,
+    "act": 8,
+    "action_scale": 0.25,
+    "actor": "MLP 117-512-256-128-8 no obs norm"
+  },
+  "raise_z040_needed": false,
+  "reason": "stage416 z_hold=0 policy hold already yields tcp_agl\u22480.86 m",
+  "camera_forward_offset_m": 0.52,
+  "hybrid_tip_extra_m": 0.07,
+  "old_nav": {
+    "tag": "model9999_raise_z040",
+    "arm_q": [
+      0.2645583850472145,
+      0.3174832537076751,
+      -1.8185084527513258,
+      -1.6109017903815641,
+      -1.286388091422162,
+      0.03989165155717931
+    ],
+    "arm_authored_default": [
+      0.236,
+      0.086,
+      -2.398,
+      -0.83,
+      -1.335,
+      0.0
+    ],
+    "tcp_pos_b": [
+      0.9158654074090673,
+      -0.08981194616906699,
+      0.7750271449094971
+    ],
+    "tcp_xy_m": 0.9202584583492033,
+    "tcp_agl_mujoco_m": 1.1869781405859523,
+    "tcp_x_scaled_070": 0.6411057851863471
+  },
+  "new_nav": {
+    "tag": "stage416_z030",
+    "arm_q": [
+      0.11299133284770226,
+      0.5839518817836991,
+      -1.951606706508803,
+      -1.777112081167631,
+      -1.5528778184957106,
+      0.008087597554592972
+    ],
+    "arm_authored_default": [
+      0.813893,
+      0.896194,
+      -2.569049,
+      -1.469314,
+      -0.757107,
+      0.000329
+    ],
+    "tcp_pos_b": [
+      0.7387441802374876,
+      -0.14088591485644808,
+      0.7717344699205396
+    ],
+    "tcp_xy_m": 0.7520583786114585,
+    "tcp_agl_mujoco_m": 1.1835418219773977,
+    "tcp_x_scaled_070": 0.5171209261662413,
+    "tcp_xy_scaled_070": 0.5264408650280209,
+    "habitat_cam_height_approx_m": 0.8284792753841783
+  },
+  "look_level_new": {
+    "tag": "look_level_z030",
+    "arm_q": [
+      0.11299145901521142,
+      0.5839520597897557,
+      -1.9516066673714594,
+      -1.7771122522472667,
+      -1.552877732099664,
+      0.00808764439777315
+    ],
+    "tcp_pos_b": [
+      0.7387440915443528,
+      -0.14088588672907906,
+      0.7717345427541178
+    ],
+    "tcp_xy_m": 0.7520582862193129,
+    "tcp_agl_mujoco_m": 1.1835419032006131,
+    "tcp_x_scaled_070": 0.517120864081047
+  },
+  "chassis_primitives": {
+    "z_hold": 0.3,
+    "policy": "models/ranger_cr10/stage416/model_18000.pt",
+    "home_profile": "stage416",
+    "files": {
+      "move_forward": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_chassis_bundle_stage416_m18000_z030/move_forward.json",
+      "turn_left": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_chassis_bundle_stage416_m18000_z030/turn_left.json",
+      "turn_right": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_chassis_bundle_stage416_m18000_z030/turn_right.json",
+      "move_backward": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_chassis_bundle_stage416_m18000_z030/move_backward.json"
+    },
+    "targets": {
+      "forward_m": 0.25,
+      "turn_rad": 0.5235987755982988,
+      "vx": 0.25,
+      "wz": 0.5
+    },
+    "move_forward_path_m": 0.2709354738313362,
+    "move_forward_yaw_delta": -0.0014814558449240955,
+    "move_forward_stop": "path_target",
+    "turn_left_path_m": 0.017593252162187156,
+    "turn_left_yaw_delta": 0.6016198833526056,
+    "turn_left_stop": "yaw_target",
+    "turn_right_path_m": 0.01771605155199448,
+    "turn_right_yaw_delta": -0.6014742115836054,
+    "turn_right_stop": "yaw_target",
+    "move_backward_path_m": 0.26365894326586475,
+    "move_backward_yaw_delta": 0.0012009947317528358,
+    "move_backward_stop": "path_target"
+  },
+  "raise_decision": {
+    "stage410d_z040": "not used",
+    "z000_issue": "Habitat d455 height ~0.65m blocked SEARCH on chair_083",
+    "chosen": "z_hold=0.30 (modest lift, keep compact TCP_x)",
+    "camera_forward_offset_m": 0.52,
+    "hybrid_tip_extra_m": 0.07
+  },
+  "new_nav_z000": {
+    "tag": "stage416_z000",
+    "arm_q": [
+      0.15123650216380735,
+      0.4938948730267429,
+      -2.4991422723781045,
+      -1.139595238912193,
+      -1.466723760680537,
+      0.0001253852984473062
+    ],
+    "arm_authored_default": [
+      0.813893,
+      0.896194,
+      -2.569049,
+      -1.469314,
+      -0.757107,
+      0.000329
+    ],
+    "tcp_pos_b": [
+      0.7514656416148193,
+      -0.14271624158670715,
+      0.4460939345692683
+    ],
+    "tcp_xy_m": 0.7648977292031971,
+    "tcp_agl_mujoco_m": 0.8578969072593087,
+    "tcp_x_scaled_070": 0.5260259491303735
+  },
+  "envelope_compare": {
+    "old_model9999_raise_z040": {
+      "tip_radius_m": 0.7141809208444423,
+      "chassis_corner_r_m": 0.5479607467693284,
+      "whole_body_r_m": 0.7141809208444423,
+      "turn_sweep_diameter_m": 1.4283618416888846
+    },
+    "new_stage416_z000": {
+      "tip_radius_m": 0.6054284104422378,
+      "chassis_corner_r_m": 0.5479607467693284,
+      "whole_body_r_m": 0.6054284104422378,
+      "turn_sweep_diameter_m": 1.2108568208844757
+    },
+    "new_stage416_z030": {
+      "tip_radius_m": 0.5964408650280209,
+      "chassis_corner_r_m": 0.5479607467693284,
+      "whole_body_r_m": 0.5964408650280209,
+      "turn_sweep_diameter_m": 1.1928817300560417
+    }
+  },
+  "compactness": {
+    "tcp_xy_reduction_vs_old_pct": 18.27748261498936,
+    "tcp_x_scaled_old": 0.6411057851863471,
+    "tcp_x_scaled_z030": 0.5171209261662413,
+    "tcp_agl_mujoco_old": 1.1869781405859523,
+    "tcp_agl_mujoco_z030": 1.1835418219773977,
+    "note": "z030 matches old AGL (~1.18) while cutting horizontal reach ~18%"
+  }
+}

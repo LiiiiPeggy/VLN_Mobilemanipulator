@@ -228,7 +228,15 @@ class OnlineOccMap:
         # Full arm reach over-blocked Hybrid on chair_083 and burned reverse budget.
         # ################################
         half_l = float(fp["chassis_half_length_m"])
-        return half_l + 0.12
+        # ################################
+        # Tip beyond chassis front. Stage4.10d raised≈+0.12; Stage4.16 compact≈+0.07
+        # (override with HYBRID_TIP_EXTRA_M). Prefer matching CAMERA_FORWARD_OFFSET.
+        # ################################
+        import os
+
+        tip_extra = float(os.environ.get("HYBRID_TIP_EXTRA_M", "0.07"))
+        return half_l + tip_extra
+        # ################################
 
     def _sample_points_hab(self, x: float, z: float, yaw: float) -> List[Tuple[float, float]]:
         """Chassis corners/center + forward camera/gripper tip samples (Habitat xz)."""

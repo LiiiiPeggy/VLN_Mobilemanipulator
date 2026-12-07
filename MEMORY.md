@@ -135,7 +135,7 @@ VLN_Mobilemanipulator/
 | SG-Nav/UniGoal VLM：OpenAI 兼容 `image_url` 必须 `{"url":"data:..."}`；model8 易超时 → 重试 + soft-fail | `scenegraph.py`；UniGoal `src/utils/llm.py` |
 | SG-Nav 容器需 `pytorch3d==0.7.4`；GLIP CUDA 去 THC（`common.hpp`） | `vln-sgnav`；`GLIP/.../cuda/*.cu` |
 | Ranger+CR10 适配落在 `adapters/habitat_rangercr10/`，不改 baseline 默认配置 | 目录 + compose `vln-rangercr10:bullet` |
-| LocoManip URDF/ARM 钉扎 `rangercr10-teleop` @ **`ec5fd65`（stage 4.10d）**；默认 PPO **`models/ranger_cr10/model_9999.pt`**（tag `ranger-cr10-model-9999` / commit `6772068` / SHA-256 `94ffb7af…7ce5`）；obs=117 act=8 hist=3 @10Hz；配套 `params/agent.yaml` 供 Isaac runner，MuJoCo `load_actor` 硬编码同构；stage410d/`model_5999` 与 stage45j 仅显式覆盖 | `constants.py`；`run_ppo_raise_then_apexnav_s070.sh` |
+| LocoManip URDF/ARM 仍钉扎 `rangercr10-teleop` @ **`ec5fd65`（stage 4.10d 几何）**；**正式 PPO** 为 Stage4.16 **`models/ranger_cr10/stage416/model_18000.pt`**（SHA-256 `58d468a9…3cdc`；obs=117 act=8 scale=0.25 hist=3 @10Hz；`PPO_HOME_PROFILE=stage416`）。旧 `model_9999.pt`（`94ffb7af…7ce5`）及 bundle 保留回退。接口同构 MLP；**禁止**只换 ckpt 路径却沿用 4.10d home | `constants.py`；`run_mm_formal_defaults.env` |
 | 现网 VLN 镜像均 `built_with_bullet=False`；URDF 需专用 bullet 构建 | `habitat_sim.built_with_bullet` |
 | EGL 修复后原生 URDF-in-Habitat 可用；混合 Demo 仍作后备 | `run_kinematic_demo.sh`；`reports/habitat_rangercr10_integration.md` |
 | URDF Z-up→Habitat Y-up 根旋转必须 `Ry(-π/2)*Rx(-π/2)`，否则底盘倾倒 | `kinematic_demo._urdf_to_habitat`；`up_dot_hab_y≈1` |
@@ -226,8 +226,8 @@ VLN_Mobilemanipulator/
 | 适配层整机均匀缩放：`robot_scale`→生成 URDF（xyz+mesh scale）+ 贴地/足迹/相机 AGL 目标；默认 1.0× 不变 | `robot_scale.py`；`scale_urdf.py`；`RangerCr10KinematicEnv` |
 | `scaled_robot_proxy_070`：半宽≈0.304 m，相机目标 0.616 m；yr17 足迹 safe_ratio 1.0；不可冒充实机成绩 | `apexnav_rangercr10_scale070.md` |
 | 缩尺改善足迹安全 ≠ 自动更长探索；HY1 早停在 0.7× 仍在 | `scale070_compare_batch_*.jsonl` |
-| 初始化抬臂：MuJoCo 原生 teleop-PPO（`ee_command_from_offset` Z+≤0.40），Habitat **只同步臂关节**；禁止 IK 替代 | `ppo_mujoco_raise.py`；`run_ppo_raise_then_apexnav_s070.sh` |
-| LOOK_UP/DOWN（**默认评测**）：`LOOK_BACKEND=ppo_ee_rpy`；同一权重 `dpos=(0,0,z_hold)` + `drpy=(0,∓π/6,0)`——**ee pitch 与 Hab optical 符号相反**（UP=−π/6→optical≈+30°；DOWN=+π/6→optical≈−30°）；宿主 `run_ppo_ee_look_bundle_host.sh` → `PPO_LOOK_DIR=.../ppo_look_bundle_model9999`；开局默认 `PPO_RAISE_JSON=.../ppo_raise_stage410d_z040.json`；episode 强制 `legacy_arm_look` FK | `look_offset_rpy`；`run_integrate_defaults.env`；`run_apexnav_real_episode.sh` |
+| 初始化抬臂：MuJoCo 原生 teleop-PPO（`ee_command_from_offset`）；Habitat **只同步臂关节**；禁止 IK 替代。**正式不再用 Stage4.10d raise z040**；stage416 用 `z_hold=0.30`（`ppo_raise_stage416_m18000_z030.json`）。纯 z000 使 Hab 相机过低、破坏 SEARCH | `ppo_mujoco_raise.py`；`run_mm_formal_defaults.env` |
+| LOOK_UP/DOWN（**默认评测**）：`LOOK_BACKEND=ppo_ee_rpy`；同一权重 `dpos=(0,0,z_hold)` + `drpy=(0,∓π/6,0)`——**ee pitch 与 Hab optical 符号相反**；正式 `PPO_LOOK_DIR=.../ppo_look_bundle_stage416_m18000_z030`（`z_hold=0.30`）；episode 强制 `legacy_arm_look` FK。旧 `ppo_look_bundle_model9999` 仅回退 | `look_offset_rpy`；`run_mm_formal_defaults.env` |
 | PPO LOOK 实测（0.7× hy1 开敞 SE2）：LEVEL optical≈+1.6° / cam_AGL≈0.878 m；UP≈+29.9° / 0.857 m；DOWN≈−30.4° / 0.860 m | `reports/integration_20261122/pose_look_views/ppo_look_*_{side,ee_rgb}.png`；`ppo_look_capture_meta.json` |
 | 截图/机载 RGB：**必须** `observe_ee_only()`（`sync_agent_sensors` 只填 `_ee_T`，不 `_set_agent_pose`→易得到贴地假视角） | `kinematic_demo.observe_ee_only`；`capture_ppo_look_side_ee.py` |
 | 云台 LOOK 旧对照：`LOOK_BACKEND=gimbal` + 空 `PPO_RAISE_JSON`；`fixed_base_gimbal` 只改姿态不改光心相对底盘 | `camera_modes.py` |
@@ -239,7 +239,7 @@ VLN_Mobilemanipulator/
 | `REVERSE_PLANNING_MODE=A\|B\|C`（**默认 C**）：C=PPO 基元 Hybrid A*（非 KinoAstar/非 Reeds–Shepp）；A/B 仅历史复现；KinoAstar 现为 Dubins+非负 arc | `reverse_planning.py`；`run_integrate_defaults.env`；`run_apexnav_real_episode.sh` |
 | HY1 plant 同 spawn 消融（orig 预算）：A moved≈0.85/blocked=29；B≈2.92/23/rev≈1.16 m；C≈4.23/13/rev≈1.74 m；三者均 budget exhausted（非 ObjectNav 成功） | `reports/hy1_reverse_planning_ablation.md`；`reports/hy1_reverse_planning/` |
 | BaseCommandFilter 官方：`lock_output=True, hysteresis=0`（抬臂/LOOK/底盘共用） | `ppo_mujoco_raise._official_base_filter` |
-| `ARM_DEFAULT` 水平投影仍超出底盘轮廓；用户拟重训更收拢 home 后再换 ckpt/bundle | `pose_look_views/ppo_arm_default_side.png` |
+| stage416 导航构型（z030）：MuJoCo TCP_xy≈0.75 m（旧 9999+z040≈0.92，−18%）；TCP_AGL≈1.18 m 持平；0.7× 前向 cam offset **0.52**（旧 0.65）；`HYBRID_TIP_EXTRA_M=0.07`；转向扫掠直径≈1.19 m | `reports/.../compact_ppo_stage416_v1/geometry_compare.json` |
 | ROS Z 必须发 **AGL**（`hab_y - floor_y`）；绝对 Habitat Y 会使 map_ros 高度滤波错位 | `coord_habitat_ros.hab_pos_to_ros` |
 | `/habitat/odom` 默认真实底盘 XY（`odom_xy_mode=chassis`）；旧相机 XY 代理仅 `legacy_camera_xy_proxy` | `ros_dynamic_publisher`（a5e291b 后） |
 | Habitat `depth_sensor.min_depth` 会覆盖 `map_ros/depth_filter_mindist`；近距/无效深度须在适配层处理 | 无效→**NaN**（禁改写 5 m/0）；`depth_validity.py` 几何自遮挡；`map_ros` 跳过 NaN |
@@ -340,10 +340,11 @@ VLN_Mobilemanipulator/
 | 正式配置 | `run_mm_formal_defaults.env`（含 `SAVE_STOP_EVIDENCE`） | scripts/ |
 | large600 正式清单 | `mm_objectnav_1000_v1_large600_final.json` SHA-256 `19b248bc…323a7a4`（六类×100；553 原合法 +47 fill） | evaluation/lists/ |
 | 历史 raw/ok | `…_large600.json` / `…_adapted_ok_only.json` 保留不覆盖 | evaluation/lists/ |
-| PPO model_9999 | SHA-256 `94ffb7af…7ce5` | LocoManip_Lab/models/ranger_cr10/ |
-| raise z040 | SHA-256 `68d49848…0db06a5b` | ppo_raise_stage410d_z040.json |
+| PPO **stage416 model_18000**（正式） | SHA-256 `58d468a9…3cdc` | LocoManip_Lab/models/ranger_cr10/stage416/ |
+| PPO model_9999（回退） | SHA-256 `94ffb7af…7ce5` | LocoManip_Lab/models/ranger_cr10/ |
+| raise | **z030 stage416**（非 z040）；bundle `ppo_*_stage416_m18000_z030` | D 盘 runs/habitat_rangercr10/ |
 | 最近正式批 | `mm_large600_budget400_v2_20261202_142956` **STOPPED**（124/600，MM-SR≈2.4%）；勿混下一正式切 | `formal600_budget400_v2_STOPPED.json` |
-| 导航默认 | C + NavigationGoal yaw + soft030 + **400/374** + cam0.65 + vis_confirm 2/3；SAVE_DEMO/STEP=0，STOP_EVIDENCE=1；执行层 **v1.2.1 / SUPPORT_NORMAL_Y_MIN=0.25** | formal env + `execution_collision.py` |
+| 导航默认 | C + soft030 + **400/374** + **cam0.52** + tip_extra0.07 + vis_confirm 2/3；SAVE_DEMO/STEP=0，STOP_EVIDENCE=1；执行层 **v1.2.2 / SUPPORT_NORMAL_Y_MIN=0.25**；PPO stage416 z030 | `run_mm_formal_defaults.env` |
 | 历史批 | 500 步 `…104108`=DIAGNOSTIC（FORCE_SPAWN 路径错）；与 budget400_v2 均不可混算 | reports/ |
 | 批间禁改 | 持锁禁改导航核心；执行层常量热改经挂载影响后续 ep（须披露） | AGENTS.md |
 

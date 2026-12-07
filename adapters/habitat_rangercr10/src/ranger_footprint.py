@@ -33,9 +33,9 @@ WHEEL_RADIUS_MESH = 0.1531
 WHEEL_SIGN = (-1.0, 1.0, 1.0, -1.0)
 STEERING_SIGN = -1.0  # LocoManip measured
 
-# Default arm horizontal reach proxy (Stage 4.10d ARM_DEFAULT LOOK home): base XY
-# outer camera ≈ 0.6–1.0 m forward of base origin (FK); use conservative circle for sweep.
-ARM_HOME_XY_REACH_M = 1.05
+# Default arm horizontal reach proxy (1.0× MuJoCo TCP XY).
+# Stage 4.10d raised look≈0.92 m; Stage 4.16 compact look≈0.77 m.
+ARM_HOME_XY_REACH_M = 0.80
 
 CHASSIS_LENGTH = 2.0 * CHASSIS_HALF_L
 CHASSIS_WIDTH = 2.0 * CHASSIS_HALF_W

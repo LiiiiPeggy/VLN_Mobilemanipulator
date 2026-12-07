@@ -36,6 +36,7 @@ from .constants import (
     DEFAULT_TELEOP_CKPT,
     LOCOMANIP_REPO,
     POLICY_HZ,
+    resolve_teleop_home,
 )
 
 # TCP offset from ranger_policy (Link6 → TCP); used for Habitat FK reporting only.
@@ -80,6 +81,70 @@ def _ensure_loco_paths(loco_root: Path) -> None:
             sys.path.insert(0, s)
 
 
+def _install_policy_home(policy: str, home_profile: str | None = None) -> Dict[str, Any]:
+    """Patch MuJoCo deploy ARM/TCP defaults to match the checkpoint's training home.
+
+    ################################
+    LocoManip MuJoCo MJCF keyframe + ranger_policy.ARM_DEFAULT remain Stage 4.10d.
+    Stage 4.16 model_18000 was trained with a different default q / TCP; without this
+    override, obs joint offsets and action targets disagree with training.
+    Does not modify LocoManip source files — only process-local module attributes.
+    ################################
+    """
+    import mujoco
+    import deploy_mujoco.ranger_cr10.ranger_policy as rp  # type: ignore
+    import deploy_mujoco.ranger_cr10.teleop_eval as te  # type: ignore
+
+    arm, tcp_pos, tcp_quat, name = resolve_teleop_home(home_profile, policy)
+    arm_a = np.asarray(arm, dtype=np.float64)
+    tcp_p = np.asarray(tcp_pos, dtype=np.float64)
+    tcp_q = np.asarray(tcp_quat, dtype=np.float64)
+    rp.ARM_DEFAULT = arm_a.copy()
+    rp.TCP_DEFAULT_POS_B = tcp_p.copy()
+    rp.TCP_DEFAULT_QUAT_B = tcp_q.copy()
+    te.ARM_DEFAULT = arm_a.copy()
+    return {
+        "home_profile": name,
+        "arm_default": [float(x) for x in arm_a],
+        "tcp_pos_b": [float(x) for x in tcp_p],
+        "tcp_quat_wxyz": [float(x) for x in tcp_q],
+        "_mujoco": mujoco,
+        "_rp": rp,
+        "_te": te,
+        "_arm": arm_a,
+    }
+
+
+def _bind_sim_home(sim: Any, home: Dict[str, Any]) -> None:
+    """Apply home joints after keyframe reset; keep obs offset aligned."""
+    mujoco = home["_mujoco"]
+    arm = home["_arm"]
+    # RangerPolicyObs captured arm_default at construction — overwrite.
+    if hasattr(sim, "obs") and hasattr(sim.obs, "arm_default"):
+        sim.obs.arm_default = arm.copy()
+    orig_reset = sim.reset
+
+    def _reset_with_home() -> None:
+        orig_reset()
+        for i, name in enumerate(ARM_JOINT_NAMES):
+            jid = mujoco.mj_name2id(sim.m, mujoco.mjtObj.mjOBJ_JOINT, name)
+            if jid < 0:
+                continue
+            sim.d.qpos[sim.m.jnt_qposadr[jid]] = float(arm[i])
+            # position actuators share arm order
+            if i < len(sim.arm_ids):
+                sim.d.ctrl[sim.arm_ids[i]] = float(arm[i])
+        mujoco.mj_forward(sim.m, sim.d)
+        # rebuild obs history at the correct home
+        vx_t, wz_t = sim.filt.filter_command(
+            __import__("deploy_mujoco.ranger_cr10.teleop_eval", fromlist=["np_to_t"]).np_to_t(0.0),
+            __import__("deploy_mujoco.ranger_cr10.teleop_eval", fromlist=["np_to_t"]).np_to_t(0.0),
+        )
+        sim.obs.reset(sim.last_action, (float(vx_t), float(wz_t)), sim.ee_cmd)
+
+    sim.reset = _reset_with_home  # type: ignore[method-assign]
+
+
 def run_mujoco_raise(
     *,
     policy: str,
@@ -89,10 +154,12 @@ def run_mujoco_raise(
     ramp_steps: int = 20,
     settle_steps: int = 30,
     device: str = "cpu",
+    home_profile: str | None = None,
 ) -> Dict[str, Any]:
     """Drive teleop PPO in MuJoCo with +Z EE command; return final arm joints + log."""
     loco = Path(loco_root)
     _ensure_loco_paths(loco)
+    home = _install_policy_home(policy, home_profile)
     import mujoco
     from base_command_filter import BaseCommandFilter
     from deploy_mujoco.ranger_cr10.ranger_policy import (  # type: ignore
@@ -121,6 +188,7 @@ def run_mujoco_raise(
     # ################################
     filt = _official_base_filter()
     sim = Sim(str(ckpt), filt)
+    _bind_sim_home(sim, home)
     sim.reset()
     z_cmd = float(np.clip(z_offset, 0.0, Z_OFFSET_MAX))
     log: List[dict] = []
@@ -256,6 +324,7 @@ def run_mujoco_ee_orient(
     settle_steps: int = 30,
     device: str = "cpu",
     tag: str = "ppo_ee_orient",
+    home_profile: str | None = None,
 ) -> Dict[str, Any]:
     """Drive teleop PPO with EE pose offset (typically pitch LOOK while holding Z).
 
@@ -267,6 +336,9 @@ def run_mujoco_ee_orient(
     """
     loco = Path(loco_root)
     _ensure_loco_paths(loco)
+    # ################################
+    home = _install_policy_home(policy, home_profile)
+    # ################################
     import mujoco
     from base_command_filter import BaseCommandFilter
     from deploy_mujoco.ranger_cr10.ranger_policy import (  # type: ignore
@@ -295,6 +367,7 @@ def run_mujoco_ee_orient(
 
     filt = _official_base_filter()
     sim = Sim(str(ckpt), filt)
+    _bind_sim_home(sim, home)
     sim.reset()
     log: List[dict] = []
     t0 = time.time()
@@ -449,6 +522,7 @@ def run_mujoco_chassis_segment(
     max_steps: int = 30,
     settle_steps: int = 5,
     tag: str = "chassis_segment",
+    home_profile: str | None = None,
 ) -> Dict[str, Any]:
     """Drive teleop-PPO chassis vel_cmd with EE Z hold; return body-frame ΔSE2 samples.
 
@@ -461,6 +535,9 @@ def run_mujoco_chassis_segment(
     """
     loco = Path(loco_root)
     _ensure_loco_paths(loco)
+    # ################################
+    home = _install_policy_home(policy, home_profile)
+    # ################################
     import mujoco
     from deploy_mujoco.ranger_cr10.ranger_policy import (  # type: ignore
         ACTION_SCALE,
@@ -486,6 +563,7 @@ def run_mujoco_chassis_segment(
 
     filt = _official_base_filter()
     sim = Sim(str(ckpt), filt)
+    _bind_sim_home(sim, home)
     sim.reset()
     t0 = time.time()
     ee_hold = ee_command_from_offset((0.0, 0.0, z_cmd), (0.0, 0.0, 0.0))
@@ -773,6 +851,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p.add_argument("--ramp_steps", type=int, default=20)
     p.add_argument("--settle_steps", type=int, default=30)
     p.add_argument("--chassis_max_steps", type=int, default=30)
+    # ################################
+    p.add_argument(
+        "--home_profile",
+        default="auto",
+        help="stage410 | stage416 | auto (infer from --policy path)",
+    )
+    # ################################
     p.add_argument(
         "--out",
         default="/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_raise_stage410d.json",
@@ -788,6 +873,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         rep = run_mujoco_raise(
             policy=args.policy,
             loco_root=args.loco_root,
+            home_profile=args.home_profile,
             z_offset=args.z_offset,
             hold_steps=args.hold_steps,
             ramp_steps=args.ramp_steps,
@@ -807,11 +893,17 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             ("look_up", look_offset_rpy("up", args.pitch_step_rad)),
             ("look_down", look_offset_rpy("down", args.pitch_step_rad)),
         ]
-        summary = {"z_hold": float(args.z_hold), "policy": args.policy, "files": {}}
+        summary = {
+            "z_hold": float(args.z_hold),
+            "policy": args.policy,
+            "home_profile": args.home_profile,
+            "files": {},
+        }
         for name, rpy in specs:
             rep = run_mujoco_ee_orient(
                 policy=args.policy,
                 loco_root=args.loco_root,
+                home_profile=args.home_profile,
                 offset_rpy=rpy,
                 z_hold=args.z_hold,
                 hold_steps=args.hold_steps,
@@ -823,6 +915,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             summary["files"][name] = str(path)
             summary[name + "_arm_q"] = rep["arm_q_final"]
             summary[name + "_tcp_agl"] = rep["tcp_agl_mujoco_m"]
+            summary[name + "_tcp_pos_b"] = rep.get("tcp_pos_b_final")
         (out_dir / "bundle_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
         print(json.dumps(summary, indent=2))
         return 0
@@ -868,6 +961,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         summary = {
             "z_hold": float(args.z_hold),
             "policy": args.policy,
+            "home_profile": args.home_profile,
             "files": {},
             "targets": {
                 "forward_m": CHASSIS_FORWARD_M,
@@ -880,6 +974,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             rep = run_mujoco_chassis_segment(
                 policy=args.policy,
                 loco_root=args.loco_root,
+                home_profile=args.home_profile,
                 z_hold=args.z_hold,
                 raise_ramp_steps=min(args.ramp_steps, 20),
                 raise_hold_steps=min(args.hold_steps, 25),
@@ -902,6 +997,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         rep = run_mujoco_chassis_segment(
             policy=args.policy,
             loco_root=args.loco_root,
+            home_profile=args.home_profile,
             z_hold=args.z_hold,
             raise_ramp_steps=min(args.ramp_steps, 20),
             raise_hold_steps=min(args.hold_steps, 25),
@@ -919,6 +1015,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     rep = run_mujoco_ee_orient(
         policy=args.policy,
         loco_root=args.loco_root,
+        home_profile=args.home_profile,
         offset_rpy=rpy,
         z_hold=args.z_hold,
         hold_steps=args.hold_steps,

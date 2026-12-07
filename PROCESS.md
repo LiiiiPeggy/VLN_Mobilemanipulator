@@ -5,6 +5,22 @@
 
 ---
 
+## 2026-12-08 Compact PPO Stage4.16（model_18000）
+
+**模块**：habitat_rangercr10 / PPO primitives  
+
+**问题**：model_9999+raise z040 臂/夹爪水平外伸导致真实碰撞阻塞（fill_086/chair_009 gripper 主导）。  
+
+**操作**：核对 stage416 117D/8D/0.25 + stage416 home；切换 `run_mm_formal_defaults.env`；重生 raise/LOOK/chassis primitive；FK 对比后否决纯 z000（相机过低），采用 z_hold=0.30；cam offset 0.65→0.52；三案例回归。未改 Hybrid C / 膨胀 / mm_v1 / v1.2.2。  
+
+**实测**：TCP_xy −18%；gripper/camera 碰撞大降；chair_083 MM 成功；blocked 主体转 base_link；chair_009 blocked% 74→49 仍未 STOP。  
+
+**结论**：紧凑构型从本体减少外伸碰撞有效；窄廊底盘贴障仍是主瓶颈。正式 600/小400 未开。  
+
+**相关**：`reports/mm_objectnav_1000_v1/compact_ppo_stage416_v1/REPORT.md`
+
+---
+
 ## 2026-10-29 仓库初始化与源码导入
 
 **模块**：umbrella / baselines  
