@@ -5,6 +5,22 @@
 
 ---
 
+## 2026-12-08 Exec efficiency（重复拒动 / Hybrid 冻结）
+
+**模块**：apexnav_real_episode / reverse_planning  
+
+**问题**：compact z030 后 fill_086 仍 FORWARD 连拒且 Hybrid 锁死；过激解锁又毁掉 chair_083 MM。  
+
+**操作**：FORWARD 仅零位移满拒计入 streak；opposite_turn 限流；`hybrid_dead_until_move`；确认扫掠非耗时瓶颈。三案例 3epe + smoke12。  
+
+**实测**：fill blocked 87.8%→55%；083 MM 成功；009 持平；smoke12 MM 1/12。  
+
+**结论**：执行适配小修有效；正式 600 不自动开。  
+
+**相关**：`reports/mm_objectnav_1000_v1/exec_efficiency_v1/REPORT.md`
+
+---
+
 ## 2026-12-08 Compact PPO Stage4.16（model_18000）
 
 **模块**：habitat_rangercr10 / PPO primitives  

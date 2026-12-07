@@ -1,0 +1,237 @@
+{
+  "metric_version": "mm_v1",
+  "n_rows": 12,
+  "overall": {
+    "name": "overall",
+    "n_planned": 12,
+    "n_scored": 12,
+    "n_success": 1,
+    "n_null_unscorable": 0,
+    "n_infra": 0,
+    "coverage": 1.0,
+    "mm_sr_scored": 0.08333333333333333,
+    "mm_sr_conservative_over_planned": 0.08333333333333333,
+    "wilson95": [
+      0.08333333333333333,
+      0.014865094404917095,
+      0.35387991114111694
+    ],
+    "observation_success_rate": 0.25,
+    "correct_confirmation_rate": 0.14285714285714285,
+    "n_task_complete_stops": 7,
+    "mean_steps": 172.58333333333334,
+    "mean_path_m": 7.078230494812795,
+    "mean_elapsed_sec": 253.13250098625818,
+    "fail_buckets": {
+      "unconfirmed_planner_stop": 5,
+      "observed_but_no_stop": 2,
+      "target_not_found": 2,
+      "budget_exhausted": 2
+    }
+  },
+  "large": {
+    "name": "large",
+    "n_planned": 12,
+    "n_scored": 12,
+    "n_success": 1,
+    "n_null_unscorable": 0,
+    "n_infra": 0,
+    "coverage": 1.0,
+    "mm_sr_scored": 0.08333333333333333,
+    "mm_sr_conservative_over_planned": 0.08333333333333333,
+    "wilson95": [
+      0.08333333333333333,
+      0.014865094404917095,
+      0.35387991114111694
+    ],
+    "observation_success_rate": 0.25,
+    "correct_confirmation_rate": 0.14285714285714285,
+    "n_task_complete_stops": 7,
+    "mean_steps": 172.58333333333334,
+    "mean_path_m": 7.078230494812795,
+    "mean_elapsed_sec": 253.13250098625818,
+    "fail_buckets": {
+      "unconfirmed_planner_stop": 5,
+      "observed_but_no_stop": 2,
+      "target_not_found": 2,
+      "budget_exhausted": 2
+    }
+  },
+  "small": {
+    "name": "small",
+    "n_planned": 0,
+    "n_scored": 0,
+    "n_success": 0,
+    "n_null_unscorable": 0,
+    "n_infra": 0,
+    "coverage": 0.0,
+    "mm_sr_scored": null,
+    "mm_sr_conservative_over_planned": null,
+    "wilson95": null,
+    "observation_success_rate": null,
+    "correct_confirmation_rate": null,
+    "n_task_complete_stops": 0,
+    "mean_steps": null,
+    "mean_path_m": null,
+    "mean_elapsed_sec": null,
+    "fail_buckets": {}
+  },
+  "categories": {
+    "bed": {
+      "name": "bed",
+      "n_planned": 2,
+      "n_scored": 2,
+      "n_success": 1,
+      "n_null_unscorable": 0,
+      "n_infra": 0,
+      "coverage": 1.0,
+      "mm_sr_scored": 0.5,
+      "mm_sr_conservative_over_planned": 0.5,
+      "wilson95": [
+        0.5,
+        0.09453120573423074,
+        0.9054687942657693
+      ],
+      "observation_success_rate": 0.5,
+      "correct_confirmation_rate": 0.5,
+      "n_task_complete_stops": 2,
+      "mean_steps": 75.0,
+      "mean_path_m": 3.874400340209278,
+      "mean_elapsed_sec": 88.39252531528473,
+      "fail_buckets": {
+        "unconfirmed_planner_stop": 1
+      }
+    },
+    "chair": {
+      "name": "chair",
+      "n_planned": 2,
+      "n_scored": 2,
+      "n_success": 0,
+      "n_null_unscorable": 0,
+      "n_infra": 0,
+      "coverage": 1.0,
+      "mm_sr_scored": 0.0,
+      "mm_sr_conservative_over_planned": 0.0,
+      "wilson95": [
+        0.0,
+        0.0,
+        0.6576197724933469
+      ],
+      "observation_success_rate": 0.5,
+      "correct_confirmation_rate": 0.0,
+      "n_task_complete_stops": 2,
+      "mean_steps": 136.0,
+      "mean_path_m": 8.220404974126765,
+      "mean_elapsed_sec": 173.7699352502823,
+      "fail_buckets": {
+        "unconfirmed_planner_stop": 1,
+        "observed_but_no_stop": 1
+      }
+    },
+    "plant": {
+      "name": "plant",
+      "n_planned": 2,
+      "n_scored": 2,
+      "n_success": 0,
+      "n_null_unscorable": 0,
+      "n_infra": 0,
+      "coverage": 1.0,
+      "mm_sr_scored": 0.0,
+      "mm_sr_conservative_over_planned": 0.0,
+      "wilson95": [
+        0.0,
+        0.0,
+        0.6576197724933469
+      ],
+      "observation_success_rate": 0.0,
+      "correct_confirmation_rate": 0.0,
+      "n_task_complete_stops": 1,
+      "mean_steps": 33.0,
+      "mean_path_m": 2.5126454551253796,
+      "mean_elapsed_sec": 79.91390812397003,
+      "fail_buckets": {
+        "unconfirmed_planner_stop": 1,
+        "target_not_found": 1
+      }
+    },
+    "sofa": {
+      "name": "sofa",
+      "n_planned": 2,
+      "n_scored": 2,
+      "n_success": 0,
+      "n_null_unscorable": 0,
+      "n_infra": 0,
+      "coverage": 1.0,
+      "mm_sr_scored": 0.0,
+      "mm_sr_conservative_over_planned": 0.0,
+      "wilson95": [
+        0.0,
+        0.0,
+        0.6576197724933469
+      ],
+      "observation_success_rate": 0.0,
+      "correct_confirmation_rate": null,
+      "n_task_complete_stops": 0,
+      "mean_steps": 200.0,
+      "mean_path_m": 8.739780629190504,
+      "mean_elapsed_sec": 227.61719703674316,
+      "fail_buckets": {
+        "target_not_found": 1,
+        "budget_exhausted": 1
+      }
+    },
+    "toilet": {
+      "name": "toilet",
+      "n_planned": 2,
+      "n_scored": 2,
+      "n_success": 0,
+      "n_null_unscorable": 0,
+      "n_infra": 0,
+      "coverage": 1.0,
+      "mm_sr_scored": 0.0,
+      "mm_sr_conservative_over_planned": 0.0,
+      "wilson95": [
+        0.0,
+        0.0,
+        0.6576197724933469
+      ],
+      "observation_success_rate": 0.0,
+      "correct_confirmation_rate": 0.0,
+      "n_task_complete_stops": 1,
+      "mean_steps": 300.0,
+      "mean_path_m": 6.753370046224082,
+      "mean_elapsed_sec": 402.7246757745743,
+      "fail_buckets": {
+        "unconfirmed_planner_stop": 1,
+        "budget_exhausted": 1
+      }
+    },
+    "tv_monitor": {
+      "name": "tv_monitor",
+      "n_planned": 2,
+      "n_scored": 2,
+      "n_success": 0,
+      "n_null_unscorable": 0,
+      "n_infra": 0,
+      "coverage": 1.0,
+      "mm_sr_scored": 0.0,
+      "mm_sr_conservative_over_planned": 0.0,
+      "wilson95": [
+        0.0,
+        0.0,
+        0.6576197724933469
+      ],
+      "observation_success_rate": 0.5,
+      "correct_confirmation_rate": 0.0,
+      "n_task_complete_stops": 1,
+      "mean_steps": 291.5,
+      "mean_path_m": 10.916764071345906,
+      "mean_elapsed_sec": 546.3767644166946,
+      "fail_buckets": {
+        "observed_but_no_stop": 1,
+        "unconfirmed_planner_stop": 1
+      }
+    }
+  },
+  "note": "mm_success from summary.metric_version=mm_v1 only; sr_proxy not used"
+}

@@ -2272,25 +2272,34 @@ class ApexNavRangerBridge:
                     and not exec_info.get("truncated")
                 )
                 # ################################
-                # Turn-block streak for path-guided reverse (planner intent).
+                # Block streak for Hybrid escape (planner intent).
+                # - TURN: full reject or truncate (unchanged vs hybrid_block era).
+                # - FORWARD: only zero-motion full reject. Counting weak truncates
+                #   armed Hybrid too early on chair_083 and lost z030 MM success;
+                #   full FORWARD walls still arm Hybrid for fill_086.
+                # Truncated motion with real progress still clears the streak.
                 # ################################
+                moved_now = float(exec_info.get("moved_m") or 0.0)
+                yaw_now = abs(float(exec_info.get("yaw_delta") or 0.0))
                 planner_was_turn = planner_requested_action in (
                     ACTION.TURN_LEFT,
                     ACTION.TURN_RIGHT,
                 )
+                planner_was_forward = int(planner_requested_action) == int(
+                    ACTION.MOVE_FORWARD
+                )
                 turn_failed = planner_was_turn and (
                     fully_blocked or bool(exec_info.get("truncated"))
                 )
-                if turn_failed and not (
+                forward_failed = planner_was_forward and fully_blocked
+                if (turn_failed or forward_failed) and not (
                     rev_decision
                     and rev_decision.get("accepted")
                     and int(action) == ACTION.MOVE_BACKWARD
                 ):
                     self._blocked_turn_streak += 1
                 elif exec_info.get("executed") and not fully_blocked:
-                    if float(exec_info.get("moved_m") or 0.0) > 0.05 or abs(
-                        float(exec_info.get("yaw_delta") or 0.0)
-                    ) > math.radians(10):
+                    if moved_now > 0.05 or yaw_now > math.radians(10):
                         self._blocked_turn_streak = 0
                 # ################################
                 revplan.update_after_exec(

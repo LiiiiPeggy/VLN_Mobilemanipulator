@@ -299,7 +299,7 @@ VLN_Mobilemanipulator/
 | Demo 紫 A* / 红目标：`selected_path`（尾点=红目标）；**默认 `PLAN_DIAG_ENABLE=true`**；缺 `native_plan_diag.jsonl` 则无叠加 | `exploration_rangercr10.launch`；`_refresh_astar_plan_ros` |
 | 机载 D455 相对底盘 XY≈0.65 m；正式接近 stand-off 优先 {0.5,0.70,0.85}+`camera_forward_offset_m`(0.65)，失败再试 native 无 offset | `exploration_manager.cpp`；launch `camera_forward_offset_m` |
 | ObjectMap 可靠目标 ROS：`/object/reliable_target`；`reliable_flag` **1/-1/0** → Python **True/None/False**；explicit False 不被 SEARCH 绕过；None 仅 SEARCH_* 可回退；正常空检测入 2-of-3（近 ok 后短 grace）；TTL + observation_id 去重 | `object_map2d.cpp`；`target_confirm.py` |
-| Hybrid C 足迹：底盘矩形 + tip 半长补偿 + primitive 中间扫掠；blocked 清 pending + failed-motion 短记忆；soft_align 仅倒车后预算 | `reverse_planning.py` |
+| Hybrid C 足迹：底盘矩形 + tip 半长补偿 + primitive 中间扫掠；blocked 清 pending + failed-motion 短记忆；soft_align 仅倒车后预算；**FORWARD 零位移满拒**计入 streak；倒车预算耗尽且 Hybrid 空搜后 `hybrid_dead_until_move`；opposite_turn 限流≤3 | `reverse_planning.py`；`apexnav_real_episode.py` |
 | 近 ok 后最多 2 步 FORWARD→LOOK settle，凑齐 2-of-3 | `apexnav_real_episode.py` |
 | 近 stand-off pose_stuck → soft REACH；同 next_pos 保留 ReachConfirmLook 预算，避免 Stuck 杀局 | `exploration_fsm.cpp` |
 
@@ -351,6 +351,6 @@ VLN_Mobilemanipulator/
 ## NavigationGoal / scheme C（2026-12-03）
 
 - 普通 path：参考 yaw（face best_step）+ **`yaw_required=False`**；勿对每个路径点硬约束终端朝向。
-- Hybrid C：仅转向受阻 / path_behind / 有界 post-reverse 对齐；STOP/LOOK 优先；blocked 清队列。
+- Hybrid C：转向受阻 / FORWARD 满拒 / path_behind / 有界 post-reverse 对齐；STOP/LOOK 优先；blocked 清队列；空搜后冻结至底盘进展。
 - 执行层：**v1.2.1 / SUPPORT_NORMAL_Y_MIN=0.25**。
 - budget400_v2 已删大体积产物；诊断最小集 `budget400_v2_DIAG_MINIMAL_20261203`。正式下一批：`mm_large600_budget400_v3`。

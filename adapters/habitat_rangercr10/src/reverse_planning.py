@@ -320,6 +320,16 @@ class ReversePlannerState:
     max_consec_reverse: int = 3
     blocked_turn_streak: int = 0
     last_turn_blocked: bool = False
+    # ################################
+    # Cap opposite-turn unlocks after reverse budget is gone (chair_083 exec_eff:
+    # 60× opposite_turn starved SEARCH confirm). Reset when XY progresses.
+    # ################################
+    n_opposite_turn_actions: int = 0
+    last_progress_xy: Optional[Tuple[float, float]] = None
+    # ################################
+    # After reverse exhausted + Hybrid empty, freeze further Hybrid until XY moves.
+    # ################################
+    hybrid_dead_until_move: bool = False
     pending_hybrid_actions: List[int] = field(default_factory=list)
     # ################################
     # VLN adapt: bind hybrid queue to NavigationGoal identity / pose.
@@ -755,7 +765,15 @@ def hybrid_astar_ppo(
         "reason": (
             "ok"
             if goal_reached and acts
-            else ("already_at_goal_pose" if goal_reached else ("partial_path" if acts else "empty"))
+            else (
+                "already_at_goal_pose"
+                if goal_reached
+                else (
+                    "partial_path"
+                    if acts
+                    else ("all_actions_blocked_at_start" if expansions <= 1 else "empty")
+                )
+            )
         ),
         "actions": acts[:12],
         "path": [{"x": p[0], "z": p[1], "yaw": p[2]} for p in path[:12]],
@@ -927,7 +945,7 @@ def scheme_c_decide(
     # ################################
     # VLN adapt: Hybrid is escape-only. Do NOT take over on path_behind alone —
     # that caused ~38% explore-step overrides in budget400_v3 (299 eps) and
-    # starved native ApexNav decideNextAction. Require real turn-block evidence.
+    # starved native ApexNav decideNextAction. Require real base-block evidence.
     # soft_align alone (post-reverse budget) may turn-in-place without reverse.
     # ################################
     path_behind = bool(path_geom.get("path_behind"))
@@ -943,6 +961,21 @@ def scheme_c_decide(
     )
     if not need:
         return None
+
+    # ################################
+    # Freeze Hybrid after reverse-budget + empty search until the chassis moves.
+    # chair_083 3epc: 303× all_actions_blocked_at_start while path_behind kept
+    # bypassing the old defer guard — MM near-miss became budget exhaust.
+    # ################################
+    if state.hybrid_dead_until_move and not force and not soft_align:
+        return {
+            "override_action": None,
+            "accepted": False,
+            "reason": "defer_apexnav_after_hybrid_exhausted",
+            "nav_goal": ng.to_dict() if ng is not None else None,
+            "pose_errors": pose_err,
+            "note": "hybrid frozen until pose progress; native ApexNav owns step",
+        }
 
     state.n_hybrid_calls += 1
     turn_pen = 0.0
@@ -1002,8 +1035,15 @@ def scheme_c_decide(
     )
     # Escape when hybrid fails, OR when it keeps proposing TURN_* while turns fail.
     # Allow escape even if XY already near goal — blocked in-place turns still need reverse room.
-    # After several reverse↔forward flips, prefer opposite turn over more reverse.
+    # Keep oscillation guard (do not unlock on empty): aggressive unlock burned reverse
+    # budget and then Hybrid-spammed chair_083 away from the z030 MM success.
+    # FORWARD-in-streak (apexnav_real_episode) is enough for fill_086 to arm Hybrid.
+    # ################################
     oscillating = int(state.n_recovery_oscillation) >= 3
+    hybrid_empty = bool(
+        (not res.get("ok") or (not hybrid_acts and not res.get("goal_reached")))
+        and not pose_err.get("position_reached")
+    )
     need_reverse_escape = bool(
         state.can_reverse()
         and "move_backward" in segments
@@ -1012,10 +1052,7 @@ def scheme_c_decide(
         and not oscillating
         and not state.is_failed_motion(x, z, yaw, ACTION_MOVE_BACKWARD)
         and (
-            (
-                (not res.get("ok") or (not hybrid_acts and not res.get("goal_reached")))
-                and not pose_err.get("position_reached")
-            )
+            hybrid_empty
             or (prefer_rev and hybrid_turn_first and blocked_turn_streak >= 2)
             or (
                 blocked_turn_streak >= 3
@@ -1024,6 +1061,13 @@ def scheme_c_decide(
             )
         )
     )
+    # Freeze further Hybrid once reverse is gone and search is empty.
+    if (
+        hybrid_empty
+        and not state.can_reverse()
+        and not soft_align
+    ):
+        state.hybrid_dead_until_move = True
     if need_reverse_escape:
         res = {
             "ok": True,
@@ -1062,31 +1106,39 @@ def scheme_c_decide(
         }
     # ################################
     # Near goal / turns blocked, reverse unavailable: break ApexNav same-turn
-    # lock with one opposite turn (chair_083 v1b: streak→223 TURN_LEFT only).
-    # Otherwise defer to ApexNav LOOK / soft-REACH.
+    # lock with a *rate-limited* opposite turn (chair_083 v1b: streak→223
+    # TURN_LEFT only). Cap total opposite unlocks — exec_eff 3ep burned 60×
+    # opposite_turn on chair_083 and lost MM confirm. Defer to ApexNav LOOK
+    # / soft-REACH once the cap is hit.
     # ################################
+    if state.last_progress_xy is not None:
+        if math.hypot(x - state.last_progress_xy[0], z - state.last_progress_xy[1]) >= 0.35:
+            state.n_opposite_turn_actions = 0
+            state.last_progress_xy = (float(x), float(z))
     if (
-        blocked_turn_streak >= 3
+        blocked_turn_streak >= 6
+        and int(requested_action) in (ACTION_TURN_LEFT, ACTION_TURN_RIGHT)
+        and state.n_opposite_turn_actions < 3
         and (
             not state.can_reverse()
             or state.is_failed_motion(x, z, yaw, ACTION_MOVE_BACKWARD)
         )
     ):
         # High streak: allow re-evaluating turns even if recently failed.
-        if blocked_turn_streak >= 6:
-            state.failed_motion_keys = [
-                k
-                for k in state.failed_motion_keys
-                if int(k[3])
-                not in (ACTION_TURN_LEFT, ACTION_TURN_RIGHT)
-            ]
-        opp = None
-        if int(requested_action) == ACTION_TURN_LEFT:
-            opp = ACTION_TURN_RIGHT
-        elif int(requested_action) == ACTION_TURN_RIGHT:
-            opp = ACTION_TURN_LEFT
-        if opp is not None and not state.is_failed_motion(x, z, yaw, opp):
+        state.failed_motion_keys = [
+            k
+            for k in state.failed_motion_keys
+            if int(k[3])
+            not in (ACTION_TURN_LEFT, ACTION_TURN_RIGHT)
+        ]
+        opp = (
+            ACTION_TURN_RIGHT
+            if int(requested_action) == ACTION_TURN_LEFT
+            else ACTION_TURN_LEFT
+        )
+        if not state.is_failed_motion(x, z, yaw, opp):
             state.n_recovery_oscillation += 1
+            state.n_opposite_turn_actions += 1
             state.pending_hybrid_actions = []
             return {
                 "override_action": int(opp),
@@ -1094,7 +1146,7 @@ def scheme_c_decide(
                 "reason": "opposite_turn_after_reverse_exhausted",
                 "nav_goal": ng.to_dict() if ng is not None else None,
                 "pose_errors": pose_err,
-                "note": "break repeated blocked native turn without reverse budget",
+                "note": "rate-limited unlock of opposite turn after reverse exhausted",
             }
         if res.get("goal_reached") and not res.get("actions"):
             return {
@@ -1288,6 +1340,13 @@ def update_after_exec(
             state.last_gear = "forward"
     if not blocked and x is not None and z is not None:
         state.clear_failed_if_moved(float(x), float(z), min_move_m=0.30)
+        # ################################
+        # Progress resets opposite-turn cap and re-enables Hybrid.
+        # ################################
+        if moved_m is not None and float(moved_m) > 0.12:
+            state.last_progress_xy = (float(x), float(z))
+            state.n_opposite_turn_actions = 0
+            state.hybrid_dead_until_move = False
 
 
 def write_planner_paths_jsonl(path: Path, state: ReversePlannerState) -> None:
