@@ -38,6 +38,13 @@ DEFAULT_WINDOW = 3
 DEFAULT_NEED = 2
 DEFAULT_ASSOC_DIST_M = 0.75
 # ################################
+# Max step gap for STOP window entries (short-term confirm ≠ ObjectMap memory).
+# ################################
+DEFAULT_CONFIRM_MAX_STEP_GAP = 12
+# After a positive near-ok, allow a few empty LOOK/miss frames without wiping
+# the short STOP window (ReachConfirmLook between two oks).
+DEFAULT_EMPTY_GRACE_AFTER_OK = 2
+# ################################
 # ApexNav EXPL_RESULT (exploration_manager.h):
 #   0 EXPLORATION
 #   1 SEARCH_BEST_OBJECT
@@ -134,6 +141,8 @@ class TargetConfirmTracker:
         assoc_dist_m: float = DEFAULT_ASSOC_DIST_M,
         objectmap_assoc_dist_m: float = DEFAULT_OBJECTMAP_ASSOC_DIST_M,
         require_objectmap_reliable: bool = True,
+        confirm_max_step_gap: int = DEFAULT_CONFIRM_MAX_STEP_GAP,
+        empty_grace_after_ok: int = DEFAULT_EMPTY_GRACE_AFTER_OK,
     ) -> None:
         self.window = int(window)
         self.need = int(need)
@@ -142,10 +151,13 @@ class TargetConfirmTracker:
         self.assoc_dist_m = float(assoc_dist_m)
         self.objectmap_assoc_dist_m = float(objectmap_assoc_dist_m)
         self.require_objectmap_reliable = bool(require_objectmap_reliable)
+        self.confirm_max_step_gap = int(confirm_max_step_gap)
+        self.empty_grace_after_ok = int(empty_grace_after_ok)
         self._hist: Deque[Dict[str, Any]] = deque(maxlen=self.window)
         self._last_centroid: Optional[np.ndarray] = None  # camera (u,v,z) fallback
         self._last_world_centroid: Optional[np.ndarray] = None
         self._last_cluster_id: Optional[int] = None
+        self._empty_grace_left = 0
         self.confirmed = False
         self.last_metrics: Optional[Dict[str, Any]] = None
         self.last_diag: Optional[Dict[str, Any]] = None
@@ -155,9 +167,25 @@ class TargetConfirmTracker:
         self._last_centroid = None
         self._last_world_centroid = None
         self._last_cluster_id = None
+        self._empty_grace_left = 0
         self.confirmed = False
         self.last_metrics = None
         self.last_diag = None
+
+    def _prune_stale(self, step: int) -> None:
+        """Drop STOP-window entries older than confirm_max_step_gap."""
+        # ################################
+        if self.confirm_max_step_gap <= 0 or not self._hist:
+            return
+        keep = [
+            h
+            for h in self._hist
+            if int(h.get("step") or 0) >= int(step) - int(self.confirm_max_step_gap)
+        ]
+        if len(keep) != len(self._hist):
+            self._hist.clear()
+            self._hist.extend(keep)
+        # ################################
 
     def _centroid_cam(
         self, mask: np.ndarray, depth: np.ndarray, metrics: Mapping[str, Any]
@@ -194,28 +222,24 @@ class TargetConfirmTracker:
         objectmap_reliable: Optional[bool],
         expl_result: Optional[int],
     ) -> Tuple[bool, str]:
-        """Prefer ObjectMap reliable; ApexNav SEARCH_* still allows (incl. SUSPICIOUS).
+        """ObjectMap reliability gate with explicit three-way status.
 
         ################################
-        chair_083 online: EE saw chair at 0.59 m under SEARCH_SUSPICIOUS while
-        /object/reliable_target reported reliable=false (no isConfidenceObject
-        cluster). Hard-blocking on False killed the hist-success path. ApexNav
-        intentionally approaches suspicious clusters — Python must still allow
-        EE confirm there; ObjectMap True remains the preferred signal.
-        Explore + ObjectMap False stays blocked (fill_086-class).
+        objectmap_reliable:
+          True  — isConfidenceObject (ready)
+          False — explicit unavailable / no usable cluster (reject; no SEARCH bypass)
+          None  — pending tracked cluster OR topic not ready
+                  (SEARCH_* allows EE confirm; EXPLORATION does not)
+        C++ publishes flag 1 / -1 / 0 → Python True / None / False.
         ################################
         """
         if objectmap_reliable is True:
             return True, "objectmap_reliable"
-        # Navigation Mode / suspicious approach: same ObjectMap-driven SEARCH set.
-        if self._apexnav_search_ok(expl_result):
-            return True, (
-                "apexnav_search_with_unreliable_objectmap"
-                if objectmap_reliable is False
-                else "apexnav_reliable_search_fallback"
-            )
         if objectmap_reliable is False:
             return False, "objectmap_not_reliable"
+        # Pending / not-yet-ready: only SEARCH_* may proceed (native suspicious path).
+        if self._apexnav_search_ok(expl_result):
+            return True, "apexnav_reliable_search_fallback"
         return False, "no_objectmap_reliable_or_search"
 
     def update(
@@ -239,8 +263,10 @@ class TargetConfirmTracker:
         fused_class_confidence: Optional[float] = None,
         object_world_xy: Optional[Sequence[float]] = None,
         objectmap_observation_num: Optional[int] = None,
+        perception_ok: bool = True,
     ) -> Dict[str, Any]:
         """Ingest one independent observation. Same observation_id twice is ignored."""
+        self._prune_stale(step)
         if observation_id is not None and self._hist:
             if self._hist[-1].get("observation_id") == observation_id:
                 out = {
@@ -261,17 +287,77 @@ class TargetConfirmTracker:
                 self.last_diag = out["diag"]
                 return out
 
-        mask, idx, score = best_primary_mask(list(masks), list(label_list), list(score_list))
-        if mask is None:
-            # ################################
-            # VLN adapt: empty frames are NOT independent evidence and must not
-            # evict prior oks from the 2-of-3 window (chair_083: ok@72 then five
-            # no-det frames wiped the window before ok@78 → never reached need=2).
-            # ################################
+        # ################################
+        # Service / invalid frame: not independent evidence — do not touch window.
+        # ################################
+        if not perception_ok:
             n_ok = sum(1 for h in self._hist if h.get("ok"))
             diag = {
                 "observation_id": observation_id,
                 "observation_independent": False,
+                "stop_decision": "perception_invalid_skip",
+                "reliable_target": objectmap_reliable,
+                "confirmation_count": n_ok,
+            }
+            self.last_diag = diag
+            return {
+                "accepted": False,
+                "reason": "perception_invalid",
+                "confirmed": self.confirmed,
+                "metrics": self.last_metrics,
+                "n_ok_in_window": n_ok,
+                "diag": diag,
+            }
+
+        mask, idx, score = best_primary_mask(list(masks), list(label_list), list(score_list))
+        if mask is None:
+            # ################################
+            # Fresh no-target: usually negative evidence. Short grace after a
+            # positive ok keeps ReachConfirmLook misses from wiping n_ok=1
+            # before a second near LOOK (chair_083 v1c: ok@86 then 3 empties).
+            # ################################
+            if self._empty_grace_left > 0 and self._apexnav_search_ok(expl_result):
+                self._empty_grace_left -= 1
+                n_ok = sum(1 for h in self._hist if h.get("ok"))
+                diag = {
+                    "observation_id": observation_id,
+                    "observation_independent": False,
+                    "stop_decision": "empty_grace_hold_window",
+                    "confirmation_reason": "no_primary_detection_grace",
+                    "confirmation_count": n_ok,
+                    "empty_grace_left": self._empty_grace_left,
+                    "reliable_target": objectmap_reliable,
+                    "expl_result": expl_result,
+                }
+                self.last_diag = diag
+                self.last_metrics = None
+                return {
+                    "accepted": True,
+                    "reason": "no_primary_detection_grace",
+                    "confirmed": self.confirmed,
+                    "metrics": None,
+                    "n_ok_in_window": n_ok,
+                    "frame_ok": False,
+                    "frame_reason": "no_primary_detection_grace",
+                    "diag": diag,
+                }
+            entry = {
+                "step": step,
+                "ok": False,
+                "reason": "no_primary_detection",
+                "observation_id": observation_id,
+                "expl_result": expl_result,
+                "reliable_target": objectmap_reliable,
+                "object_cluster_id": object_cluster_id,
+                "detector_source": detector_source,
+                "detected_class": detected_class,
+            }
+            self._hist.append(entry)
+            n_ok = sum(1 for h in self._hist if h.get("ok"))
+            self.confirmed = False
+            diag = {
+                "observation_id": observation_id,
+                "observation_independent": True,
                 "detector_source": detector_source,
                 "detected_class": detected_class,
                 "expl_result": expl_result,
@@ -281,16 +367,18 @@ class TargetConfirmTracker:
                 "reliable_target": objectmap_reliable,
                 "confirmation_count": n_ok,
                 "confirmation_reason": "no_primary_detection",
-                "stop_decision": "no_detection_hold_window",
+                "stop_decision": "continue",
             }
             self.last_diag = diag
             self.last_metrics = None
             return {
                 "accepted": True,
                 "reason": "no_primary_detection",
-                "confirmed": self.confirmed,
+                "confirmed": False,
                 "metrics": None,
                 "n_ok_in_window": n_ok,
+                "frame_ok": False,
+                "frame_reason": "no_primary_detection",
                 "diag": diag,
             }
             # ################################
@@ -415,6 +503,9 @@ class TargetConfirmTracker:
                 self._last_centroid = centroid
             if object_cluster_id is not None:
                 self._last_cluster_id = int(object_cluster_id)
+            # ################################
+            self._empty_grace_left = int(self.empty_grace_after_ok)
+            # ################################
 
         entry = {
             "step": step,

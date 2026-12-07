@@ -692,16 +692,25 @@ void ObjectMap2D::publishReliableTarget()
   int best_label = -1;
   const bool reliable = getBestReliableTarget(id, conf, obs_n, avg, best_label);
   // ################################
-  // VLN adapt: if no isConfidenceObject yet, still publish top primary-label
-  // cluster so Python logs fused_conf during SEARCH_SUSPICIOUS (not zeros).
+  // VLN adapt: distinguish three publish states for Python STOP:
+  //   reliable flag  1.0 = isConfidenceObject (ready STOP candidate)
+  //                 -1.0 = tracked primary cluster, not yet confident (SEARCH pending)
+  //                  0.0 = no primary cluster / unavailable
+  // Do NOT publish 0.0 for a tracked suspicious cluster — that conflated
+  // "not ready" with "explicitly unreliable" and forced a SEARCH bypass.
   // ################################
-  if (!reliable) {
+  float reliable_flag = 0.0f;
+  if (reliable) {
+    reliable_flag = 1.0f;
+  } else {
     double best_conf = -1.0;
+    bool found_primary = false;
     for (const auto& object : objects_) {
       if (object.best_label_ != 0)
         continue;
       const double c = object.confidence_scores_[0];
-      if (c > best_conf) {
+      if (!found_primary || c > best_conf) {
+        found_primary = true;
         best_conf = c;
         id = object.id_;
         conf = c;
@@ -710,6 +719,8 @@ void ObjectMap2D::publishReliableTarget()
         best_label = object.best_label_;
       }
     }
+    if (found_primary)
+      reliable_flag = -1.0f;  // pending / not yet isConfidenceObject
   }
   // ################################
   std_msgs::Float32MultiArray msg;
@@ -717,7 +728,7 @@ void ObjectMap2D::publishReliableTarget()
   msg.data[0] = static_cast<float>(id);
   msg.data[1] = static_cast<float>(conf);
   msg.data[2] = static_cast<float>(obs_n);
-  msg.data[3] = reliable ? 1.0f : 0.0f;
+  msg.data[3] = reliable_flag;
   msg.data[4] = static_cast<float>(avg.x());
   msg.data[5] = static_cast<float>(avg.y());
   msg.data[6] = static_cast<float>(best_label);

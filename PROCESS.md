@@ -1508,3 +1508,17 @@
 **结果**：083 在线 MM 成功（0.60 m@78）；fill 无错误确认；009 仍高 blocked。
 
 **相关**：`reports/mm_objectnav_1000_v1/approach_objectmap_v1/REPORT.md`
+
+---
+
+## 2026-12-07 — Hybrid 阻塞对齐 + ObjectMap 三态 STOP
+
+**模块**：`reverse_planning.py` / `apexnav_real_episode.py` / `target_confirm.py` / `object_map2d.cpp`
+
+**问题**：chair_009 Hybrid 清图可走但 Habitat 拒动（gripper/d455）；倒车振荡；`reliable=0` 与 pending 混淆致 SEARCH 绕过；空窗时效差；083 近距仅 1 次 ok 凑不齐 2-of-3。
+
+**修复**：tip+扫掠；failed-motion；soft_align 预算；三态 reliable；空检测入窗+grace+TTL；settle LOOK。
+
+**结果**：v1e — 083 MM 成功；fill 无误 STOP；009 mismatch 45→2、接管 38%→3.6%，min_d 仍≈2.95 m。
+
+**相关**：`reports/mm_objectnav_1000_v1/hybrid_block_objectmap_v1/REPORT.md`

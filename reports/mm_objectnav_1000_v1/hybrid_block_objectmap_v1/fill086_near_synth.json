@@ -1,0 +1,22 @@
+{
+  "explore_unreliable": {
+    "confirmed": false,
+    "reason": "objectmap_not_reliable",
+    "gate": "objectmap_not_reliable"
+  },
+  "explore_reliable_native_limit": {
+    "confirmed": true,
+    "reason": "ok",
+    "gate": "objectmap_reliable"
+  },
+  "search_pending": {
+    "confirmed": true,
+    "reason": "ok",
+    "gate": "apexnav_reliable_search_fallback"
+  },
+  "search_explicit_false": {
+    "confirmed": false,
+    "reason": "objectmap_not_reliable",
+    "gate": "objectmap_not_reliable"
+  }
+}

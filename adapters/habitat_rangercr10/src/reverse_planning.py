@@ -182,6 +182,10 @@ class OnlineOccMap:
     free_ros: np.ndarray
     robot_scale: float = 0.7
     clearance_m: float = 0.05
+    # ################################
+    # VLN adapt: EE/camera tip along yaw (not full-arm circle). Scaled home reach.
+    # ################################
+    cam_forward_m: Optional[float] = None
 
     @classmethod
     def from_map_listener(cls, map_listener: Any, robot_scale: float = 0.7) -> "OnlineOccMap":
@@ -215,27 +219,80 @@ class OnlineOccMap:
         fp = footprint_at_scale(self.robot_scale)
         return float(fp["chassis_half_length_m"]), float(fp["chassis_half_width_m"])
 
+    def _cam_forward(self) -> float:
+        if self.cam_forward_m is not None:
+            return float(self.cam_forward_m)
+        fp = footprint_at_scale(self.robot_scale)
+        # ################################
+        # Directional tip beyond chassis front only (not full arm-home circle).
+        # Full arm reach over-blocked Hybrid on chair_083 and burned reverse budget.
+        # ################################
+        half_l = float(fp["chassis_half_length_m"])
+        return half_l + 0.12
+
+    def _sample_points_hab(self, x: float, z: float, yaw: float) -> List[Tuple[float, float]]:
+        """Chassis corners/center + forward camera/gripper tip samples (Habitat xz)."""
+        half_l, half_w = self._half()
+        corners = oriented_rect_corners(x, z, yaw, half_l=half_l, half_w=half_w)
+        samples: List[Tuple[float, float]] = [(float(x), float(z))]
+        for cx, cz in corners:
+            samples.append((float(cx), float(cz)))
+        # ################################
+        # Forward tip (d455 / gripper). Lateral ±0.08 m for finger width, not full circle.
+        # ################################
+        fx, fz = math.sin(yaw), math.cos(yaw)
+        rx, rz = math.cos(yaw), -math.sin(yaw)
+        tip = float(self._cam_forward())
+        for s_l in (tip,):
+            for s_w in (0.0, 0.08, -0.08):
+                samples.append(
+                    (
+                        float(x + s_l * fx - s_w * rx),
+                        float(z + s_l * fz - s_w * rz),
+                    )
+                )
+        return samples
+
     def footprint_clear_hab(self, x: float, z: float, yaw: float) -> bool:
-        """True if oriented chassis corners are away from online occupied(+inflate)."""
+        """True if chassis + forward tip samples are clear of occupied(+inflate)."""
         if not self.has_data():
             # ################################
             # No online map yet: do not invent free space; defer to exec probe.
             # ################################
             return True
-        half_l, half_w = self._half()
-        corners = oriented_rect_corners(x, z, yaw, half_l=half_l, half_w=half_w)
-        # also center + rear/front mid
-        samples = [hab_to_ros(float(x), float(z))]
-        for cx, cz in corners:
-            samples.append(hab_to_ros(float(cx), float(cz)))
         obs = self.inflate_ros if self.inflate_ros.shape[0] else self.occ_ros
         if obs.shape[0] == 0:
             return True
+        samples = [hab_to_ros(px, pz) for px, pz in self._sample_points_hab(x, z, yaw)]
         pts = np.asarray(samples, dtype=np.float64)
-        # brute min dist (N small)
         d2 = ((pts[:, None, :] - obs[None, :, :]) ** 2).sum(axis=2)
         min_d = float(np.sqrt(d2.min()))
         return min_d >= float(self.clearance_m)
+
+    def footprint_sweep_clear_hab(
+        self,
+        x: float,
+        z: float,
+        yaw: float,
+        action: int,
+        segments: Dict[str, dict],
+        n_samples: int = 4,
+    ) -> bool:
+        """Check intermediate poses along a PPO primitive (not endpoint-only)."""
+        # ################################
+        nx, nz, nyaw = predict_pose_after(x, z, yaw, action, segments)
+        if abs(nx - x) + abs(nz - z) + abs(wrap_pi(nyaw - yaw)) < 1e-9:
+            return self.footprint_clear_hab(x, z, yaw)
+        n = max(1, int(n_samples))
+        for i in range(1, n + 1):
+            u = float(i) / float(n)
+            ix = float(x) + u * (float(nx) - float(x))
+            iz = float(z) + u * (float(nz) - float(z))
+            iyaw = float(yaw) + u * wrap_pi(float(nyaw) - float(yaw))
+            if not self.footprint_clear_hab(ix, iz, iyaw):
+                return False
+        return True
+        # ################################
 
 
 @dataclass
@@ -250,8 +307,8 @@ class ReversePlannerState:
     n_recovery_oscillation: int = 0
     last_gear: str = "forward"  # forward|reverse
     consec_reverse: int = 0
-    max_reverse_actions: int = 8
-    max_sum_reverse_m: float = 1.6
+    max_reverse_actions: int = 10
+    max_sum_reverse_m: float = 2.2
     max_consec_reverse: int = 3
     blocked_turn_streak: int = 0
     last_turn_blocked: bool = False
@@ -263,6 +320,12 @@ class ReversePlannerState:
     pending_goal_xy: Optional[Tuple[float, float]] = None
     pending_goal_yaw: Optional[float] = None
     planner_paths_log: List[Dict[str, Any]] = field(default_factory=list)
+    # ################################
+    # VLN adapt: short-lived failed (pose_key, action) memory + post-reverse align.
+    # ################################
+    failed_motion_keys: List[Tuple[int, int, int, int]] = field(default_factory=list)
+    soft_align_budget: int = 0
+    last_blocked_pose_xy: Optional[Tuple[float, float]] = None
 
     def can_reverse(self) -> bool:
         return (
@@ -270,6 +333,34 @@ class ReversePlannerState:
             and self.sum_reverse_m < self.max_sum_reverse_m
             and self.consec_reverse < self.max_consec_reverse
         )
+
+    def pose_action_key(
+        self, x: float, z: float, yaw: float, action: int
+    ) -> Tuple[int, int, int, int]:
+        return (
+            int(round(float(x) / 0.15)),
+            int(round(float(z) / 0.15)),
+            int(round(wrap_pi(float(yaw)) / math.radians(30))),
+            int(action),
+        )
+
+    def remember_failed_motion(self, x: float, z: float, yaw: float, action: int) -> None:
+        key = self.pose_action_key(x, z, yaw, action)
+        if key not in self.failed_motion_keys:
+            self.failed_motion_keys.append(key)
+        if len(self.failed_motion_keys) > 24:
+            self.failed_motion_keys = self.failed_motion_keys[-24:]
+        self.last_blocked_pose_xy = (float(x), float(z))
+
+    def is_failed_motion(self, x: float, z: float, yaw: float, action: int) -> bool:
+        return self.pose_action_key(x, z, yaw, action) in self.failed_motion_keys
+
+    def clear_failed_if_moved(self, x: float, z: float, min_move_m: float = 0.30) -> None:
+        if self.last_blocked_pose_xy is None:
+            return
+        if math.hypot(x - self.last_blocked_pose_xy[0], z - self.last_blocked_pose_xy[1]) >= min_move_m:
+            self.failed_motion_keys.clear()
+            self.last_blocked_pose_xy = None
 
 
 def segment_delta(seg: Optional[dict]) -> Tuple[float, float, float]:
@@ -380,7 +471,11 @@ def scheme_b_decide(
         progress = (df1 > df0 - 0.02) or (dist1 + 0.02 < dist0)
     map_ok = True
     if occ is not None and occ.has_data():
-        map_ok = occ.footprint_clear_hab(nx, nz, nyaw)
+        # ################################
+        map_ok = occ.footprint_sweep_clear_hab(
+            x, z, yaw, ACTION_MOVE_BACKWARD, segments, n_samples=4
+        )
+        # ################################
     if not map_ok or not progress:
         return {
             "override_action": None,
@@ -440,6 +535,8 @@ def hybrid_astar_ppo(
     yaw_required: bool = False,
     goal_yaw_tol_rad: float = DEFAULT_GOAL_YAW_TOL_RAD,
     yaw_heuristic_weight: float = 0.55,
+    banned_actions: Optional[Sequence[int]] = None,
+    allow_reverse: bool = True,
 ) -> Dict[str, Any]:
     """Search SE(2) with discrete PPO MOVE/TURN/BACK primitives.
 
@@ -449,6 +546,7 @@ def hybrid_astar_ppo(
     t0 = time.time()
     sx, sz, syaw = start
     gx, gz = goal_xy
+    banned = {int(a) for a in (banned_actions or [])}
 
     def key(x: float, z: float, yaw: float, gear: int) -> Tuple[int, int, int, int]:
         return (
@@ -494,6 +592,17 @@ def hybrid_astar_ppo(
             }
     if ACTION_MOVE_BACKWARD in actions and "move_backward" not in segments:
         actions = [a for a in actions if a != ACTION_MOVE_BACKWARD]
+    if not allow_reverse:
+        actions = [a for a in actions if a != ACTION_MOVE_BACKWARD]
+    if not actions:
+        return {
+            "ok": False,
+            "reason": "no_actions_after_ban",
+            "actions": [],
+            "path": [],
+            "goal_reached": False,
+            "planning_time_s": time.time() - t0,
+        }
     # ################################
     # When turns are known-blocked near wall, expand reverse first.
     # ################################
@@ -553,9 +662,14 @@ def hybrid_astar_ppo(
         # Position ok but yaw missing: keep expanding (turns / adjust).
         expansions += 1
         for a in actions:
+            # ################################
+            # Ban only at the *start* pose (local failure memory); deeper nodes OK.
+            # ################################
+            if k == start_k and a in banned:
+                continue
             nx, nz, nyaw = predict_pose_after(x, z, yaw, a, segments)
             if occ is not None and occ.has_data():
-                if not occ.footprint_clear_hab(nx, nz, nyaw):
+                if not occ.footprint_sweep_clear_hab(x, z, yaw, a, segments, n_samples=3):
                     continue
             new_gear = -1 if a == ACTION_MOVE_BACKWARD else 1
             if a in (ACTION_TURN_LEFT, ACTION_TURN_RIGHT):
@@ -727,10 +841,15 @@ def scheme_c_decide(
     goal_yaw = ng.yaw_hab if ng is not None else None
     # Hard yaw only when explicitly required (not ordinary ApexNav path goals).
     yaw_required = bool(ng.yaw_required) if ng is not None else False
-    # Bounded post-reverse face-best_step: near look after path_behind, soft align once.
     look_df = path_geom.get("look_df")
+    # ################################
+    # VLN adapt: soft_align is post-reverse heading fix ONLY (budgeted).
+    # chair_009: path_behind + large yaw with streak=0 triggered soft_align every
+    # other step → reverse↔forward oscillation. Require budget from a prior reverse.
+    # ################################
     soft_align = bool(
-        path_geom.get("path_behind")
+        state.soft_align_budget > 0
+        and path_geom.get("path_behind")
         and look_df is not None
         and float(look_df) < 0.35
         and goal_yaw is not None
@@ -762,6 +881,8 @@ def scheme_c_decide(
         state.pending_goal_xy = None
         state.pending_goal_yaw = None
 
+    state.clear_failed_if_moved(x, z)
+
     pose_err = (
         ng.pose_errors(x, z, yaw)
         if ng is not None
@@ -776,22 +897,30 @@ def scheme_c_decide(
         }
     )
 
-    # Consume pending only if still bound to this goal.
+    # Consume pending only if still bound to this goal and not a known-failed motion.
     if state.pending_hybrid_actions and state.pending_goal_id == goal_id:
-        a = int(state.pending_hybrid_actions.pop(0))
-        return {
-            "override_action": a,
-            "accepted": True,
-            "reason": "hybrid_pending",
-            "hybrid_queue_left": len(state.pending_hybrid_actions),
-            "nav_goal": ng.to_dict() if ng is not None else None,
-            "pose_errors": pose_err,
-        }
+        a = int(state.pending_hybrid_actions[0])
+        if state.is_failed_motion(x, z, yaw, a):
+            state.pending_hybrid_actions.clear()
+            state.pending_goal_id = None
+            state.pending_goal_xy = None
+            state.pending_goal_yaw = None
+        else:
+            state.pending_hybrid_actions.pop(0)
+            return {
+                "override_action": a,
+                "accepted": True,
+                "reason": "hybrid_pending",
+                "hybrid_queue_left": len(state.pending_hybrid_actions),
+                "nav_goal": ng.to_dict() if ng is not None else None,
+                "pose_errors": pose_err,
+            }
 
     # ################################
     # VLN adapt: Hybrid is escape-only. Do NOT take over on path_behind alone —
     # that caused ~38% explore-step overrides in budget400_v3 (299 eps) and
     # starved native ApexNav decideNextAction. Require real turn-block evidence.
+    # soft_align alone (post-reverse budget) may turn-in-place without reverse.
     # ################################
     path_behind = bool(path_geom.get("path_behind"))
     need = force or (
@@ -813,14 +942,27 @@ def scheme_c_decide(
     if blocked_turn_streak >= 3 or (path_behind and blocked_turn_streak >= 2):
         turn_pen = 1.25 + 0.35 * float(blocked_turn_streak)
         prefer_rev = True
-    if soft_align:
+    # Soft align / reverse budget exhausted → no reverse-first takeover.
+    allow_reverse = bool(state.can_reverse())
+    if soft_align or not allow_reverse:
         prefer_rev = False
-        turn_pen = 0.0
+        turn_pen = 0.0 if soft_align else turn_pen
 
     # Soft align: goal_xy = current (turn in place / short adjust), yaw hard.
     plan_goal_xy = (float(goal[0]), float(goal[1]))
     if soft_align and pose_err.get("position_error_m", 1.0) < 0.6:
         plan_goal_xy = (float(x), float(z))
+
+    banned = [
+        a
+        for a in (
+            ACTION_MOVE_FORWARD,
+            ACTION_MOVE_BACKWARD,
+            ACTION_TURN_LEFT,
+            ACTION_TURN_RIGHT,
+        )
+        if state.is_failed_motion(x, z, yaw, a)
+    ]
 
     res = hybrid_astar_ppo(
         start=(x, z, yaw),
@@ -829,14 +971,18 @@ def scheme_c_decide(
         occ=occ,
         goal_tol_m=float(ng.goal_tol_m) if ng is not None else 0.45,
         turn_penalty=turn_pen,
-        prefer_reverse_first=prefer_rev,
+        prefer_reverse_first=prefer_rev and allow_reverse,
         goal_yaw=goal_yaw if yaw_required else None,
         yaw_required=yaw_required,
         goal_yaw_tol_rad=(
             float(ng.goal_yaw_tol_rad) if ng is not None else DEFAULT_GOAL_YAW_TOL_RAD
         ),
         max_expansions=80 if soft_align else 250,
+        banned_actions=banned,
+        allow_reverse=allow_reverse and not soft_align,
     )
+    if soft_align:
+        state.soft_align_budget = max(0, int(state.soft_align_budget) - 1)
     # ################################
     # Escape seed: one reverse then replan next step (no blind prepend onto plan).
     # Also replace turn-first "successful" hybrid plans while turns keep failing —
@@ -848,11 +994,15 @@ def scheme_c_decide(
     )
     # Escape when hybrid fails, OR when it keeps proposing TURN_* while turns fail.
     # Allow escape even if XY already near goal — blocked in-place turns still need reverse room.
+    # After several reverse↔forward flips, prefer opposite turn over more reverse.
+    oscillating = int(state.n_recovery_oscillation) >= 3
     need_reverse_escape = bool(
         state.can_reverse()
         and "move_backward" in segments
         and (path_geom.get("path_behind") or blocked_turn_streak >= 2)
         and not soft_align
+        and not oscillating
+        and not state.is_failed_motion(x, z, yaw, ACTION_MOVE_BACKWARD)
         and (
             (
                 (not res.get("ok") or (not hybrid_acts and not res.get("goal_reached")))
@@ -890,6 +1040,7 @@ def scheme_c_decide(
         and state.can_reverse()
         and "move_backward" in segments
         and not soft_align
+        and not state.is_failed_motion(x, z, yaw, ACTION_MOVE_BACKWARD)
     ):
         res = {
             "ok": True,
@@ -901,6 +1052,51 @@ def scheme_c_decide(
             "expansions": int(res.get("expansions") or 0),
             "note": "near goal but turns blocked — reverse then replan",
         }
+    # ################################
+    # Near goal / turns blocked, reverse unavailable: break ApexNav same-turn
+    # lock with one opposite turn (chair_083 v1b: streak→223 TURN_LEFT only).
+    # Otherwise defer to ApexNav LOOK / soft-REACH.
+    # ################################
+    if (
+        blocked_turn_streak >= 3
+        and (
+            not state.can_reverse()
+            or state.is_failed_motion(x, z, yaw, ACTION_MOVE_BACKWARD)
+        )
+    ):
+        # High streak: allow re-evaluating turns even if recently failed.
+        if blocked_turn_streak >= 6:
+            state.failed_motion_keys = [
+                k
+                for k in state.failed_motion_keys
+                if int(k[3])
+                not in (ACTION_TURN_LEFT, ACTION_TURN_RIGHT)
+            ]
+        opp = None
+        if int(requested_action) == ACTION_TURN_LEFT:
+            opp = ACTION_TURN_RIGHT
+        elif int(requested_action) == ACTION_TURN_RIGHT:
+            opp = ACTION_TURN_LEFT
+        if opp is not None and not state.is_failed_motion(x, z, yaw, opp):
+            state.n_recovery_oscillation += 1
+            state.pending_hybrid_actions = []
+            return {
+                "override_action": int(opp),
+                "accepted": True,
+                "reason": "opposite_turn_after_reverse_exhausted",
+                "nav_goal": ng.to_dict() if ng is not None else None,
+                "pose_errors": pose_err,
+                "note": "break repeated blocked native turn without reverse budget",
+            }
+        if res.get("goal_reached") and not res.get("actions"):
+            return {
+                "override_action": None,
+                "accepted": False,
+                "reason": "near_goal_defer_to_apexnav",
+                "nav_goal": ng.to_dict() if ng is not None else None,
+                "pose_errors": pose_err,
+                "goal_reached": True,
+            }
     entry = {
         "stamp": time.time(),
         "kind": "hybrid_astar_ppo",
@@ -948,6 +1144,31 @@ def scheme_c_decide(
 
     acts = [int(a) for a in res["actions"]]
     first = acts[0]
+    # ################################
+    # Refuse repeating a locally failed first action (chair_009 identical hybrid×15).
+    # ################################
+    if state.is_failed_motion(x, z, yaw, first):
+        state.pending_hybrid_actions = []
+        state.n_hybrid_fail += 1
+        return {
+            "override_action": None,
+            "accepted": False,
+            "reason": "refuse_recently_failed_motion",
+            "planning_time_s": res.get("planning_time_s"),
+            "nav_goal": ng.to_dict() if ng is not None else None,
+            "pose_errors": pose_err,
+            "hybrid_actions": [ACTION_NAME.get(a, str(a)) for a in acts],
+        }
+    if first == ACTION_MOVE_BACKWARD and not state.can_reverse():
+        state.pending_hybrid_actions = []
+        return {
+            "override_action": None,
+            "accepted": False,
+            "reason": "reverse_budget_exhausted",
+            "planning_time_s": res.get("planning_time_s"),
+            "nav_goal": ng.to_dict() if ng is not None else None,
+            "pose_errors": pose_err,
+        }
     # ################################
     # If Hybrid merely rediscovers the same ApexNav action, do not override —
     # keep native FSM ownership unless we are seeding a reverse escape.
@@ -998,6 +1219,10 @@ def update_after_exec(
     moved_m: Optional[float],
     ppo_delta: Optional[Dict[str, Any]],
     blocked: bool = False,
+    x: Optional[float] = None,
+    z: Optional[float] = None,
+    yaw: Optional[float] = None,
+    action_id: Optional[int] = None,
 ) -> None:
     # ################################
     # VLN adapt: rejected/truncated hybrid step invalidates remaining queue.
@@ -1008,29 +1233,53 @@ def update_after_exec(
         state.pending_goal_xy = None
         state.pending_goal_yaw = None
     name = (actual_action or "").upper()
+    # ################################
+    # Remember blocked (pose, action) so Hybrid does not replan the same fail.
+    # ################################
+    if blocked and x is not None and z is not None and yaw is not None:
+        aid = action_id
+        if aid is None:
+            for k, v in ACTION_NAME.items():
+                if v == name:
+                    aid = int(k)
+                    break
+        if aid is not None:
+            state.remember_failed_motion(float(x), float(z), float(yaw), int(aid))
     is_rev = "BACKWARD" in name or (
         ppo_delta is not None and float(ppo_delta.get("d_forward") or 0.0) < -0.05
     )
     is_fwd = name.startswith("MOVE_FORWARD") or (
         ppo_delta is not None and float(ppo_delta.get("d_forward") or 0.0) > 0.05
     )
+    # ################################
+    # Only successful reverse motion consumes reverse budget. Fully blocked
+    # reverse must not exhaust can_reverse (chair_083: 6 rejected escapes →
+    # stuck at already_at_goal_pose with blocked_turn_streak≫0).
+    # ################################
     if is_rev:
         df = abs(float((ppo_delta or {}).get("d_forward") or moved_m or 0.0))
-        state.n_reverse_actions += 1
-        state.sum_reverse_m += df
-        state.consec_reverse += 1
-        state.n_path_guided_reverse += 1
-        if state.last_gear == "forward":
-            state.n_gear_switches += 1
-        state.last_gear = "reverse"
+        moved = float(moved_m or 0.0)
+        progressed = (not blocked) or moved > 0.04 or df > 0.04
+        if progressed:
+            state.n_reverse_actions += 1
+            state.sum_reverse_m += max(df, moved)
+            state.consec_reverse += 1
+            state.n_path_guided_reverse += 1
+            if state.last_gear == "forward":
+                state.n_gear_switches += 1
+            state.last_gear = "reverse"
+            state.soft_align_budget = max(state.soft_align_budget, 2)
+        # else: failed reverse remembered via failed_motion_keys; budget intact
     else:
         state.consec_reverse = 0
-        if is_fwd:
+        if is_fwd and not blocked:
             if state.last_gear == "reverse":
                 state.n_gear_switches += 1
+                # reverse→forward gear flip: count as oscillation risk
+                state.n_recovery_oscillation += 1
             state.last_gear = "forward"
-
-    # oscillation: reverse then immediate opposite reverse request patterns tracked externally
+    if not blocked and x is not None and z is not None:
+        state.clear_failed_if_moved(float(x), float(z), min_move_m=0.30)
 
 
 def write_planner_paths_jsonl(path: Path, state: ReversePlannerState) -> None:

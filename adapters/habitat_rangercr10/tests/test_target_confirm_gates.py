@@ -129,8 +129,8 @@ def test_chair083_objectmap_reliable_confirms():
     assert outs[-1]["diag"]["object_cluster_id"] == 3
 
 
-def test_search_fallback_without_objectmap_topic():
-    """Missing ObjectMap topic: SEARCH_SUSPICIOUS still allows confirm (fallback)."""
+def test_search_fallback_when_objectmap_pending():
+    """Pending ObjectMap (None) + SEARCH_SUSPICIOUS allows confirm."""
     h, w = 480, 640
     tr = TargetConfirmTracker(window=3, need=2)
     side = int((0.12 * h * w) ** 0.5)
@@ -147,14 +147,14 @@ def test_search_fallback_without_objectmap_topic():
             expl_result=EXPL_SEARCH_SUSPICIOUS,
             world_centroid=[0.0, 0.0, 0.5],
             image_hw=(h, w),
-            objectmap_reliable=None,  # topic not yet seen
+            objectmap_reliable=None,  # pending / topic not ready
         )
     assert out["confirmed"] is True
     assert out["diag"]["apexnav_gate_reason"] == "apexnav_reliable_search_fallback"
 
 
-def test_search_suspicious_allows_when_objectmap_unreliable():
-    """chair_083 pattern: SEARCH_SUSPICIOUS + EE near + ObjectMap reliable=false."""
+def test_explicit_unreliable_not_bypassed_by_search():
+    """SEARCH must not bypass explicit ObjectMap reliable=False."""
     h, w = 480, 640
     tr = TargetConfirmTracker(window=3, need=2)
     side = int((0.24 * h * w) ** 0.5)
@@ -176,8 +176,8 @@ def test_search_suspicious_allows_when_objectmap_unreliable():
             object_cluster_id=2,
             object_world_xy=[1.05, 2.02],
         )
-    assert out["confirmed"] is True
-    assert out["diag"]["apexnav_gate_reason"] == "apexnav_search_with_unreliable_objectmap"
+    assert out["confirmed"] is False
+    assert out["frame_reason"] == "objectmap_not_reliable"
 
 
 def test_search_extreme_alone_rejected():
@@ -204,10 +204,10 @@ def test_search_extreme_alone_rejected():
         assert out["confirmed"] is False
 
 
-def test_no_detection_does_not_evict_ok_window():
-    """Gaps without detections must not wipe prior oks (2-of-3)."""
+def test_empty_detection_enters_window_as_negative():
+    """After grace exhausted, no-target frames count as negatives in 2-of-3."""
     h, w = 480, 640
-    tr = TargetConfirmTracker(window=3, need=2)
+    tr = TargetConfirmTracker(window=3, need=2, empty_grace_after_ok=0)
     side = int((0.2 * h * w) ** 0.5)
     m = _mask_blob(h, w, 160, 120, 160 + side, 120 + side)
     d = _depth_const(h, w, 0.7)
@@ -226,7 +226,7 @@ def test_no_detection_does_not_evict_ok_window():
         object_cluster_id=1,
         object_world_xy=[1.0, 2.0],
     )
-    for i in range(5):
+    for i in range(3):
         tr.update(
             step=2 + i,
             depth=d,
@@ -236,24 +236,151 @@ def test_no_detection_does_not_evict_ok_window():
             observation_id=f"e{i}",
             expl_result=EXPL_SEARCH_SUSPICIOUS,
             image_hw=(h, w),
-            objectmap_reliable=False,
+            objectmap_reliable=True,
         )
+    assert sum(1 for h in tr._hist if h.get("ok")) == 0
+    for step, oid in [(10, "d2"), (11, "d3")]:
+        out = tr.update(
+            step=step,
+            depth=d,
+            masks=[m],
+            label_list=[0],
+            score_list=[0.8],
+            observation_id=oid,
+            expl_result=EXPL_SEARCH_SUSPICIOUS,
+            world_centroid=[1.02, 2.01, 0.4],
+            image_hw=(h, w),
+            objectmap_reliable=True,
+            object_cluster_id=1,
+            object_world_xy=[1.0, 2.0],
+        )
+    assert out["confirmed"] is True
+
+
+def test_empty_grace_keeps_ok_for_second_look():
+    """Short empty grace after ok preserves n_ok until second near LOOK."""
+    h, w = 480, 640
+    tr = TargetConfirmTracker(window=3, need=2, empty_grace_after_ok=2)
+    side = int((0.2 * h * w) ** 0.5)
+    m = _mask_blob(h, w, 160, 120, 160 + side, 120 + side)
+    d = _depth_const(h, w, 0.7)
+    empty = np.zeros((h, w), dtype=np.uint8)
+    tr.update(
+        step=86,
+        depth=d,
+        masks=[m],
+        label_list=[0],
+        score_list=[0.8],
+        observation_id="ok1",
+        expl_result=EXPL_SEARCH_SUSPICIOUS,
+        world_centroid=[1.0, 2.0, 0.4],
+        image_hw=(h, w),
+        objectmap_reliable=None,
+        object_cluster_id=1,
+        object_world_xy=[1.0, 2.0],
+    )
+    for i, oid in enumerate(["e0", "e1"]):
+        out = tr.update(
+            step=87 + i,
+            depth=d,
+            masks=[empty],
+            label_list=[],
+            score_list=[],
+            observation_id=oid,
+            expl_result=EXPL_SEARCH_SUSPICIOUS,
+            image_hw=(h, w),
+            objectmap_reliable=None,
+        )
+        assert out["reason"] == "no_primary_detection_grace"
+        assert out["n_ok_in_window"] == 1
+    out = tr.update(
+        step=92,
+        depth=d,
+        masks=[m],
+        label_list=[0],
+        score_list=[0.8],
+        observation_id="ok2",
+        expl_result=EXPL_SEARCH_SUSPICIOUS,
+        world_centroid=[1.02, 2.01, 0.4],
+        image_hw=(h, w),
+        objectmap_reliable=None,
+        object_cluster_id=1,
+        object_world_xy=[1.0, 2.0],
+    )
+    assert out["confirmed"] is True
+
+
+def test_stale_ok_not_indefinitely_retained():
+    h, w = 120, 160
+    tr = TargetConfirmTracker(window=3, need=2, confirm_max_step_gap=5)
+    m = _mask_blob(h, w, 20, 20, 100, 100)
+    d = _depth_const(h, w, 0.6)
+    tr.update(
+        step=1,
+        depth=d,
+        masks=[m],
+        label_list=[0],
+        score_list=[0.9],
+        observation_id="old",
+        expl_result=EXPL_SEARCH_SUSPICIOUS,
+        world_centroid=[0, 0, 0],
+        image_hw=(h, w),
+        objectmap_reliable=True,
+        object_cluster_id=1,
+        object_world_xy=[0.0, 0.0],
+    )
     out = tr.update(
         step=20,
         depth=d,
         masks=[m],
         label_list=[0],
-        score_list=[0.8],
-        observation_id="d2",
+        score_list=[0.9],
+        observation_id="new",
         expl_result=EXPL_SEARCH_SUSPICIOUS,
-        world_centroid=[1.02, 2.01, 0.4],
+        world_centroid=[0, 0, 0],
         image_hw=(h, w),
         objectmap_reliable=True,
         object_cluster_id=1,
-        object_world_xy=[1.0, 2.0],
+        object_world_xy=[0.0, 0.0],
     )
-    assert out["confirmed"] is True
-    assert out["n_ok_in_window"] >= 2
+    assert out["confirmed"] is False
+    assert out["n_ok_in_window"] == 1
+
+
+def test_perception_invalid_skips_window():
+    h, w = 120, 160
+    tr = TargetConfirmTracker(window=3, need=2)
+    m = _mask_blob(h, w, 20, 20, 100, 100)
+    d = _depth_const(h, w, 0.6)
+    tr.update(
+        step=1,
+        depth=d,
+        masks=[m],
+        label_list=[0],
+        score_list=[0.9],
+        observation_id="a",
+        expl_result=EXPL_SEARCH_SUSPICIOUS,
+        world_centroid=[0, 0, 0],
+        image_hw=(h, w),
+        objectmap_reliable=True,
+        object_cluster_id=1,
+        object_world_xy=[0.0, 0.0],
+    )
+    bad = tr.update(
+        step=2,
+        depth=d,
+        masks=[m],
+        label_list=[0],
+        score_list=[0.9],
+        observation_id="bad",
+        expl_result=EXPL_SEARCH_SUSPICIOUS,
+        image_hw=(h, w),
+        objectmap_reliable=True,
+        perception_ok=False,
+    )
+    assert bad["accepted"] is False
+    assert bad["reason"] == "perception_invalid"
+    assert len(tr._hist) == 1
 
 
 def test_duplicate_observation_id_ignored():
@@ -298,9 +425,12 @@ if __name__ == "__main__":
     test_fill086_cabinet_edge_no_confirm_without_objectmap()
     test_fill086_objectmap_reliable_but_far_cluster_rejected()
     test_chair083_objectmap_reliable_confirms()
-    test_search_fallback_without_objectmap_topic()
-    test_search_suspicious_allows_when_objectmap_unreliable()
-    test_no_detection_does_not_evict_ok_window()
+    test_search_fallback_when_objectmap_pending()
+    test_explicit_unreliable_not_bypassed_by_search()
+    test_empty_detection_enters_window_as_negative()
+    test_empty_grace_keeps_ok_for_second_look()
+    test_stale_ok_not_indefinitely_retained()
+    test_perception_invalid_skips_window()
     test_search_extreme_alone_rejected()
     test_duplicate_observation_id_ignored()
     print("ok")

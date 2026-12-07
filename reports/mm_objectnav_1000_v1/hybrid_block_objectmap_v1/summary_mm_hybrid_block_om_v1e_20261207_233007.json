@@ -1,0 +1,101 @@
+{
+  "metric_version": "mm_v1",
+  "n_rows": 3,
+  "overall": {
+    "name": "overall",
+    "n_planned": 3,
+    "n_scored": 3,
+    "n_success": 1,
+    "n_null_unscorable": 0,
+    "n_infra": 0,
+    "coverage": 1.0,
+    "mm_sr_scored": 0.3333333333333333,
+    "mm_sr_conservative_over_planned": 0.3333333333333333,
+    "wilson95": [
+      0.3333333333333333,
+      0.06149194472039615,
+      0.7923403991979523
+    ],
+    "observation_success_rate": 0.3333333333333333,
+    "correct_confirmation_rate": 0.3333333333333333,
+    "n_task_complete_stops": 3,
+    "mean_steps": 126.0,
+    "mean_path_m": 4.406914907480862,
+    "mean_elapsed_sec": 382.44030928611755,
+    "fail_buckets": {
+      "unconfirmed_planner_stop": 2
+    }
+  },
+  "large": {
+    "name": "large",
+    "n_planned": 3,
+    "n_scored": 3,
+    "n_success": 1,
+    "n_null_unscorable": 0,
+    "n_infra": 0,
+    "coverage": 1.0,
+    "mm_sr_scored": 0.3333333333333333,
+    "mm_sr_conservative_over_planned": 0.3333333333333333,
+    "wilson95": [
+      0.3333333333333333,
+      0.06149194472039615,
+      0.7923403991979523
+    ],
+    "observation_success_rate": 0.3333333333333333,
+    "correct_confirmation_rate": 0.3333333333333333,
+    "n_task_complete_stops": 3,
+    "mean_steps": 126.0,
+    "mean_path_m": 4.406914907480862,
+    "mean_elapsed_sec": 382.44030928611755,
+    "fail_buckets": {
+      "unconfirmed_planner_stop": 2
+    }
+  },
+  "small": {
+    "name": "small",
+    "n_planned": 0,
+    "n_scored": 0,
+    "n_success": 0,
+    "n_null_unscorable": 0,
+    "n_infra": 0,
+    "coverage": 0.0,
+    "mm_sr_scored": null,
+    "mm_sr_conservative_over_planned": null,
+    "wilson95": null,
+    "observation_success_rate": null,
+    "correct_confirmation_rate": null,
+    "n_task_complete_stops": 0,
+    "mean_steps": null,
+    "mean_path_m": null,
+    "mean_elapsed_sec": null,
+    "fail_buckets": {}
+  },
+  "categories": {
+    "chair": {
+      "name": "chair",
+      "n_planned": 3,
+      "n_scored": 3,
+      "n_success": 1,
+      "n_null_unscorable": 0,
+      "n_infra": 0,
+      "coverage": 1.0,
+      "mm_sr_scored": 0.3333333333333333,
+      "mm_sr_conservative_over_planned": 0.3333333333333333,
+      "wilson95": [
+        0.3333333333333333,
+        0.06149194472039615,
+        0.7923403991979523
+      ],
+      "observation_success_rate": 0.3333333333333333,
+      "correct_confirmation_rate": 0.3333333333333333,
+      "n_task_complete_stops": 3,
+      "mean_steps": 126.0,
+      "mean_path_m": 4.406914907480862,
+      "mean_elapsed_sec": 382.44030928611755,
+      "fail_buckets": {
+        "unconfirmed_planner_stop": 2
+      }
+    }
+  },
+  "note": "mm_success from summary.metric_version=mm_v1 only; sr_proxy not used"
+}

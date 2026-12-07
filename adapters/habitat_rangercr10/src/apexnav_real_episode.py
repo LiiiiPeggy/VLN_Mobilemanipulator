@@ -515,6 +515,10 @@ class ApexNavRangerBridge:
         # VLN adapt: ObjectMap reliable target for STOP (native fusion, not Python).
         # ################################
         def on_reliable_target(msg):
+            # ################################
+            # Layout: [id, conf, obs_n, reliable_flag, avg_x, avg_y, best_label, stamp]
+            # reliable_flag: 1=reliable, -1=pending (tracked not confident), 0=unavailable
+            # ################################
             data = list(msg.data) if msg.data is not None else []
             if len(data) < 4:
                 return
@@ -522,11 +526,19 @@ class ApexNavRangerBridge:
             self._objectmap_cluster_id = cid if cid >= 0 else None
             self._objectmap_fused_conf = float(data[1])
             self._objectmap_obs_n = int(round(float(data[2])))
-            self._objectmap_reliable = bool(float(data[3]) >= 0.5)
+            flag = float(data[3])
+            if flag >= 0.5:
+                self._objectmap_reliable = True
+            elif flag <= -0.5:
+                # Pending ObjectMap cluster — not an explicit false judgment.
+                self._objectmap_reliable = None
+            else:
+                self._objectmap_reliable = False
             if len(data) >= 6:
                 self._objectmap_world_xy = [float(data[4]), float(data[5])]
             if len(data) >= 8:
                 self._objectmap_stamp = float(data[7])
+            # ################################
 
         # ################################
         rospy.Subscriber("/habitat/plan_action", Int32, on_action, queue_size=1, buff_size=2**20)
@@ -1864,6 +1876,7 @@ class ApexNavRangerBridge:
             )
             self._online_confirmed = False
             self._force_confirmed_stop = False
+            self._confirm_settle_looks_left = 0
             self._any_gt_observation_ok = False
             self._stop_frame_gt = None
             self._last_pred_metrics = None
@@ -2058,6 +2071,30 @@ class ApexNavRangerBridge:
                         self._consec_blocked_same = 0
                         self._last_blocked_action = None
                 # ################################
+                # VLN adapt: after one near-ok (≤1 m) in SEARCH, spend up to two
+                # MOVE_FORWARD steps as LOOK to collect the second 2-of-3 vote
+                # (chair_083: ok@86 then FORWARD left the view before 2nd det).
+                # ################################
+                if (
+                    not self._online_confirmed
+                    and int(action) == ACTION.MOVE_FORWARD
+                    and int(self._confirm_settle_looks_left) > 0
+                    and int(self.expl_result or -1)
+                    in (
+                        1,
+                        2,
+                        3,
+                    )  # SEARCH_BEST / OVER_DEPTH / SUSPICIOUS
+                ):
+                    action = ACTION.TURN_DOWN
+                    self._confirm_settle_looks_left -= 1
+                    if rev_decision is None:
+                        rev_decision = {}
+                    if isinstance(rev_decision, dict):
+                        rev_decision = dict(rev_decision)
+                        rev_decision["confirm_settle_look"] = True
+                        self._last_rev_decision = rev_decision
+                # ################################
                 # VLN adapt: bounded failure feedback — if planner re-requests the
                 # same fully-blocked base action ≥3 times, spend this step on a
                 # recovery that can change observation / chassis pose.
@@ -2251,13 +2288,23 @@ class ApexNavRangerBridge:
                         float(exec_info.get("yaw_delta") or 0.0)
                     ) > math.radians(10):
                         self._blocked_turn_streak = 0
+                # ################################
                 revplan.update_after_exec(
                     self._rev_state,
-                    actual_action=str(exec_info.get("actual_action") or ""),
+                    actual_action=str(
+                        exec_info.get("actual_action")
+                        or exec_info.get("action_name")
+                        or ""
+                    ),
                     moved_m=exec_info.get("moved_m"),
                     ppo_delta=exec_info.get("ppo_delta"),
                     blocked=bool(fully_blocked or exec_info.get("blocked")),
+                    x=float(self.env.base_xyz[0]),
+                    z=float(self.env.base_xyz[2]),
+                    yaw=float(self.env.base_yaw),
+                    action_id=int(action),
                 )
+                # ################################
                 if fully_blocked and action in BASE_ACTS and recovery_meta is None:
                     if self._last_blocked_action == action:
                         self._consec_blocked_same += 1
@@ -2417,6 +2464,21 @@ class ApexNavRangerBridge:
                     # ################################
                     self._last_pred_metrics = conf_out.get("metrics")
                     self._last_confirm_diag = conf_out.get("diag")
+                    # ################################
+                    # Arm settle LOOKs after first near-ok for 2-of-3.
+                    # ################################
+                    _m = conf_out.get("metrics") or {}
+                    if (
+                        conf_out.get("frame_ok")
+                        and _m.get("ok")
+                        and float(_m.get("median_distance_m") or 99.0) <= 1.0
+                        and int(conf_out.get("n_ok_in_window") or 0) == 1
+                        and not self._online_confirmed
+                    ):
+                        self._confirm_settle_looks_left = max(
+                            int(self._confirm_settle_looks_left), 2
+                        )
+                    # ################################
                     if conf_out.get("confirmed") and not self._online_confirmed:
                         self._online_confirmed = True
                         # ################################

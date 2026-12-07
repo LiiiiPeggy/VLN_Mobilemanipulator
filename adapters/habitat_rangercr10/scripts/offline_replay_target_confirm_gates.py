@@ -55,12 +55,23 @@ def replay(steps_path: Path) -> dict:
         edge = vis < 0.05
         m, d, bbox = _synth_mask_depth(vis, dist, edge=edge)
         # ################################
-        # VLN adapt: hist logs lack /object/reliable_target; use SEARCH fallback
-        # and treat ObjectMap reliable when expl_result in {1,2,3}.
+        # Prefer logged ObjectMap fields; else SEARCH→pending(None), explore→False.
         # ################################
         er = s.get("expl_result")
-        om_rel = True if er in (1, 2, 3) else (False if er == 0 else None)
+        if "objectmap_reliable" in s:
+            om_rel = s.get("objectmap_reliable")
+            # Hist binary publish used 0 for both "pending" and "none". Under SEARCH,
+            # treat logged False as pending so offline matches three-way online flag.
+            if om_rel is False and er in (1, 2, 3):
+                om_rel = None
+        else:
+            om_rel = None if er in (1, 2, 3) else (False if er == 0 else None)
+        cid = s.get("objectmap_cluster_id")
+        fused = s.get("objectmap_fused_conf")
+        om_xy = s.get("objectmap_world_xy")
         wc = [0.0, float(s["step"]) * 0.01, 0.4]
+        if om_xy is not None and len(om_xy) >= 2:
+            wc = [float(om_xy[0]), float(om_xy[1]), 0.4]
         out = tr.update(
             step=int(s["step"]),
             depth=d,
@@ -74,9 +85,13 @@ def replay(steps_path: Path) -> dict:
             image_hw=(480, 640),
             detected_class="target",
             objectmap_reliable=om_rel,
-            object_cluster_id=0 if om_rel else None,
-            fused_class_confidence=0.7 if om_rel else 0.2,
-            object_world_xy=[wc[0], wc[1]] if om_rel else None,
+            object_cluster_id=cid if cid is not None else (0 if om_rel is not False else None),
+            fused_class_confidence=fused if fused is not None else (0.7 if om_rel else 0.2),
+            object_world_xy=(
+                [float(om_xy[0]), float(om_xy[1])]
+                if om_xy is not None and len(om_xy) >= 2
+                else ([wc[0], wc[1]] if om_rel is not False else None)
+            ),
         )
         # ################################
         events.append(
