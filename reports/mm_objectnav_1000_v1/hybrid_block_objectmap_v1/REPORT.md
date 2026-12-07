@@ -120,7 +120,7 @@
 
 ## 5. 版本
 
-- Git SHA：见本提交（推送后写回）。  
+- Git SHA：`b488df4`。  
 - 报告：`reports/mm_objectnav_1000_v1/hybrid_block_objectmap_v1/REPORT.md`  
 - Demo（2fps，`*.mp4` 不进 Git；D 盘 runs）：
   - `.../hybrid_block_objectmap_v1/demo_v1e_large_chair_009_2fps.mp4`
