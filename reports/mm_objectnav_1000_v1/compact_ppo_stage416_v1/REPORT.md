@@ -99,6 +99,7 @@ Batch：`mm_compact_ppo416_z030_20261208_012036`
 
 | 项 | 值 |
 |---|---|
+| Git SHA | `2206cc6673047874fa8e447bf116f77bb4683bd8` |
 | 本报告 | `reports/mm_objectnav_1000_v1/compact_ppo_stage416_v1/` |
 | 模型 SHA-256 | `58d468a99a581696e99e3caf02121230148998dfd4bd72ee3f0e3cc2a8883cdc` |
 | 正式 env | `adapters/habitat_rangercr10/scripts/run_mm_formal_defaults.env` |
