@@ -94,6 +94,8 @@ Hybrid `planning_time_s` ≈ **1–2 ms**，expansions≈1。
 
 | 项 | 值 |
 |---|---|
+| Git SHA |  |
+| Git SHA | `fcaf1cc923144a3a91091a6bb7ee558bf5265292` |
 | 模型 SHA-256 | `58d468a99a581696e99e3caf02121230148998dfd4bd72ee3f0e3cc2a8883cdc` |
 | 配置 | `run_mm_formal_defaults.env`（stage416 z030, cam0.52） |
 | 报告 | `reports/mm_objectnav_1000_v1/exec_efficiency_v1/` |
