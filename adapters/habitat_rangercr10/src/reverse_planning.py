@@ -1004,19 +1004,19 @@ def scheme_c_decide(
         cur_goal = (round(float(goal[0]), 2), round(float(goal[1]), 2))
         cur_map = _local_map_sig()
         cur_arm = _arm_sig()
+        # ################################
+        # Unlock only on goal / arm change. Local map cell counts flicker every
+        # inflate frame and caused Hybrid re-search storms (chair_083 BAD:
+        # 253x already_at_goal_pose after freeze re-eval). Map alone != unlock.
+        # ################################
         goal_chg = state.freeze_goal_xy is not None and state.freeze_goal_xy != cur_goal
-        map_chg = (
-            state.freeze_map_sig is not None
-            and cur_map is not None
-            and any(abs(a - b) >= 25 for a, b in zip(state.freeze_map_sig, cur_map))
-        )
         arm_chg = (
             state.freeze_arm_sig is not None
             and cur_arm is not None
             and state.freeze_arm_sig != cur_arm
         )
         if (
-            (goal_chg or map_chg or arm_chg)
+            (goal_chg or arm_chg)
             and state.hybrid_freeze_reeval_count < int(state.max_hybrid_freeze_reevals)
         ):
             state.hybrid_dead_until_move = False

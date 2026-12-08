@@ -286,7 +286,12 @@ fi
 ROBOT_SCALE="${ROBOT_SCALE:-0.7}"
 CAMERA_MODE="${CAMERA_MODE:-fixed_base_gimbal}"
 LOOK_BACKEND="${LOOK_BACKEND:-ppo_ee_rpy}"
-PPO_LOOK_DIR="${PPO_LOOK_DIR:-/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_look_bundle_model9999}"
+# ################################
+# VLN adapt: defaults match run_mm_formal_defaults.env (stage416 z030).
+# Prefer `source run_mm_formal_defaults.env` for formal batches; these fallbacks
+# prevent silent model_9999 / stage410d z040 if env was not sourced.
+# ################################
+PPO_LOOK_DIR="${PPO_LOOK_DIR:-/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_look_bundle_stage416_m18000_z030}"
 FORCE_SPAWN_JSON="${FORCE_SPAWN_JSON:-}"
 # ################################
 # VLN adapt (perf/correctness): host path is invisible in container.
@@ -305,9 +310,9 @@ if [[ -n "$FORCE_SPAWN_JSON" ]]; then
   echo "FORCE_SPAWN_JSON OK → $FORCE_SPAWN_JSON"
 fi
 # ################################
-PPO_RAISE_JSON="${PPO_RAISE_JSON:-/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_raise_stage410d_z040.json}"
+PPO_RAISE_JSON="${PPO_RAISE_JSON:-/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_raise_stage416_m18000_z030.json}"
 EXEC_BACKEND="${EXEC_BACKEND:-ppo_chassis}"
-PPO_CHASSIS_DIR="${PPO_CHASSIS_DIR:-/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_chassis_bundle_model9999}"
+PPO_CHASSIS_DIR="${PPO_CHASSIS_DIR:-/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_chassis_bundle_stage416_m18000_z030}"
 SCALE_ARGS="--robot_scale $ROBOT_SCALE --camera_mode $CAMERA_MODE --look_backend $LOOK_BACKEND --exec_backend $EXEC_BACKEND"
 if [[ -n "$FORCE_SPAWN_JSON" ]]; then
   SCALE_ARGS="$SCALE_ARGS --force_spawn_json '$FORCE_SPAWN_JSON'"

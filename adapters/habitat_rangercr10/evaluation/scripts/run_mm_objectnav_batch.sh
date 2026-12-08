@@ -8,7 +8,8 @@ ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
 # shellcheck disable=SC1091
 source "$ROOT/adapters/habitat_rangercr10/scripts/run_mm_formal_defaults.env"
 
-LIST="${LIST_JSON:-$ROOT/adapters/habitat_rangercr10/evaluation/lists/mm_objectnav_1000_v1.json}"
+# Prefer EPISODE_LIST from run_mm_formal_defaults.env (stage416 verified large600).
+LIST="${LIST_JSON:-${EPISODE_LIST:-$ROOT/adapters/habitat_rangercr10/evaluation/lists/mm_objectnav_1000_v1_large600_stage416_final.json}}"
 REPORT_DIR="${REPORT_DIR:-$ROOT/reports/mm_objectnav_1000_v1}"
 OUT_ROOT="${OUT_DIR}"
 BATCH_ID="${BATCH_ID:-mm1000_$(date +%Y%m%d_%H%M%S)}"

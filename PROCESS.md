@@ -5,6 +5,22 @@
 
 ---
 
+## 2026-12-08 formal_freeze（600 spawn + stuck 回退 + 配置冻结）
+
+**模块**：spawn 校验/修复；exploration_fsm；reverse_planning；formal defaults/list  
+
+**问题**：stage410d z040 spawn 未在 stage416 z030 下全量验合法；ffa7afa 成功 TURN 复位 stuck → chair_083 近物 L/R 空转；正式清单/模型默认需冻结。  
+
+**操作**：按场景复用 Habitat 做 600 初始化检查（方案 A yaw→XY≤2 m）；写 stage416 清单与 spawn；stuck 计数局部回退原生 XY，保留 NearObjectStuck×2.5；Hybrid 冻结去 map 解锁；env/batch 钉 stage416。  
+
+**实测**：合法 573/600（未修 27，待用户决策）；bed_007 NearObjectStuck→REACH；chair_083 仍预算耗尽未确认。  
+
+**结论**：配置可冻结；全量 600 仍被 27 非法 spawn 阻塞。不自动开正式批。  
+
+**相关**：`reports/mm_objectnav_1000_v1/formal_freeze_v1/REPORT.md`
+
+---
+
 ## 2026-12-08 nav_term_fix（终止误标 / STUCKING 早停）
 
 **模块**：exploration_fsm / mm_evaluator / ingest / reverse_planning  

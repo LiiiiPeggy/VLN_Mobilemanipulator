@@ -1,0 +1,53 @@
+{
+  "spawn": {
+    "x": -0.25784000754356384,
+    "z": -4.214839935302734,
+    "yaw": -0.6862243666815732,
+    "floor_y": 0.04248,
+    "base_y": 0.35181,
+    "adapted_episode": true,
+    "ok": true,
+    "offset_from_episode_m": 1.5000000646972653,
+    "arm_q_used": [
+      0.11299133284770226,
+      0.5839518817836991,
+      -1.951606706508803,
+      -1.777112081167631,
+      -1.5528778184957106,
+      0.008087597554592972
+    ],
+    "spawn_source": "xy_yaw",
+    "initial_penetration": false,
+    "validation": {
+      "raise_json": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_raise_stage416_m18000_z030.json",
+      "raise_sha256": "137f99536677575d2b86a25adf776d39d83393ff7c9f0a1de490f4a10be5310d",
+      "ppo_home_profile": "stage416",
+      "z_hold": "z030",
+      "robot_scale": 0.7,
+      "executor": "kinematic_collision_v1.2.2",
+      "repair_mode": "xy_yaw",
+      "checked_at": "2026-12-08T12:51:21+0000"
+    }
+  },
+  "original_start_position": [
+    -0.25784,
+    0.04248,
+    -5.71484
+  ],
+  "original_start_rotation": [
+    0,
+    0.33642,
+    0,
+    -0.94171
+  ],
+  "pose_before_stage416_check": {
+    "x": -0.25784,
+    "z": -5.71484,
+    "yaw": -0.6862243666815732
+  },
+  "episode_id": "3",
+  "list_id": "large_bed_039",
+  "scene_filter": "bxsVRursffK",
+  "object_category": "bed",
+  "raise_json": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_raise_stage416_m18000_z030.json"
+}

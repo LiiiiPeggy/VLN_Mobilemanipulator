@@ -297,7 +297,7 @@ VLN_Mobilemanipulator/
 | 证据 | hy1：hold 8.0 时 keep×26，dtg 0.485→0.167，moved↑；仍无 REACH/STOP（阻断见 soft_reach） |
 | 注意 | 正式套件改用 **MM-SR (`metric_version=mm_v1`)**；旧 `SR_proxy`/VIEW_POINTS 仅历史复现 |
 | Demo 紫 A* / 红目标：`selected_path`（尾点=红目标）；**默认 `PLAN_DIAG_ENABLE=true`**；缺 `native_plan_diag.jsonl` 则无叠加 | `exploration_rangercr10.launch`；`_refresh_astar_plan_ros` |
-| 机载 D455 相对底盘 XY≈0.65 m；正式接近 stand-off 优先 {0.5,0.70,0.85}+`camera_forward_offset_m`(0.65)，失败再试 native 无 offset | `exploration_manager.cpp`；launch `camera_forward_offset_m` |
+| 机载 D455 相对底盘：stage416 z030 @0.7× 正式 **`camera_forward_offset_m=0.52`**（旧 9999+z040 为 0.65）；stand-off 仍走 cam-aware next_pos | `run_mm_formal_defaults.env`；launch |
 | ObjectMap 可靠目标 ROS：`/object/reliable_target`；`reliable_flag` **1/-1/0** → Python **True/None/False**；explicit False 不被 SEARCH 绕过；None 仅 SEARCH_* 可回退；正常空检测入 2-of-3（近 ok 后短 grace）；TTL + observation_id 去重 | `object_map2d.cpp`；`target_confirm.py` |
 | Hybrid C 足迹：底盘矩形 + tip 半长补偿 + primitive 中间扫掠；blocked 清 pending + failed-motion 短记忆；soft_align 仅倒车后预算；**FORWARD 零位移满拒**计入 streak；倒车预算耗尽且 Hybrid 空搜后 `hybrid_dead_until_move`；opposite_turn 限流≤3 | `reverse_planning.py`；`apexnav_real_episode.py` |
 | 近 ok 后最多 2 步 FORWARD→LOOK settle，凑齐 2-of-3 | `apexnav_real_episode.py` |
@@ -338,13 +338,14 @@ VLN_Mobilemanipulator/
 | 项 | 值 | 证据 |
 |----|----|------|
 | 正式配置 | `run_mm_formal_defaults.env`（含 `SAVE_STOP_EVIDENCE`） | scripts/ |
-| large600 正式清单 | `mm_objectnav_1000_v1_large600_final.json` SHA-256 `19b248bc…323a7a4`（六类×100；553 原合法 +47 fill） | evaluation/lists/ |
+| large600 正式清单 | **`mm_objectnav_1000_v1_large600_stage416_final.json`**（stage416 z030 校验；573 ok +27 unrepaired 标记；`EPISODE_LIST` 唯一指向）。历史 `large600_final.json` 仅追溯 | evaluation/lists/；`formal_freeze_v1/` |
 | 历史 raw/ok | `…_large600.json` / `…_adapted_ok_only.json` 保留不覆盖 | evaluation/lists/ |
 | PPO **stage416 model_18000**（正式） | SHA-256 `58d468a9…3cdc` | LocoManip_Lab/models/ranger_cr10/stage416/ |
 | PPO model_9999（回退） | SHA-256 `94ffb7af…7ce5` | LocoManip_Lab/models/ranger_cr10/ |
 | raise | **z030 stage416**（非 z040）；bundle `ppo_*_stage416_m18000_z030` | D 盘 runs/habitat_rangercr10/ |
-| 最近正式批 | `mm_large600_budget400_v2_20261202_142956` **STOPPED**（124/600，MM-SR≈2.4%）；勿混下一正式切 | `formal600_budget400_v2_STOPPED.json` |
-| 导航默认 | C + soft030 + **400/374** + **cam0.52** + tip_extra0.07 + vis_confirm 2/3；SAVE_DEMO/STEP=0，STOP_EVIDENCE=1；执行层 **v1.2.2 / SUPPORT_NORMAL_Y_MIN=0.25**；PPO stage416 z030 | `run_mm_formal_defaults.env` |
+| 最近正式批 | 尚未用 stage416 清单开全量；历史 `budget400_v2` STOPPED 勿混批 | `formal_freeze_v1/REPORT.md` |
+| 导航默认 | C + soft030 + **400/374** + **cam0.52** + tip_extra0.07 + vis_confirm 2/3；SAVE_DEMO/STEP=0，STOP_EVIDENCE=1；执行层 **v1.2.2 / SUPPORT_NORMAL_Y_MIN=0.25**；PPO stage416 z030；stuck=原生 XY + NearObjectStuck soft×2.5 | `run_mm_formal_defaults.env` |
+| spawn 校验 | 正式前须 stage416 z030 初始化合法；工具 `verify_repair_large600_stage416.py`；当前 27 unrepaired 阻塞全量 | `spawns_large_stage416/`；`unrepaired_27.csv` |
 | 历史批 | 500 步 `…104108`=DIAGNOSTIC（FORCE_SPAWN 路径错）；与 budget400_v2 均不可混算 | reports/ |
 | 批间禁改 | 持锁禁改导航核心；执行层常量热改经挂载影响后续 ep（须披露） | AGENTS.md |
 

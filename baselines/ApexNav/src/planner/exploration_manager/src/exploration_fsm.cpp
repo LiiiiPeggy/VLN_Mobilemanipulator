@@ -544,27 +544,25 @@ int ExplorationFSM::callActionPlanner()
   }
 
   // ################################
-  // VLN adapt: action-aware global stuck counter (same feedback as soft_reach).
-  // Successful ±30° TURN must NOT accumulate toward MAX_STUCKING_COUNT→FINISH —
-  // smoke12 bed_007 died after LEFT/RIGHT oscillation while still ~0.97 m from
-  // next_pos (XY drift ≪ STUCKING_DISTANCE). LOOK never counts via chassis XY.
-  // MOVE_FORWARD: XY stuck only. Obstructed turns (yaw_stuck) still count.
+  // VLN adapt: stuck counting (formal_freeze_v1)
+  // Reuse native ApexNav XY progress for stucking_action_count_: turn-in-place
+  // with no translation accumulates. ffa7afa action-aware RESET on successful
+  // TURN cleared the counter forever (chair_083: 287 turn streak, never
+  // STUCKING/REACH). Near-SEARCH HOLD had the same failure mode when L/R yaw
+  // always succeeded. soft_reach_stuck remains action-aware separately so a
+  // normal ±30° turn does not false-trigger soft REACH.
+  // NearObjectStuck (below) converts STUCKING→REACH inside stand-off ring
+  // (soft*2.5=1.125 m) so bed_007-class SEARCH@~0.97 m faces confirm instead
+  // of FINISH.
   // ################################
-  bool count_as_stuck = false;
-  if (last_action == ACTION::MOVE_FORWARD) {
-    count_as_stuck = pose_stuck;
-  } else if (last_action == ACTION::TURN_LEFT || last_action == ACTION::TURN_RIGHT) {
-    count_as_stuck = yaw_stuck;
-  } else {
-    count_as_stuck = false;  // LOOK UP/DOWN / STOP / other
-  }
-  if (count_as_stuck) {
+  const double near_object_stuck_dist = soft_reach_distance * 2.5;
+  if (pose_stuck) {
     fd_->stucking_action_count_++;
-    ROS_ERROR_COND(fd_->stucking_action_count_ > 15, "Stucking action count = %d",
-        fd_->stucking_action_count_);
   } else {
     fd_->stucking_action_count_ = 0;
   }
+  ROS_ERROR_COND(fd_->stucking_action_count_ > 15, "Stucking action count = %d",
+      fd_->stucking_action_count_);
   // ################################
 
   // If stuck for too long globally, terminate episode
@@ -572,11 +570,8 @@ int ExplorationFSM::callActionPlanner()
     // ################################
     // VLN adapt: if we are already at the object stand-off ring, convert to
     // REACH for visual confirm instead of killing the episode (chair_083).
-    // Threshold ≥ cam-aware stand-off ring (~0.5+0.52=1.02). soft_reach*2=0.90
-    // undershot stand-off and missed NearObjectStuck on bed_007 (dist=0.97).
-    // Use *2.5 (=1.125) — avoids private camera_forward_offset_m_ access.
+    // Threshold soft_reach*2.5 (=1.125) covers cam-aware stand-off≈1.02 @0.52.
     // ################################
-    const double near_object_stuck_dist = soft_reach_distance * 2.5;
     if (fp_->enable_visual_confirm_stop_ &&
         (final_res == FINAL_RESULT::SEARCH_OBJECT ||
             fd_->final_result_ == FINAL_RESULT::SEARCH_OBJECT) &&

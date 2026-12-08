@@ -1,0 +1,2627 @@
+[
+  {
+    "id": "large_sofa_039",
+    "category": "sofa",
+    "mode": "xy_yaw",
+    "offset_m": 2.000000030517578,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 6.663249969482422,
+      "z": 3.9771900177001953,
+      "yaw": 0.9787608293154997,
+      "floor_y": 0.0184
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_088",
+    "category": "sofa",
+    "mode": "yaw_only",
+    "offset_m": 0.0,
+    "yaw_delta_rad": -1.0471975511965974,
+    "pose1": {
+      "x": 1.93113,
+      "z": -6.63004,
+      "yaw": 0.7470964835734473,
+      "floor_y": 0.0184
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_003",
+    "category": "plant",
+    "mode": "xy_yaw",
+    "offset_m": 0.5999999030100839,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 11.15367603302002,
+      "z": -3.870445966720581,
+      "yaw": -2.2678348594664177,
+      "floor_y": 0.0184
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_048",
+    "category": "plant",
+    "mode": "yaw_only",
+    "offset_m": 0.0,
+    "yaw_delta_rad": -1.0471975511965979,
+    "pose1": {
+      "x": 3.28235,
+      "z": -4.71716,
+      "yaw": -2.737344189992135,
+      "floor_y": 0.0184
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_052",
+    "category": "plant",
+    "mode": "yaw_only",
+    "offset_m": 0.0,
+    "yaw_delta_rad": -3.141592653589793,
+    "pose1": {
+      "x": 2.874,
+      "z": -4.92528,
+      "yaw": 2.3694941101970595,
+      "floor_y": 0.0184
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_063",
+    "category": "plant",
+    "mode": "xy_yaw",
+    "offset_m": 1.5000000345749853,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 4.389579772949219,
+      "z": -2.4808101654052734,
+      "yaw": 2.0628845060567187,
+      "floor_y": 0.0184
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_075",
+    "category": "plant",
+    "mode": "xy_yaw",
+    "offset_m": 1.0000002305603028,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -1.5236999988555908,
+      "z": 4.475240230560303,
+      "yaw": 1.9726322292786085,
+      "floor_y": 0.0184
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_024",
+    "category": "toilet",
+    "mode": "xy_yaw",
+    "offset_m": 1.500000120544447,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 4.954909801483154,
+      "z": -6.534850120544434,
+      "yaw": 0.5917133493243433,
+      "floor_y": 0.0184
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_052",
+    "category": "toilet",
+    "mode": "xy_yaw",
+    "offset_m": 1.4999999816520297,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 4.880149841308594,
+      "z": 1.259889841079712,
+      "yaw": 2.676074928006018,
+      "floor_y": 0.0184
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_097",
+    "category": "toilet",
+    "mode": "xy_yaw",
+    "offset_m": 0.5999999580764772,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -1.007290005683899,
+      "z": 1.788040041923523,
+      "yaw": 3.0607299520140527,
+      "floor_y": 0.0184
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_024",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 2.000000005168915,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 2.3489999771118164,
+      "z": 0.1585800051689148,
+      "yaw": -2.1246099704936694,
+      "floor_y": 0.0684
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_038",
+    "category": "sofa",
+    "mode": "xy_yaw",
+    "offset_m": 0.9999999586486821,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 3.7061400413513184,
+      "z": -0.29554998874664307,
+      "yaw": -0.895129369788952,
+      "floor_y": 0.04944
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_058",
+    "category": "sofa",
+    "mode": "xy_yaw",
+    "offset_m": 0.5999996682739256,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 12.619839668273926,
+      "z": -0.8473399877548218,
+      "yaw": 0.6743887459769088,
+      "floor_y": -0.00056
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_061",
+    "category": "sofa",
+    "mode": "xy_yaw",
+    "offset_m": 1.0000001745224005,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 19.90038299560547,
+      "z": -0.6573331952095032,
+      "yaw": 2.165236881973341,
+      "floor_y": -0.00056
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_092",
+    "category": "sofa",
+    "mode": "xy_yaw",
+    "offset_m": 0.9999998922729496,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 3.831540107727051,
+      "z": -0.34981998801231384,
+      "yaw": -2.0089830728372577,
+      "floor_y": 0.04944
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_090",
+    "category": "plant",
+    "mode": "xy_yaw",
+    "offset_m": 2.0000000029754665,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 0.5303699970245361,
+      "z": -3.812930107116699,
+      "yaw": -2.816382553205717,
+      "floor_y": 2.84944
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_050",
+    "category": "toilet",
+    "mode": "xy_yaw",
+    "offset_m": 1.0000004207410025,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 20.243507385253906,
+      "z": -0.7310932278633118,
+      "yaw": 0.10691073906795244,
+      "floor_y": -0.00056
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_032",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 1.4999999828720745,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 9.267180442810059,
+      "z": -1.5422099828720093,
+      "yaw": -0.5274944724217012,
+      "floor_y": -0.00056
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_080",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 1.5000003808593751,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 9.206390380859375,
+      "z": -0.6605799794197083,
+      "yaw": -1.1508457774201593,
+      "floor_y": 0.04789
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_092",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 2.0000000793457033,
+    "yaw_delta_rad": 0.7853981633974483,
+    "pose1": {
+      "x": 1.2480499744415283,
+      "z": -2.731800079345703,
+      "yaw": -1.8326003089235168,
+      "floor_y": 0.01379
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_094",
+    "category": "plant",
+    "mode": "xy_yaw",
+    "offset_m": 1.000000210723877,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 2.7949399948120117,
+      "z": -4.448540210723877,
+      "yaw": 0.0885890398864623,
+      "floor_y": 1.32964
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_095",
+    "category": "plant",
+    "mode": "yaw_only",
+    "offset_m": 0.0,
+    "yaw_delta_rad": -3.141592653589793,
+    "pose1": {
+      "x": 2.79214,
+      "z": -2.04475,
+      "yaw": 0.9709256894106972,
+      "floor_y": 1.32964
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_072",
+    "category": "toilet",
+    "mode": "xy_yaw",
+    "offset_m": 0.5999999536132743,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -4.066534042358398,
+      "z": -1.6976959705352783,
+      "yaw": 1.256253367400065,
+      "floor_y": 1.32964
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_098",
+    "category": "toilet",
+    "mode": "xy_yaw",
+    "offset_m": 0.6000002149911773,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -5.49122428894043,
+      "z": 5.2462358474731445,
+      "yaw": -2.7753124348296416,
+      "floor_y": 0.04521
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_012",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 1.4999999951659952,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -4.238900184631348,
+      "z": 1.78777015209198,
+      "yaw": 0.16512696513964395,
+      "floor_y": 0.04521
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_035",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 0.9999999799185942,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -3.682903289794922,
+      "z": 1.8402668237686157,
+      "yaw": -1.3418986750723612,
+      "floor_y": 0.04521
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_082",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 1.499999831848145,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -6.2323198318481445,
+      "z": 4.852519989013672,
+      "yaw": 1.019364951657821,
+      "floor_y": 0.04521
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_076",
+    "category": "plant",
+    "mode": "xy_yaw",
+    "offset_m": 2.0000000308990478,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -3.828850030899048,
+      "z": 0.3242399990558624,
+      "yaw": -0.6615177399420762,
+      "floor_y": 0.05006
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_029",
+    "category": "toilet",
+    "mode": "yaw_only",
+    "offset_m": 0.0,
+    "yaw_delta_rad": 1.0471975511965974,
+    "pose1": {
+      "x": -1.65706,
+      "z": 4.29283,
+      "yaw": 1.6341892561135882,
+      "floor_y": -2.99994
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_049",
+    "category": "toilet",
+    "mode": "xy_yaw",
+    "offset_m": 0.5999997636414677,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -5.542660236358643,
+      "z": 8.097880363464355,
+      "yaw": -0.4319297401674628,
+      "floor_y": 0.05006
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_chair_055",
+    "category": "chair",
+    "mode": "xy_yaw",
+    "offset_m": 0.6000000676592937,
+    "yaw_delta_rad": 1.5707963267948966,
+    "pose1": {
+      "x": -7.14400577545166,
+      "z": -3.1727240085601807,
+      "yaw": 0.133148700129754,
+      "floor_y": 0.03651
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_bed_043",
+    "category": "bed",
+    "mode": "xy_yaw",
+    "offset_m": 1.4999999878560462,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -0.8087698221206665,
+      "z": -0.8932801485061646,
+      "yaw": 3.0522622351062227,
+      "floor_y": 0.03651
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_066",
+    "category": "plant",
+    "mode": "yaw_only",
+    "offset_m": 0.0,
+    "yaw_delta_rad": -3.141592653589793,
+    "pose1": {
+      "x": -4.80123,
+      "z": -0.12521,
+      "yaw": -1.126708463308792,
+      "floor_y": 0.03651
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_008",
+    "category": "toilet",
+    "mode": "xy_yaw",
+    "offset_m": 0.30000001249325386,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -7.158527851104736,
+      "z": -3.407151937484741,
+      "yaw": -3.039489186540853,
+      "floor_y": 3.33651
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_038",
+    "category": "toilet",
+    "mode": "yaw_only",
+    "offset_m": 0.0,
+    "yaw_delta_rad": -0.5235987755982987,
+    "pose1": {
+      "x": 0.04104,
+      "z": -2.61158,
+      "yaw": -2.7830247095442777,
+      "floor_y": 0.03651
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_073",
+    "category": "toilet",
+    "mode": "xy_yaw",
+    "offset_m": 1.5000004421997175,
+    "yaw_delta_rad": 0.7853981633974483,
+    "pose1": {
+      "x": -8.842320442199707,
+      "z": -4.031030178070068,
+      "yaw": 1.425764651744241,
+      "floor_y": 3.33651
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_bed_030",
+    "category": "bed",
+    "mode": "xy_yaw",
+    "offset_m": 0.6000001612589975,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -3.6947741508483887,
+      "z": 6.969855785369873,
+      "yaw": 2.03524189656699,
+      "floor_y": 1.20711
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_bed_089",
+    "category": "bed",
+    "mode": "xy_yaw",
+    "offset_m": 1.5000002973015802,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -8.390859603881836,
+      "z": 7.443740367889404,
+      "yaw": -0.10715176726214881,
+      "floor_y": -1.59289
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_031",
+    "category": "sofa",
+    "mode": "xy_yaw",
+    "offset_m": 1.999999957733154,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -1.510509967803955,
+      "z": 7.031569957733154,
+      "yaw": 1.1935548967990515,
+      "floor_y": -1.59289
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_029",
+    "category": "plant",
+    "mode": "xy_yaw",
+    "offset_m": 1.5000000148435162,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 0.7085798382759094,
+      "z": 1.2629297971725464,
+      "yaw": -0.9950210043947119,
+      "floor_y": 1.20711
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_080",
+    "category": "plant",
+    "mode": "xy_yaw",
+    "offset_m": 1.0000000353501262,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 1.0858231782913208,
+      "z": 0.5990132093429565,
+      "yaw": 0.018760350007426974,
+      "floor_y": 1.20711
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_013",
+    "category": "toilet",
+    "mode": "xy_yaw",
+    "offset_m": 1.999999666845784,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -8.8317232131958,
+      "z": 7.65476655960083,
+      "yaw": 1.8165695425936816,
+      "floor_y": -1.59289
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_096",
+    "category": "toilet",
+    "mode": "yaw_only",
+    "offset_m": 0.0,
+    "yaw_delta_rad": 0.5235987755982987,
+    "pose1": {
+      "x": 0.99228,
+      "z": 5.16494,
+      "yaw": -2.023920550265357,
+      "floor_y": 1.20711
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_028",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 2.000000009523258,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -7.5897135734558105,
+      "z": 1.0739164352416992,
+      "yaw": -1.6067399966474958,
+      "floor_y": 1.1674
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_053",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 0.30000012999192655,
+    "yaw_delta_rad": 1.5707963267948966,
+    "pose1": {
+      "x": -0.7920420169830322,
+      "z": 4.6090922355651855,
+      "yaw": -1.8565480619673318,
+      "floor_y": -1.59289
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_064",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 1.0000002020263672,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -4.034910202026367,
+      "z": 2.234189987182617,
+      "yaw": 0.830131365376265,
+      "floor_y": -1.59289
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_001",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 0.599999995605022,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 13.087264060974121,
+      "z": -0.4091959297657013,
+      "yaw": 1.8965503770739582,
+      "floor_y": 0.01759
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_033",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 2.0000000424315227,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 16.198293685913086,
+      "z": 2.853703498840332,
+      "yaw": -2.2878656625363583,
+      "floor_y": 0.01218
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_046",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 1.4999995641487436,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 18.85066032409668,
+      "z": -6.594490051269531,
+      "yaw": 0.6779276745557967,
+      "floor_y": 0.04394
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_048",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 1.9999997998814643,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 13.952003479003906,
+      "z": -6.641173362731934,
+      "yaw": -2.824751327798416,
+      "floor_y": 0.01913
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_025",
+    "category": "plant",
+    "mode": "xy_yaw",
+    "offset_m": 1.5000000449371338,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -1.7256300449371338,
+      "z": 0.32624000310897827,
+      "yaw": -1.9133880030794133,
+      "floor_y": -1.41394
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_087",
+    "category": "plant",
+    "mode": "xy_yaw",
+    "offset_m": 1.5000000023365028,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -0.24369999766349792,
+      "z": 3.502840042114258,
+      "yaw": -2.939450721608117,
+      "floor_y": -1.41394
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_031",
+    "category": "toilet",
+    "mode": "xy_yaw",
+    "offset_m": 0.6000001350402835,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 0.07276000082492828,
+      "z": 7.109099864959717,
+      "yaw": 0.16223760398502077,
+      "floor_y": -1.41394
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_026",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 0.9999999553250626,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -0.24988678097724915,
+      "z": 3.5988032817840576,
+      "yaw": -2.4921727587869977,
+      "floor_y": -1.41394
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_072",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 1.0000000006198888,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -0.3331499993801117,
+      "z": 3.5227999687194824,
+      "yaw": 1.2988534424037494,
+      "floor_y": -1.41394
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_chair_089",
+    "category": "chair",
+    "mode": "xy_yaw",
+    "offset_m": 1.0000000910244344,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -5.540926933288574,
+      "z": -0.9561767578125,
+      "yaw": 0.9998258708538287,
+      "floor_y": 0.03574
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_027",
+    "category": "sofa",
+    "mode": "xy_yaw",
+    "offset_m": 1.4999999978995324,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -0.2762799859046936,
+      "z": -0.11861000210046768,
+      "yaw": 2.575488528310953,
+      "floor_y": 0.04335
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_030",
+    "category": "toilet",
+    "mode": "xy_yaw",
+    "offset_m": 0.5999999820708287,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 3.6492040157318115,
+      "z": -1.6138159036636353,
+      "yaw": 2.5732948411151844,
+      "floor_y": 0.03574
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_021",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 0.5999999860000635,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -0.772570013999939,
+      "z": 2.559380054473877,
+      "yaw": 0.04938525728314511,
+      "floor_y": 0.03574
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_078",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 2.0000000074766078,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 0.8449835777282715,
+      "z": -0.1637764424085617,
+      "yaw": -1.8024873553685337,
+      "floor_y": 0.04023
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_095",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 1.9999999409103393,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 1.4325400590896606,
+      "z": 2.4199399948120117,
+      "yaw": 2.633023591147103,
+      "floor_y": 0.03574
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_071",
+    "category": "sofa",
+    "mode": "xy_yaw",
+    "offset_m": 0.6000000725555421,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 1.092329978942871,
+      "z": -3.877579927444458,
+      "yaw": -1.265813743461638,
+      "floor_y": -0.00346
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_053",
+    "category": "plant",
+    "mode": "xy_yaw",
+    "offset_m": 0.5999995516967902,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 4.772029876708984,
+      "z": -8.784079551696777,
+      "yaw": -2.673798161118948,
+      "floor_y": 0.04654
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_062",
+    "category": "plant",
+    "mode": "xy_yaw",
+    "offset_m": 1.9999999491882354,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 3.0414700508117676,
+      "z": -3.263439893722534,
+      "yaw": -1.4501190698715831,
+      "floor_y": -0.00346
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_034",
+    "category": "toilet",
+    "mode": "xy_yaw",
+    "offset_m": 1.0000001722717464,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 4.2438201904296875,
+      "z": -4.7448601722717285,
+      "yaw": 0.973127170910602,
+      "floor_y": 0.00851
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_019",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 1.9999999887263176,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -2.2593164443969727,
+      "z": -1.990796446800232,
+      "yaw": -0.34352830579470633,
+      "floor_y": 0.04654
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_073",
+    "category": "tv_monitor",
+    "mode": "yaw_only",
+    "offset_m": 0.0,
+    "yaw_delta_rad": -0.5235987755982987,
+    "pose1": {
+      "x": -3.10909,
+      "z": -4.74108,
+      "yaw": 0.08876363442882496,
+      "floor_y": 0.04654
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_075",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 1.00000005344391,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -1.7630399465560913,
+      "z": -1.0334800481796265,
+      "yaw": -0.789849543956555,
+      "floor_y": 0.04654
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_chair_078",
+    "category": "chair",
+    "mode": "xy_yaw",
+    "offset_m": 2.0000000489044187,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -1.987220048904419,
+      "z": -0.8113399744033813,
+      "yaw": -1.352262371387839,
+      "floor_y": 2.74613
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_bed_026",
+    "category": "bed",
+    "mode": "xy_yaw",
+    "offset_m": 1.999999980910606,
+    "yaw_delta_rad": 0.7853981633974483,
+    "pose1": {
+      "x": -1.1992335319519043,
+      "z": -0.3845064342021942,
+      "yaw": 0.12694922042509693,
+      "floor_y": 2.74613
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_bed_052",
+    "category": "bed",
+    "mode": "xy_yaw",
+    "offset_m": 2.000000067625218,
+    "yaw_delta_rad": 0.7853981633974483,
+    "pose1": {
+      "x": -1.7165263891220093,
+      "z": -1.1880863904953003,
+      "yaw": 0.6618800867163586,
+      "floor_y": 2.74613
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_bed_070",
+    "category": "bed",
+    "mode": "xy_yaw",
+    "offset_m": 1.9999999655910694,
+    "yaw_delta_rad": -0.7853981633974483,
+    "pose1": {
+      "x": 1.5151435136795044,
+      "z": 0.035363562405109406,
+      "yaw": 2.216579250743716,
+      "floor_y": 2.74613
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_008",
+    "category": "sofa",
+    "mode": "xy_yaw",
+    "offset_m": 0.6000000866699216,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -4.830120086669922,
+      "z": 0.43276000022888184,
+      "yaw": -0.0635703937289695,
+      "floor_y": 0.00995
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_087",
+    "category": "sofa",
+    "mode": "xy_yaw",
+    "offset_m": 0.5999999049387341,
+    "yaw_delta_rad": 0.7853981633974483,
+    "pose1": {
+      "x": -4.902113914489746,
+      "z": 0.7483459115028381,
+      "yaw": -1.547359979472469,
+      "floor_y": -0.00223
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_022",
+    "category": "plant",
+    "mode": "yaw_only",
+    "offset_m": 0.0,
+    "yaw_delta_rad": -3.141592653589793,
+    "pose1": {
+      "x": -2.19434,
+      "z": -2.74906,
+      "yaw": -1.5602092119157795,
+      "floor_y": 2.74613
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_051",
+    "category": "plant",
+    "mode": "xy_yaw",
+    "offset_m": 2.000000012969971,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -1.7001500129699707,
+      "z": -0.7959200143814087,
+      "yaw": 2.401605390499884,
+      "floor_y": 2.74613
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_074",
+    "category": "plant",
+    "mode": "xy_yaw",
+    "offset_m": 0.5999999806213385,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -3.331439971923828,
+      "z": -1.848680019378662,
+      "yaw": -2.992916567532602,
+      "floor_y": -0.00387
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_004",
+    "category": "toilet",
+    "mode": "xy_yaw",
+    "offset_m": 0.5999999802970887,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -1.86913001537323,
+      "z": -0.8263400197029114,
+      "yaw": 1.2294152729105763,
+      "floor_y": 2.74613
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_090",
+    "category": "toilet",
+    "mode": "yaw_only",
+    "offset_m": 0.0,
+    "yaw_delta_rad": 0.5235987755982987,
+    "pose1": {
+      "x": 3.12363,
+      "z": 0.88793,
+      "yaw": 3.1369306648893067,
+      "floor_y": 2.74613
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_017",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 1.9999999736706204,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 1.6001235246658325,
+      "z": 0.029183562844991684,
+      "yaw": -0.6761896626736346,
+      "floor_y": 2.74613
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_bed_012",
+    "category": "bed",
+    "mode": "xy_yaw",
+    "offset_m": 0.30000003223421534,
+    "yaw_delta_rad": 1.5707963267948966,
+    "pose1": {
+      "x": 2.174420118331909,
+      "z": 1.855049967765808,
+      "yaw": -0.1887059817336727,
+      "floor_y": 2.8874
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_bed_053",
+    "category": "bed",
+    "mode": "xy_yaw",
+    "offset_m": 1.5000001208496099,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 4.783969879150391,
+      "z": -1.0769599676132202,
+      "yaw": -1.0750940505132138,
+      "floor_y": -2.66978
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_bed_056",
+    "category": "bed",
+    "mode": "xy_yaw",
+    "offset_m": 1.4999999641799948,
+    "yaw_delta_rad": 0.7853981633974483,
+    "pose1": {
+      "x": 6.353869915008545,
+      "z": 1.7269400358200073,
+      "yaw": 1.5063747933039338,
+      "floor_y": -2.66978
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_036",
+    "category": "sofa",
+    "mode": "yaw_only",
+    "offset_m": 0.0,
+    "yaw_delta_rad": -0.5235987755982987,
+    "pose1": {
+      "x": 0.4534,
+      "z": 2.37082,
+      "yaw": -1.621845220714225,
+      "floor_y": 0.03022
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_017",
+    "category": "plant",
+    "mode": "xy_yaw",
+    "offset_m": 1.4999999572001144,
+    "yaw_delta_rad": 0.7853981633974483,
+    "pose1": {
+      "x": 0.8918401598930359,
+      "z": 2.4876198768615723,
+      "yaw": 1.0886393566427155,
+      "floor_y": 0.03022
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_056",
+    "category": "plant",
+    "mode": "xy_yaw",
+    "offset_m": 1.0000000011336285,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -0.20577678084373474,
+      "z": -0.3146267831325531,
+      "yaw": 3.0170316930139682,
+      "floor_y": 0.03022
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_bed_038",
+    "category": "bed",
+    "mode": "yaw_only",
+    "offset_m": 0.0,
+    "yaw_delta_rad": -1.0471975511965983,
+    "pose1": {
+      "x": -7.784200191497803,
+      "z": -0.33070001006126404,
+      "yaw": 2.1625282371821433,
+      "floor_y": 0.02468
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_bed_039",
+    "category": "bed",
+    "mode": "xy_yaw",
+    "offset_m": 1.5000000646972653,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -0.25784000754356384,
+      "z": -4.214839935302734,
+      "yaw": -0.6862243666815732,
+      "floor_y": 0.04248
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_bed_047",
+    "category": "bed",
+    "mode": "xy_yaw",
+    "offset_m": 0.6000000071836326,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -5.679326057434082,
+      "z": -4.52077579498291,
+      "yaw": -0.700407878797042,
+      "floor_y": 0.02468
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_014",
+    "category": "sofa",
+    "mode": "xy_yaw",
+    "offset_m": 0.5999999229303732,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -2.6851539611816406,
+      "z": -0.7541840672492981,
+      "yaw": 1.5571904789021227,
+      "floor_y": -3.02532
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_044",
+    "category": "sofa",
+    "mode": "xy_yaw",
+    "offset_m": 2.0000001456879337,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -6.430136203765869,
+      "z": -3.8857364654541016,
+      "yaw": 0.3691510977475225,
+      "floor_y": -3.02532
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_052",
+    "category": "sofa",
+    "mode": "xy_yaw",
+    "offset_m": 0.9999999671059503,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -2.738276720046997,
+      "z": -1.0755867958068848,
+      "yaw": 2.2548910514498575,
+      "floor_y": -3.02532
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_075",
+    "category": "sofa",
+    "mode": "xy_yaw",
+    "offset_m": 0.6000000606190657,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -2.70007586479187,
+      "z": -0.6224840879440308,
+      "yaw": 2.133556661702663,
+      "floor_y": -3.02532
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_004",
+    "category": "plant",
+    "mode": "yaw_only",
+    "offset_m": 0.0,
+    "yaw_delta_rad": -1.0471975511965974,
+    "pose1": {
+      "x": -6.07593,
+      "z": -4.75063,
+      "yaw": 1.6589059800974064,
+      "floor_y": 0.02468
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_032",
+    "category": "plant",
+    "mode": "xy_yaw",
+    "offset_m": 0.3000001066324496,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -7.76251220703125,
+      "z": -4.5209879875183105,
+      "yaw": 1.1187121748756623,
+      "floor_y": 0.02468
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_045",
+    "category": "plant",
+    "mode": "yaw_only",
+    "offset_m": 0.0,
+    "yaw_delta_rad": 0.5235987755982991,
+    "pose1": {
+      "x": -5.93031,
+      "z": -3.98314,
+      "yaw": 1.1005703343217674,
+      "floor_y": 0.02468
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_036",
+    "category": "toilet",
+    "mode": "xy_yaw",
+    "offset_m": 0.29999999816894546,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -7.587080001831055,
+      "z": -0.7492600083351135,
+      "yaw": -0.8235572507981852,
+      "floor_y": 0.02468
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_093",
+    "category": "toilet",
+    "mode": "xy_yaw",
+    "offset_m": 0.5999999758263493,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -0.8575759530067444,
+      "z": -2.1585259437561035,
+      "yaw": 1.6562071036589872,
+      "floor_y": 0.07468
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_027",
+    "category": "tv_monitor",
+    "mode": "yaw_only",
+    "offset_m": 0.0,
+    "yaw_delta_rad": -0.5235987755982991,
+    "pose1": {
+      "x": 0.70645,
+      "z": 7.02898,
+      "yaw": -1.704797316300335,
+      "floor_y": -2.98616
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_099",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 0.3000001409973675,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -9.628217697143555,
+      "z": 3.0507819652557373,
+      "yaw": 1.2488005971402856,
+      "floor_y": -3.02784
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_bed_013",
+    "category": "bed",
+    "mode": "xy_yaw",
+    "offset_m": 1.9999999985504155,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -0.844980001449585,
+      "z": -1.0062799453735352,
+      "yaw": -1.665635831201091,
+      "floor_y": 0.02975
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_016",
+    "category": "sofa",
+    "mode": "yaw_only",
+    "offset_m": 0.0,
+    "yaw_delta_rad": -0.5235987755982991,
+    "pose1": {
+      "x": 1.81275,
+      "z": -4.74242,
+      "yaw": -1.7587980560291667,
+      "floor_y": 0.02975
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_070",
+    "category": "sofa",
+    "mode": "xy_yaw",
+    "offset_m": 2.00000023651123,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 3.4085299968719482,
+      "z": -4.7417497634887695,
+      "yaw": 0.06635218937210137,
+      "floor_y": 0.03396
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_078",
+    "category": "sofa",
+    "mode": "xy_yaw",
+    "offset_m": 0.30000000137360355,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 0.534060001373291,
+      "z": 14.281920433044434,
+      "yaw": 0.8255668085189594,
+      "floor_y": -3.47025
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_037",
+    "category": "plant",
+    "mode": "yaw_only",
+    "offset_m": 0.0,
+    "yaw_delta_rad": 1.0471975511965974,
+    "pose1": {
+      "x": -3.19399,
+      "z": -3.53125,
+      "yaw": 0.9971721953130288,
+      "floor_y": 0.02975
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_042",
+    "category": "plant",
+    "mode": "xy_yaw",
+    "offset_m": 1.9999998860168455,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -0.6635199785232544,
+      "z": 6.829269886016846,
+      "yaw": 3.1281126612792196,
+      "floor_y": -3.52025
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_060",
+    "category": "plant",
+    "mode": "xy_yaw",
+    "offset_m": 1.5000001270418006,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 4.526220321655273,
+      "z": -4.9243597984313965,
+      "yaw": 2.2119833971344387,
+      "floor_y": -3.47025
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_041",
+    "category": "sofa",
+    "mode": "xy_yaw",
+    "offset_m": 1.9999999970626905,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 6.334139823913574,
+      "z": -1.376670002937317,
+      "yaw": 1.1539931157878818,
+      "floor_y": 2.49902
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_016",
+    "category": "plant",
+    "mode": "xy_yaw",
+    "offset_m": 1.000000127115617,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -3.080273151397705,
+      "z": -3.4171431064605713,
+      "yaw": 1.5339492819986376,
+      "floor_y": 0.04902
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_041",
+    "category": "plant",
+    "mode": "xy_yaw",
+    "offset_m": 1.5000000860595701,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 5.31151008605957,
+      "z": -3.3256499767303467,
+      "yaw": 0.2934119190663787,
+      "floor_y": -0.00098
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_061",
+    "category": "plant",
+    "mode": "xy_yaw",
+    "offset_m": 1.4999999379002316,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 5.503459930419922,
+      "z": -3.8323001861572266,
+      "yaw": -0.7271777801692954,
+      "floor_y": -0.00098
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_045",
+    "category": "toilet",
+    "mode": "xy_yaw",
+    "offset_m": 0.29999999626636625,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -0.5441300272941589,
+      "z": -0.16096000373363495,
+      "yaw": 2.6484919414294,
+      "floor_y": 0.04902
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_089",
+    "category": "toilet",
+    "mode": "xy_yaw",
+    "offset_m": 0.9999997756958239,
+    "yaw_delta_rad": -0.7853981633974483,
+    "pose1": {
+      "x": 8.894149780273438,
+      "z": -7.136050224304199,
+      "yaw": -1.886579727087132,
+      "floor_y": -0.00098
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_008",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 0.9999998593139674,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 5.882269859313965,
+      "z": -7.186150074005127,
+      "yaw": 1.2140600871836282,
+      "floor_y": -0.00098
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_043",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 1.000000171083212,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 5.645226955413818,
+      "z": -4.117843151092529,
+      "yaw": 1.647944652858356,
+      "floor_y": -0.00098
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_chair_042",
+    "category": "chair",
+    "mode": "xy_yaw",
+    "offset_m": 0.29999997773049725,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -0.26728203892707825,
+      "z": 3.5853919982910156,
+      "yaw": 0.10911388994184518,
+      "floor_y": -14.94102
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_chair_047",
+    "category": "chair",
+    "mode": "yaw_only",
+    "offset_m": 0.0,
+    "yaw_delta_rad": 0.5235987755982987,
+    "pose1": {
+      "x": -0.19119,
+      "z": 3.7681,
+      "yaw": -0.4906590169551778,
+      "floor_y": -14.95907
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_002",
+    "category": "sofa",
+    "mode": "yaw_only",
+    "offset_m": 0.0,
+    "yaw_delta_rad": 0.5235987755982991,
+    "pose1": {
+      "x": 5.32242,
+      "z": 0.93514,
+      "yaw": 2.2511489390767108,
+      "floor_y": -14.92255
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_060",
+    "category": "sofa",
+    "mode": "xy_yaw",
+    "offset_m": 0.9999999767494201,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -0.6591200232505798,
+      "z": -3.0919899940490723,
+      "yaw": 1.8944590306797071,
+      "floor_y": -14.92255
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_080",
+    "category": "sofa",
+    "mode": "yaw_only",
+    "offset_m": 0.0,
+    "yaw_delta_rad": 0.5235987755982987,
+    "pose1": {
+      "x": 2.90557,
+      "z": -1.64885,
+      "yaw": -0.3518081793474588,
+      "floor_y": -14.92255
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_031",
+    "category": "plant",
+    "mode": "xy_yaw",
+    "offset_m": 1.9999999922561646,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -0.14323000609874725,
+      "z": 1.0271300077438354,
+      "yaw": -1.2186139801033526,
+      "floor_y": -14.92538
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_038",
+    "category": "plant",
+    "mode": "xy_yaw",
+    "offset_m": 1.9999999669265747,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 0.0053400001488626,
+      "z": 1.2838200330734253,
+      "yaw": -0.7571984378877945,
+      "floor_y": -14.93487
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_092",
+    "category": "plant",
+    "mode": "yaw_only",
+    "offset_m": 0.0,
+    "yaw_delta_rad": -0.5235987755982987,
+    "pose1": {
+      "x": -0.26168,
+      "z": 3.7272,
+      "yaw": -0.3481546842998332,
+      "floor_y": -14.95687
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_006",
+    "category": "toilet",
+    "mode": "xy_yaw",
+    "offset_m": 0.6000000088119509,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 1.5574899911880493,
+      "z": 0.3030500113964081,
+      "yaw": 0.10460743280871805,
+      "floor_y": 2.77399
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_057",
+    "category": "toilet",
+    "mode": "xy_yaw",
+    "offset_m": 1.499999782409668,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 5.474909782409668,
+      "z": -0.7014999985694885,
+      "yaw": 0.0053400253786668895,
+      "floor_y": 2.73208
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_069",
+    "category": "toilet",
+    "mode": "xy_yaw",
+    "offset_m": 0.6000001386952838,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 6.237005710601807,
+      "z": 0.7008840441703796,
+      "yaw": -1.1757882317236343,
+      "floor_y": 2.77399
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_084",
+    "category": "toilet",
+    "mode": "yaw_only",
+    "offset_m": 0.0,
+    "yaw_delta_rad": 0.5235987755982987,
+    "pose1": {
+      "x": 2.22234,
+      "z": -0.94643,
+      "yaw": 1.7666092886492595,
+      "floor_y": 2.77399
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_094",
+    "category": "toilet",
+    "mode": "yaw_only",
+    "offset_m": 0.0,
+    "yaw_delta_rad": -0.5235987755982987,
+    "pose1": {
+      "x": 6.14498,
+      "z": 1.28185,
+      "yaw": -0.5943532312148597,
+      "floor_y": 2.77399
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_bed_057",
+    "category": "bed",
+    "mode": "xy_yaw",
+    "offset_m": 1.4999999988365174,
+    "yaw_delta_rad": 0.7853981633974483,
+    "pose1": {
+      "x": -0.47721999883651733,
+      "z": -0.20257000625133514,
+      "yaw": -0.7098820793196705,
+      "floor_y": 0.00481
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_009",
+    "category": "sofa",
+    "mode": "yaw_only",
+    "offset_m": 0.0,
+    "yaw_delta_rad": -1.5707963267948966,
+    "pose1": {
+      "x": -13.15486,
+      "z": 6.05744,
+      "yaw": -2.6729627512932757,
+      "floor_y": 0.00481
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_050",
+    "category": "sofa",
+    "mode": "xy_yaw",
+    "offset_m": 0.3000001260376097,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -15.641409873962402,
+      "z": 4.1331400871276855,
+      "yaw": -0.20996457605733365,
+      "floor_y": 0.00481
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_072",
+    "category": "sofa",
+    "mode": "xy_yaw",
+    "offset_m": 1.5000000076684366,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -1.43992018699646,
+      "z": 0.3887898325920105,
+      "yaw": 2.460579777069521,
+      "floor_y": 3.40481
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_051",
+    "category": "toilet",
+    "mode": "yaw_only",
+    "offset_m": 0.0,
+    "yaw_delta_rad": 0.5235987755982987,
+    "pose1": {
+      "x": -6.22271,
+      "z": 2.55878,
+      "yaw": -1.6600591144881203,
+      "floor_y": -3.09519
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_077",
+    "category": "toilet",
+    "mode": "xy_yaw",
+    "offset_m": 0.9999999022675379,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -9.213430404663086,
+      "z": 2.211479902267456,
+      "yaw": -2.899887533200294,
+      "floor_y": -3.09519
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_040",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 0.6000000307049236,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -15.57032585144043,
+      "z": 4.287405967712402,
+      "yaw": 1.1459865677538579,
+      "floor_y": 0.00481
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_049",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 1.0000000116265078,
+    "yaw_delta_rad": 0.7853981633974483,
+    "pose1": {
+      "x": -0.9331932067871094,
+      "z": 0.2599632143974304,
+      "yaw": -1.7707787958105743,
+      "floor_y": 0.00481
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_083",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 0.5999997152172144,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -6.383793830871582,
+      "z": 6.345436096191406,
+      "yaw": 2.006416216756482,
+      "floor_y": 0.00481
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_090",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 0.2999997833764284,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -13.965381622314453,
+      "z": 3.725247859954834,
+      "yaw": 0.2868621986781742,
+      "floor_y": 2.80481
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_chair_046",
+    "category": "chair",
+    "mode": "xy_yaw",
+    "offset_m": 0.5999999540710537,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -4.955090045928955,
+      "z": -3.0613698959350586,
+      "yaw": -1.437992044032342,
+      "floor_y": 2.55876
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_chair_087",
+    "category": "chair",
+    "mode": "xy_yaw",
+    "offset_m": 2.0000000265843028,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -5.527546405792236,
+      "z": -0.7844564318656921,
+      "yaw": -1.5956814859016764,
+      "floor_y": 0.03522
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_chair_093",
+    "category": "chair",
+    "mode": "xy_yaw",
+    "offset_m": 1.000000014686601,
+    "yaw_delta_rad": 1.5707963267948966,
+    "pose1": {
+      "x": -7.004429817199707,
+      "z": -1.3666499853134155,
+      "yaw": 1.9140984286460847,
+      "floor_y": 2.58522
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_bed_037",
+    "category": "bed",
+    "mode": "xy_yaw",
+    "offset_m": 1.9999999475185017,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -5.080996513366699,
+      "z": -0.09830356389284134,
+      "yaw": -0.12159460526792835,
+      "floor_y": 0.03522
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_bed_049",
+    "category": "bed",
+    "mode": "xy_yaw",
+    "offset_m": 1.4999997625732437,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -4.989290237426758,
+      "z": -2.7646899223327637,
+      "yaw": -0.4957811747417282,
+      "floor_y": 2.58522
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_024",
+    "category": "sofa",
+    "mode": "xy_yaw",
+    "offset_m": 2.0000000102806093,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -7.5744500160217285,
+      "z": 0.7714700102806091,
+      "yaw": 1.5811277045158438,
+      "floor_y": 0.03522
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_047",
+    "category": "sofa",
+    "mode": "xy_yaw",
+    "offset_m": 1.9999999898524814,
+    "yaw_delta_rad": -0.7853981633974483,
+    "pose1": {
+      "x": -0.40106645226478577,
+      "z": -0.15546643733978271,
+      "yaw": -1.1230593938793338,
+      "floor_y": 0.03522
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_091",
+    "category": "sofa",
+    "mode": "xy_yaw",
+    "offset_m": 2.0000000134086937,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -8.647740364074707,
+      "z": 0.7066900134086609,
+      "yaw": 1.2102634601945226,
+      "floor_y": 0.03522
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_055",
+    "category": "toilet",
+    "mode": "xy_yaw",
+    "offset_m": 1.499999957564264,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -5.480609893798828,
+      "z": -1.4522901773452759,
+      "yaw": 2.9745366576589114,
+      "floor_y": 2.53522
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_065",
+    "category": "toilet",
+    "mode": "xy_yaw",
+    "offset_m": 0.9999999246337296,
+    "yaw_delta_rad": 0.7853981633974483,
+    "pose1": {
+      "x": -3.473496675491333,
+      "z": -0.0940367802977562,
+      "yaw": -2.2820767688007377,
+      "floor_y": 0.03522
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_088",
+    "category": "toilet",
+    "mode": "xy_yaw",
+    "offset_m": 0.5999999537076857,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -7.69922399520874,
+      "z": 0.5574740767478943,
+      "yaw": 3.0933680802471506,
+      "floor_y": 0.03522
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_030",
+    "category": "sofa",
+    "mode": "xy_yaw",
+    "offset_m": 2.000000072102899,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -1.7259836196899414,
+      "z": -2.7929863929748535,
+      "yaw": 2.917465591889159,
+      "floor_y": 0.00388
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_013",
+    "category": "plant",
+    "mode": "xy_yaw",
+    "offset_m": 1.9999999470245413,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 1.5332664251327515,
+      "z": 2.473243474960327,
+      "yaw": 2.1971008395830736,
+      "floor_y": -2.44612
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_007",
+    "category": "toilet",
+    "mode": "xy_yaw",
+    "offset_m": 2.0000000616455087,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 6.682889938354492,
+      "z": 1.7938300371170044,
+      "yaw": 1.955958081144152,
+      "floor_y": 0.05388
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_071",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 0.6000003351333366,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 11.225635528564453,
+      "z": 2.5144641399383545,
+      "yaw": -1.269312047060639,
+      "floor_y": 0.05388
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_023",
+    "category": "sofa",
+    "mode": "xy_yaw",
+    "offset_m": 1.9999999528121948,
+    "yaw_delta_rad": 0.7853981633974483,
+    "pose1": {
+      "x": -0.6350200176239014,
+      "z": 1.0709799528121948,
+      "yaw": -2.6144933760809455,
+      "floor_y": 0.0192
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_054",
+    "category": "sofa",
+    "mode": "xy_yaw",
+    "offset_m": 1.9999999906921424,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -6.918980121612549,
+      "z": 2.0259900093078613,
+      "yaw": -0.8466218150805328,
+      "floor_y": 0.0192
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_097",
+    "category": "sofa",
+    "mode": "xy_yaw",
+    "offset_m": 1.5000000756833358,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -2.4962997436523438,
+      "z": 1.4289298057556152,
+      "yaw": -0.6803241028250536,
+      "floor_y": 0.0192
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_019",
+    "category": "toilet",
+    "mode": "xy_yaw",
+    "offset_m": 0.29999979869743426,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -9.3859281539917,
+      "z": 2.478908061981201,
+      "yaw": -0.7330428705784562,
+      "floor_y": 3.04377
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_014",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 2.000000005283356,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -0.1562899947166443,
+      "z": 1.0532300472259521,
+      "yaw": 2.236154611535767,
+      "floor_y": -2.7308
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_039",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 0.6000000574112238,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -4.015309810638428,
+      "z": 1.7173000574111938,
+      "yaw": -0.36886758891394605,
+      "floor_y": 0.0192
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_070",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 1.4999998495483406,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -9.33450984954834,
+      "z": 4.088099956512451,
+      "yaw": 0.3113157108967672,
+      "floor_y": 0.0192
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_091",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 1.999999766540527,
+    "yaw_delta_rad": 0.7853981633974483,
+    "pose1": {
+      "x": -6.491049766540527,
+      "z": 0.907289981842041,
+      "yaw": 2.100802908546333,
+      "floor_y": 0.0192
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_055",
+    "category": "sofa",
+    "mode": "xy_yaw",
+    "offset_m": 0.9999998476246992,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -5.156186580657959,
+      "z": 0.7961432337760925,
+      "yaw": -0.850500532370243,
+      "floor_y": 0.01139
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_sofa_074",
+    "category": "sofa",
+    "mode": "xy_yaw",
+    "offset_m": 1.0000000029029532,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -0.21499678492546082,
+      "z": -0.043626781553030014,
+      "yaw": 0.7405468853936416,
+      "floor_y": -2.78861
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_014",
+    "category": "plant",
+    "mode": "yaw_only",
+    "offset_m": 0.0,
+    "yaw_delta_rad": -0.5235987755982987,
+    "pose1": {
+      "x": -11.61732,
+      "z": 2.76203,
+      "yaw": -2.8675871079627915,
+      "floor_y": 0.03059
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_055",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 2.0000000073653403,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -5.586563587188721,
+      "z": 2.413816452026367,
+      "yaw": -1.3225154182332337,
+      "floor_y": -2.73861
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_089",
+    "category": "tv_monitor",
+    "mode": "yaw_only",
+    "offset_m": 0.0,
+    "yaw_delta_rad": 0.5235987755982987,
+    "pose1": {
+      "x": -3.92395,
+      "z": 1.38549,
+      "yaw": -2.4784025668559875,
+      "floor_y": -2.78163
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_chair_061",
+    "category": "chair",
+    "mode": "xy_yaw",
+    "offset_m": 0.29999996114824284,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -3.5641820430755615,
+      "z": 0.84210205078125,
+      "yaw": 2.2330110856222216,
+      "floor_y": 0.02122
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_chair_065",
+    "category": "chair",
+    "mode": "xy_yaw",
+    "offset_m": 1.9999999795532246,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -3.9515600204467773,
+      "z": 3.997999906539917,
+      "yaw": 1.7307858945476666,
+      "floor_y": 0.02122
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_bed_028",
+    "category": "bed",
+    "mode": "xy_yaw",
+    "offset_m": 0.5999999618133817,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 3.4544241428375244,
+      "z": 6.981996059417725,
+      "yaw": -0.633607317421353,
+      "floor_y": 0.02122
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_bed_062",
+    "category": "bed",
+    "mode": "yaw_only",
+    "offset_m": 0.0,
+    "yaw_delta_rad": -0.5235987755982987,
+    "pose1": {
+      "x": 2.92536,
+      "z": 0.19414,
+      "yaw": -2.7931007681879834,
+      "floor_y": 0.02122
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_bed_066",
+    "category": "bed",
+    "mode": "xy_yaw",
+    "offset_m": 1.5000000909910733,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": 4.361180305480957,
+      "z": -0.28089016675949097,
+      "yaw": 0.3914769673069664,
+      "floor_y": 0.02122
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_plant_010",
+    "category": "plant",
+    "mode": "yaw_only",
+    "offset_m": 0.0,
+    "yaw_delta_rad": -0.5235987755982987,
+    "pose1": {
+      "x": -5.21987,
+      "z": -1.6773,
+      "yaw": 0.3718396931845642,
+      "floor_y": 0.02122
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_toilet_026",
+    "category": "toilet",
+    "mode": "xy_yaw",
+    "offset_m": 1.4999999911499104,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -4.989230155944824,
+      "z": -0.6207799911499023,
+      "yaw": 2.3327581428699173,
+      "floor_y": 0.02122
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_023",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 0.2999999783325358,
+    "yaw_delta_rad": 0.7853981633974483,
+    "pose1": {
+      "x": -2.6674699783325195,
+      "z": 7.458640098571777,
+      "yaw": 1.4880855996926887,
+      "floor_y": 0.02122
+    },
+    "min_d": null,
+    "links": []
+  },
+  {
+    "id": "large_tv_monitor_060",
+    "category": "tv_monitor",
+    "mode": "xy_yaw",
+    "offset_m": 0.9999999742126464,
+    "yaw_delta_rad": 0.0,
+    "pose1": {
+      "x": -0.04820000007748604,
+      "z": 2.0965399742126465,
+      "yaw": -0.9400300593236973,
+      "floor_y": 0.02122
+    },
+    "min_d": null,
+    "links": []
+  }
+]

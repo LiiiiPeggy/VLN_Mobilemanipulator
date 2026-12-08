@@ -109,7 +109,7 @@
 - **在线仿真锁**：主会话统一调度。取得 `/home/ubuntu/locomani/_sim_host_run.lock` 后方可启动仿真；持有至相关运行结束再释放。等跑期间可并行分析已有日志。
 - **统一运行入口**：`adapters/habitat_rangercr10/scripts/run_apexnav_real_episode.sh`。  
   **正式 1000 轮配置源**：先 `source .../run_mm_formal_defaults.env`（或 `run_integrate_defaults.env`）。批量：`evaluation/scripts/run_mm_objectnav_batch.sh`。  
-关键开关：`INFLATION_PROFILE`（**默认 `inf020_soft030`**）、`REVERSE_PLANNING_MODE`（**默认 `C`**）、`LOOK_BACKEND`（**默认 `ppo_ee_rpy`**）、`EXEC_BACKEND`（**默认 `ppo_chassis`**）、`MAX_STEPS=400` / `MAX_EXPLORE_ACTIONS=374`、`ENABLE_VISUAL_CONFIRM_STOP`、`CAMERA_FORWARD_OFFSET_M=0.65`、`SAVE_DEMO_FRAMES`（正式 **0**）、`SAVE_STEP_FRAMES`（正式 **0**）、`CONTAINER`、`CATKIN_DEVEL_PREFIX`（缺 integrate devel 时用 `/workspace/ApexNav/devel`）。 
+关键开关：`INFLATION_PROFILE`（**默认 `inf020_soft030`**）、`REVERSE_PLANNING_MODE`（**默认 `C`**）、`LOOK_BACKEND`（**默认 `ppo_ee_rpy`**）、`EXEC_BACKEND`（**默认 `ppo_chassis`**）、`MAX_STEPS=400` / `MAX_EXPLORE_ACTIONS=374`、`ENABLE_VISUAL_CONFIRM_STOP`、`CAMERA_FORWARD_OFFSET_M=0.52`（stage416 z030）、`EPISODE_LIST`→`mm_objectnav_1000_v1_large600_stage416_final.json`、`SAVE_DEMO_FRAMES`（正式 **0**）、`SAVE_STEP_FRAMES`（正式 **0**）、`CONTAINER`、`CATKIN_DEVEL_PREFIX`（缺 integrate devel 时用 `/workspace/ApexNav/devel`）。 
  **默认保持**：PPO LOOK/EXEC；soft030 + C；**`PLAN_DIAG_ENABLE=true`**；FORCE_SPAWN 须映射到容器 `/workspace/...`（缺失则硬失败）。
   **正式评估**：**`metric_version=mm_v1` / `mm_success`**（视觉确认 STOP ∧ GT 观测）；旧 `SR_proxy`/VIEW_POINTS 仅历史。官方 Habitat SR/SPL = N/A。  
   **Demo**：正式关逐帧 third/compose；代表性案例再 2fps；未经要求勿 7fps。  

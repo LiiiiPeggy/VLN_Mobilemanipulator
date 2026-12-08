@@ -1,0 +1,22 @@
+{
+  "prior_formal_list": "adapters/habitat_rangercr10/evaluation/lists/mm_objectnav_1000_v1_large600_final.json",
+  "new_formal_list": "adapters/habitat_rangercr10/evaluation/lists/mm_objectnav_1000_v1_large600_stage416_final.json",
+  "note": "Prior final kept as historical; formal defaults EPISODE_LIST points only to stage416 list.",
+  "spawn_verify_stats": {
+    "resumed_ok": 53,
+    "original_illegal": 202,
+    "repaired_xy": 145,
+    "repaired_yaw": 30,
+    "original_ok": 345,
+    "unrepaired": 27
+  },
+  "direct_legal": 398,
+  "repaired_yaw": 30,
+  "repaired_xy": 145,
+  "unrepaired": 27,
+  "final_ok": 573,
+  "model_path": "/home/ubuntu/locomani/LocoManip_Lab/models/ranger_cr10/stage416/model_18000.pt",
+  "model_sha256": "58d468a99a581696e99e3caf02121230148998dfd4bd72ee3f0e3cc2a8883cdc",
+  "raise_json": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_raise_stage416_m18000_z030.json",
+  "raise_sha256": "137f99536677575d2b86a25adf776d39d83393ff7c9f0a1de490f4a10be5310d"
+}
