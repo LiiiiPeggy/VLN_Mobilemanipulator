@@ -6,7 +6,7 @@
 
 - 正式 PPO：stage416 `model_18000` + z030；cam0.52；Hybrid C；mm_v1；stuck=原生 XY + NearObjectStuck×2.5。
 - **600 spawn 全部合法**：573 原验证 + **27 同场景替换**；非法 0。
-- 正式清单：`mm_objectnav_1000_v1_large600_stage416_final.json`（sha256 `ea67f849…ddbc9`）；`run_mm_formal_defaults.env` 唯一指向。
+- 正式清单：`mm_objectnav_1000_v1_large600_stage416_final.json`（sha256 `fb2861eb…d3f81`）；`run_mm_formal_defaults.env` 唯一指向。
 - bed_007 错误 STOP：楼梯误检为 bed（感知局限）；评估口径正确。
 - 报告：`reports/mm_objectnav_1000_v1/formal_freeze_v1/REPORT_REPLACE27.md`。
 

@@ -1037,7 +1037,7 @@
     "ok_stage416_z030_replaced": 27
   },
   "list_path": "/home/ubuntu/locomani/VLN_Mobilemanipulator/adapters/habitat_rangercr10/evaluation/lists/mm_objectnav_1000_v1_large600_stage416_final.json",
-  "list_sha256": "ea67f849644cd7a5203649c26350cc29467cb4e5c1fb0990c059a1751dddbdc9",
+  "list_sha256": "fb2861eb21ed58b51b92971a81e6e3cb0419ce8e67eccc312cccb7e29e2d3f81",
   "model_sha256": "58d468a99a581696e99e3caf02121230148998dfd4bd72ee3f0e3cc2a8883cdc",
   "raise_sha256": "137f99536677575d2b86a25adf776d39d83393ff7c9f0a1de490f4a10be5310d",
   "seed": 20261209

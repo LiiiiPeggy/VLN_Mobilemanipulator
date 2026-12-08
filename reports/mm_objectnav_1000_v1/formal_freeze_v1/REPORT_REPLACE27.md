@@ -4,7 +4,7 @@
 分支：`cursor/habitat-rangercr10-scale070`  
 基线：`cd77c8e` → 本轮交付见文末 Git SHA  
 正式清单：`adapters/habitat_rangercr10/evaluation/lists/mm_objectnav_1000_v1_large600_stage416_final.json`  
-清单 SHA-256：`ea67f849644cd7a5203649c26350cc29467cb4e5c1fb0990c059a1751dddbdc9`  
+清单 SHA-256：`fb2861eb21ed58b51b92971a81e6e3cb0419ce8e67eccc312cccb7e29e2d3f81`  
 模型：`stage416/model_18000.pt` / `58d468a99a581696e99e3caf02121230148998dfd4bd72ee3f0e3cc2a8883cdc`  
 Raise：`ppo_raise_stage416_m18000_z030.json` / `137f99536677575d2b86a25adf776d39d83393ff7c9f0a1de490f4a10be5310d`  
 种子：`20261209`（替换采样）
@@ -99,7 +99,7 @@ mm_v1 正确给出 `wrong_or_invalid_observation_at_stop`。未改检测阈值�
 | 正式 env | `run_mm_formal_defaults.env`（`EPISODE_LIST` 已指向该清单） |
 | 批入口 | `run_mm_objectnav_batch.sh` |
 | 模型 SHA-256 | `58d468a9…3cdc` |
-| Git | 见本轮 push HEAD |
+| Git | **`5e0c026`**（清单 meta 记录 commit 见后续 SHA 记录提交） |
 
 ---
 

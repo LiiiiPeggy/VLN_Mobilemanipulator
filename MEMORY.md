@@ -338,7 +338,7 @@ VLN_Mobilemanipulator/
 | 项 | 值 | 证据 |
 |----|----|------|
 | 正式配置 | `run_mm_formal_defaults.env`（含 `SAVE_STOP_EVIDENCE`） | scripts/ |
-| large600 正式清单 | **`mm_objectnav_1000_v1_large600_stage416_final.json`**（sha256 `ea67f849…ddbc9`；600 全合法：573 原验证 +27 同场景替换；`EPISODE_LIST` 唯一指向）。历史 `large600_final.json` 仅追溯 | evaluation/lists/；`formal_freeze_v1/` |
+| large600 正式清单 | **`mm_objectnav_1000_v1_large600_stage416_final.json`**（sha256 `fb2861eb…d3f81`；600 全合法：573 原验证 +27 同场景替换；`EPISODE_LIST` 唯一指向）。历史 `large600_final.json` 仅追溯 | evaluation/lists/；`formal_freeze_v1/` |
 | 历史 raw/ok | `…_large600.json` / `…_adapted_ok_only.json` 保留不覆盖 | evaluation/lists/ |
 | PPO **stage416 model_18000**（正式） | SHA-256 `58d468a9…3cdc` | LocoManip_Lab/models/ranger_cr10/stage416/ |
 | PPO model_9999（回退） | SHA-256 `94ffb7af…7ce5` | LocoManip_Lab/models/ranger_cr10/ |

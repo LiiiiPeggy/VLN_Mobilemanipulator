@@ -42113,6 +42113,14 @@
         "executor": "kinematic_collision_v1.2.2",
         "seed": 20261209
       }
+    },
+    "formal_freeze": {
+      "stage416_z030_all_legal": true,
+      "n_original_ok": 573,
+      "n_replaced": 27,
+      "replace_seed": 20261209,
+      "report": "reports/mm_objectnav_1000_v1/formal_freeze_v1/REPORT_REPLACE27.md",
+      "delivery_git": "5e0c026"
     }
   }
 }
