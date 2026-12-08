@@ -2,7 +2,7 @@
 
 日期：2026-12-08  
 分支：`cursor/habitat-rangercr10-scale070`  
-基线参考：`ffa7afa`（nav_term_fix）→ 本轮交付 commit 见文末  
+基线参考：`ffa7afa`（nav_term_fix）→ 本轮交付 **`cd77c8e`**  
 PPO：`stage416/model_18000.pt`（sha256 `58d468a99a581696e99e3caf02121230148998dfd4bd72ee3f0e3cc2a8883cdc`）  
 Raise：`ppo_raise_stage416_m18000_z030.json`（sha256 `137f99536677575d2b86a25adf776d39d83393ff7c9f0a1de490f4a10be5310d`）  
 碰撞门控：kinematic_collision_v1.2.2；构型 z030；0.7×；cam_off=0.52；Hybrid C；mm_v1
@@ -113,7 +113,7 @@ Spawn：`reports/mm_objectnav_1000_v1/spawns_large_stage416/`
 | 正式 env | `run_mm_formal_defaults.env` |
 | 模型 | stage416 `model_18000.pt` / sha256 `58d468a9…3cdc` |
 | Raise / LOOK / chassis | `*_stage416_m18000_z030` |
-| Git | 见本轮 push 的 HEAD |
+| Git | **`cd77c8e`** |
 
 模块冻结表（PPO/z030/0.7×/cam0.52/inf020_soft030/v1.2.2/Hybrid C/400/mm_v1/观测≤1.0 m/≥0.1%）按任务书执行，本轮未改。
 
