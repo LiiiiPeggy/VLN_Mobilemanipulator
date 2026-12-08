@@ -5,6 +5,22 @@
 
 ---
 
+## 2026-12-09 formal_freeze replace27（补齐非法起点）
+
+**模块**：spawn 替换；正式清单；bed_007 STOP 离线诊断  
+
+**问题**：573/600 合法后余 27 非法；需同场景同楼层同类别补齐且不改导航。  
+
+**操作**：ObjectNav 池 + >2 m navmesh + 同楼层随机/合法 peer 邻域；固定种子；保留 Episode ID；bed_007 证据对照 GT。  
+
+**实测**：27/27 替换成功；清单 600 合法；场景计数不变；bed_007 为楼梯→bed 误检。  
+
+**结论**：正式数据集侧可冻结；等用户确认再开 600。  
+
+**相关**：`reports/mm_objectnav_1000_v1/formal_freeze_v1/REPORT_REPLACE27.md`
+
+---
+
 ## 2026-12-08 formal_freeze（600 spawn + stuck 回退 + 配置冻结）
 
 **模块**：spawn 校验/修复；exploration_fsm；reverse_planning；formal defaults/list  

@@ -1,0 +1,23 @@
+{
+  "pass3_random_floor": [
+    {
+      "id": "large_tv_monitor_067",
+      "source": "navmesh_random_floor",
+      "offset_m": 5.851880906140483,
+      "x": -2.861823558807373,
+      "z": -0.6472428441047668,
+      "yaw": -2.117691647512338,
+      "floor_y": 2.76551,
+      "eu": 7.244660738190307,
+      "gd": 7.284519195556641,
+      "clr": 0.3959640562534332,
+      "tries": 16
+    }
+  ],
+  "failed": [
+    "large_chair_007",
+    "large_plant_000",
+    "large_plant_036"
+  ],
+  "list_sha256": "40d433be95c3b3cbc94a9d6137fc7536b2aefbefe93aa0ac203ac2ce088dee5d"
+}

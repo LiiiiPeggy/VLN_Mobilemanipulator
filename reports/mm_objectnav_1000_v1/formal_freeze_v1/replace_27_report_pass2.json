@@ -1,0 +1,246 @@
+{
+  "stats": {
+    "nav_clr": 1273,
+    "pen_fail": 688,
+    "replaced": 7,
+    "no_path_goal": 22,
+    "unreplaced": 4
+  },
+  "n_illegal_input": 11,
+  "replacements": [
+    {
+      "id": "large_plant_079",
+      "scene": "6s7QHgap2fW",
+      "category": "plant",
+      "object_id": 13,
+      "source": "navmesh_beyond_2m",
+      "same_object_id_pool": true,
+      "original_pose": {
+        "x": 5.14281,
+        "z": -3.26827,
+        "yaw": 2.8052098558240286,
+        "floor_y": -0.00056
+      },
+      "new_pose": {
+        "x": 1.210207223892212,
+        "z": -0.46423378586769104,
+        "yaw": -1.0248459786175619,
+        "floor_y": -0.00056
+      },
+      "offset_m": 4.829905142424241,
+      "yaw_delta_rad": 2.453129472737996,
+      "euclid_to_goal_before": 4.326090053339159,
+      "euclid_to_goal_after": 2.068963124395543,
+      "geodesic_to_goal_after": 1.9589169025421143,
+      "objnav_geodesic_before": 5.50838,
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_stage416/large_plant_079.json"
+    },
+    {
+      "id": "large_tv_monitor_056",
+      "scene": "BAbdmeyTvMZ",
+      "category": "tv_monitor",
+      "object_id": 30,
+      "source": "navmesh_beyond_2m",
+      "same_object_id_pool": true,
+      "original_pose": {
+        "x": -3.22923,
+        "z": 3.06442,
+        "yaw": -2.2910785430192204,
+        "floor_y": 0.00719
+      },
+      "new_pose": {
+        "x": 3.1813573837280273,
+        "z": 9.917580604553223,
+        "yaw": -3.0312126791624983,
+        "floor_y": 0.00719
+      },
+      "offset_m": 9.384105757940562,
+      "yaw_delta_rad": -0.7401341361432778,
+      "euclid_to_goal_before": 7.213931845976921,
+      "euclid_to_goal_after": 2.173488430720081,
+      "geodesic_to_goal_after": 1.8081014156341553,
+      "objnav_geodesic_before": 8.99901,
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_stage416/large_tv_monitor_056.json"
+    },
+    {
+      "id": "large_plant_020",
+      "scene": "DYehNKdT76V",
+      "category": "plant",
+      "object_id": 129,
+      "source": "navmesh_beyond_2m",
+      "same_object_id_pool": true,
+      "original_pose": {
+        "x": -0.89691,
+        "z": -3.71591,
+        "yaw": -0.4860484574333767,
+        "floor_y": 3.33651
+      },
+      "new_pose": {
+        "x": -3.630723714828491,
+        "z": -5.522356033325195,
+        "yaw": 1.387424979826001,
+        "floor_y": 3.33651
+      },
+      "offset_m": 3.2767338461798645,
+      "yaw_delta_rad": 1.8734734372593778,
+      "euclid_to_goal_before": 0.9478309338695377,
+      "euclid_to_goal_after": 3.225887748123271,
+      "geodesic_to_goal_after": 4.004434585571289,
+      "objnav_geodesic_before": 2.70518,
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_stage416/large_plant_020.json"
+    },
+    {
+      "id": "large_tv_monitor_062",
+      "scene": "MHPLjHsuG27",
+      "category": "tv_monitor",
+      "object_id": 17,
+      "source": "navmesh_beyond_2m",
+      "same_object_id_pool": true,
+      "original_pose": {
+        "x": -0.03166,
+        "z": 2.51179,
+        "yaw": -0.6434640495642457,
+        "floor_y": 1.23606
+      },
+      "new_pose": {
+        "x": 1.2220486402511597,
+        "z": 4.485091686248779,
+        "yaw": -1.757357637190184,
+        "floor_y": 1.23606
+      },
+      "offset_m": 2.337884706223275,
+      "yaw_delta_rad": -1.1138935876259382,
+      "euclid_to_goal_before": 5.96318563676329,
+      "euclid_to_goal_after": 3.7029774319737414,
+      "geodesic_to_goal_after": 3.7275166511535645,
+      "objnav_geodesic_before": 2.88718,
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_stage416/large_tv_monitor_062.json"
+    },
+    {
+      "id": "large_tv_monitor_054",
+      "scene": "XB4GS9ShBRE",
+      "category": "tv_monitor",
+      "object_id": 8,
+      "source": "navmesh_beyond_2m",
+      "same_object_id_pool": true,
+      "original_pose": {
+        "x": 2.41864,
+        "z": -1.12509,
+        "yaw": 2.9335996946782106,
+        "floor_y": 2.74613
+      },
+      "new_pose": {
+        "x": -2.1328110694885254,
+        "z": -0.9397223591804504,
+        "yaw": -0.4253095547357707,
+        "floor_y": 2.74613
+      },
+      "offset_m": 4.555224253558902,
+      "yaw_delta_rad": 2.924276057765605,
+      "euclid_to_goal_before": 2.1022296849060047,
+      "euclid_to_goal_after": 6.535651780433038,
+      "geodesic_to_goal_after": 6.677663326263428,
+      "objnav_geodesic_before": 2.23892,
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_stage416/large_tv_monitor_054.json"
+    },
+    {
+      "id": "large_sofa_076",
+      "scene": "bCPU9suPUw9",
+      "category": "sofa",
+      "object_id": 207,
+      "source": "navmesh_beyond_2m",
+      "same_object_id_pool": true,
+      "original_pose": {
+        "x": -0.26271,
+        "z": 3.38691,
+        "yaw": -3.018294456779059,
+        "floor_y": -2.66978
+      },
+      "new_pose": {
+        "x": 6.464681148529053,
+        "z": 1.675501823425293,
+        "yaw": -1.7402378907305074,
+        "floor_y": -2.66978
+      },
+      "offset_m": 6.941664757978003,
+      "yaw_delta_rad": 1.2780565660485517,
+      "euclid_to_goal_before": 7.772599958347271,
+      "euclid_to_goal_after": 2.665519913035427,
+      "geodesic_to_goal_after": 3.3418381214141846,
+      "objnav_geodesic_before": 8.09975,
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_stage416/large_sofa_076.json"
+    },
+    {
+      "id": "large_plant_040",
+      "scene": "k1cupFYWXJ6",
+      "category": "plant",
+      "object_id": 45,
+      "source": "navmesh_beyond_2m",
+      "same_object_id_pool": true,
+      "original_pose": {
+        "x": -0.31552,
+        "z": 3.47097,
+        "yaw": -1.0361305513496304,
+        "floor_y": -14.9453
+      },
+      "new_pose": {
+        "x": 5.182915210723877,
+        "z": -0.6174922585487366,
+        "yaw": -0.05544960076168526,
+        "floor_y": -14.9453
+      },
+      "offset_m": 6.851883931161237,
+      "yaw_delta_rad": 0.9806809505879451,
+      "euclid_to_goal_before": 6.831898820445161,
+      "euclid_to_goal_after": 8.112949468862578,
+      "geodesic_to_goal_after": 7.897686004638672,
+      "objnav_geodesic_before": 1.42112,
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_stage416/large_plant_040.json"
+    }
+  ],
+  "failed": [
+    {
+      "id": "large_tv_monitor_067",
+      "scene": "XB4GS9ShBRE",
+      "category": "tv_monitor",
+      "object_id": 8,
+      "n_cands": 200,
+      "reason": "no_legal_candidate_same_scene_floor"
+    },
+    {
+      "id": "large_chair_007",
+      "scene": "k1cupFYWXJ6",
+      "category": "chair",
+      "object_id": 21,
+      "n_cands": 200,
+      "reason": "no_legal_candidate_same_scene_floor"
+    },
+    {
+      "id": "large_plant_000",
+      "scene": "k1cupFYWXJ6",
+      "category": "plant",
+      "object_id": 45,
+      "n_cands": 200,
+      "reason": "no_legal_candidate_same_scene_floor"
+    },
+    {
+      "id": "large_plant_036",
+      "scene": "k1cupFYWXJ6",
+      "category": "plant",
+      "object_id": 45,
+      "n_cands": 200,
+      "reason": "no_legal_candidate_same_scene_floor"
+    }
+  ],
+  "list": "/workspace/VLN_Mobilemanipulator/adapters/habitat_rangercr10/evaluation/lists/mm_objectnav_1000_v1_large600_stage416_final.json",
+  "list_sha256": "3cb8e2a30a4179bb1aa3e5c58d71c38c19c3045b7532f0a759c94f2558f2378b",
+  "model_note": {
+    "raise_json": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_raise_stage416_m18000_z030.json",
+    "raise_sha256": "137f99536677575d2b86a25adf776d39d83393ff7c9f0a1de490f4a10be5310d",
+    "ppo_home_profile": "stage416",
+    "z_hold": "z030",
+    "robot_scale": 0.7,
+    "executor": "kinematic_collision_v1.2.2",
+    "seed": 20261209
+  }
+}

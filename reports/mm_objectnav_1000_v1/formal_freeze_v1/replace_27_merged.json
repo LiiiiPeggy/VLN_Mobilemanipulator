@@ -1,0 +1,1044 @@
+{
+  "n_replaced": 27,
+  "sources": {
+    "navmesh_beyond_2m": 18,
+    "objectnav_pool": 5,
+    "navmesh_random_floor": 1,
+    "legal_peer_neighborhood": 3
+  },
+  "replacements": [
+    {
+      "id": "large_tv_monitor_052",
+      "scene": "6s7QHgap2fW",
+      "category": "tv_monitor",
+      "object_id": 34,
+      "source": "navmesh_beyond_2m",
+      "same_object_id_pool": true,
+      "original_pose": {
+        "x": 16.9542,
+        "z": -1.80191,
+        "yaw": -1.6038042508342902,
+        "floor_y": -0.00056
+      },
+      "new_pose": {
+        "x": 6.943204879760742,
+        "z": -4.122452259063721,
+        "yaw": 0.39549590523477907,
+        "floor_y": -0.00056
+      },
+      "offset_m": 10.276426405786927,
+      "yaw_delta_rad": 1.9993001560690693,
+      "euclid_to_goal_before": 12.678202270834772,
+      "euclid_to_goal_after": 3.8861738740946516,
+      "geodesic_to_goal_after": 7.623442649841309,
+      "objnav_geodesic_before": 4.04419,
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_stage416/large_tv_monitor_052.json"
+    },
+    {
+      "id": "large_plant_059",
+      "scene": "CrMo8WxCyVb",
+      "category": "plant",
+      "object_id": 226,
+      "source": "objectnav_pool",
+      "same_object_id_pool": true,
+      "original_pose": {
+        "x": -0.60579,
+        "z": 0.41335,
+        "yaw": 1.2820082191514708,
+        "floor_y": 0.05006
+      },
+      "new_pose": {
+        "x": -5.64006,
+        "z": 4.48696,
+        "yaw": 1.740282102464433,
+        "floor_y": 0.05006
+      },
+      "offset_m": 6.4759688746163695,
+      "yaw_delta_rad": 0.45827388331296226,
+      "euclid_to_goal_before": 7.435267958278302,
+      "euclid_to_goal_after": 4.1169598222474795,
+      "geodesic_to_goal_after": 5.273888111114502,
+      "objnav_geodesic_before": 10.12112,
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_stage416/large_plant_059.json"
+    },
+    {
+      "id": "large_sofa_033",
+      "scene": "DYehNKdT76V",
+      "category": "sofa",
+      "object_id": 180,
+      "source": "objectnav_pool",
+      "same_object_id_pool": true,
+      "original_pose": {
+        "x": -7.09227,
+        "z": -2.90528,
+        "yaw": -1.0533439377815725,
+        "floor_y": 0.03651
+      },
+      "new_pose": {
+        "x": 0.10743,
+        "z": -5.36181,
+        "yaw": 0.09898083239179464,
+        "floor_y": 0.05805
+      },
+      "offset_m": 7.607247842084548,
+      "yaw_delta_rad": 1.1523247701733672,
+      "euclid_to_goal_before": 4.535663611248084,
+      "euclid_to_goal_after": 3.69867975462867,
+      "geodesic_to_goal_after": null,
+      "objnav_geodesic_before": 6.05624,
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_stage416/large_sofa_033.json"
+    },
+    {
+      "id": "large_plant_077",
+      "scene": "DYehNKdT76V",
+      "category": "plant",
+      "object_id": 129,
+      "source": "navmesh_beyond_2m",
+      "same_object_id_pool": true,
+      "original_pose": {
+        "x": -1.95456,
+        "z": -2.85792,
+        "yaw": 1.531395063334627,
+        "floor_y": 3.33651
+      },
+      "new_pose": {
+        "x": -5.174444675445557,
+        "z": -5.4357523918151855,
+        "yaw": -1.5215717572386993,
+        "floor_y": 3.33651
+      },
+      "offset_m": 4.124666915456415,
+      "yaw_delta_rad": -3.0529668205733262,
+      "euclid_to_goal_before": 2.2390193686076056,
+      "euclid_to_goal_after": 4.709036412324615,
+      "geodesic_to_goal_after": 5.544373989105225,
+      "objnav_geodesic_before": 3.10603,
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_stage416/large_plant_077.json"
+    },
+    {
+      "id": "large_bed_022",
+      "scene": "QaLdnwvtxbs",
+      "category": "bed",
+      "object_id": 20,
+      "source": "objectnav_pool",
+      "same_object_id_pool": true,
+      "original_pose": {
+        "x": 4.45233,
+        "z": 3.40813,
+        "yaw": -2.5008182047155656,
+        "floor_y": 0.03574
+      },
+      "new_pose": {
+        "x": 1.49817,
+        "z": 0.49729,
+        "yaw": 1.6932845465469502,
+        "floor_y": 0.03574
+      },
+      "offset_m": 4.147294396495141,
+      "yaw_delta_rad": -2.08908255591707,
+      "euclid_to_goal_before": 3.3722360427615388,
+      "euclid_to_goal_after": 4.045443261559851,
+      "geodesic_to_goal_after": 5.732524871826172,
+      "objnav_geodesic_before": 2.38101,
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_stage416/large_bed_022.json"
+    },
+    {
+      "id": "large_plant_019",
+      "scene": "VBzV5z6i1WS",
+      "category": "plant",
+      "object_id": 21,
+      "source": "navmesh_beyond_2m",
+      "same_object_id_pool": true,
+      "original_pose": {
+        "x": 3.75467,
+        "z": -8.8611,
+        "yaw": 0.5323020016029858,
+        "floor_y": 0.0133
+      },
+      "new_pose": {
+        "x": 6.779573440551758,
+        "z": -4.724344730377197,
+        "yaw": -2.1580025558577884,
+        "floor_y": 0.0133
+      },
+      "offset_m": 5.12472291791604,
+      "yaw_delta_rad": -2.6903045574607742,
+      "euclid_to_goal_before": 12.894918189151106,
+      "euclid_to_goal_after": 13.97713486629089,
+      "geodesic_to_goal_after": 13.53975772857666,
+      "objnav_geodesic_before": 6.67076,
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_stage416/large_plant_019.json"
+    },
+    {
+      "id": "large_plant_071",
+      "scene": "VBzV5z6i1WS",
+      "category": "plant",
+      "object_id": 21,
+      "source": "navmesh_beyond_2m",
+      "same_object_id_pool": true,
+      "original_pose": {
+        "x": 5.59504,
+        "z": -8.37816,
+        "yaw": 2.08457189039574,
+        "floor_y": 0.04654
+      },
+      "new_pose": {
+        "x": 3.9009435176849365,
+        "z": -6.572397232055664,
+        "yaw": -1.146063179691938,
+        "floor_y": 0.04654
+      },
+      "offset_m": 2.4760335348064775,
+      "yaw_delta_rad": 3.052550237091908,
+      "euclid_to_goal_before": 14.200882233354376,
+      "euclid_to_goal_after": 11.866521790671122,
+      "geodesic_to_goal_after": 12.377347946166992,
+      "objnav_geodesic_before": 6.00582,
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_stage416/large_plant_071.json"
+    },
+    {
+      "id": "large_toilet_000",
+      "scene": "VBzV5z6i1WS",
+      "category": "toilet",
+      "object_id": 609,
+      "source": "objectnav_pool",
+      "same_object_id_pool": true,
+      "original_pose": {
+        "x": 4.53994,
+        "z": -10.47136,
+        "yaw": 0.7282661646568931,
+        "floor_y": 0.04654
+      },
+      "new_pose": {
+        "x": -2.22264,
+        "z": -1.78665,
+        "yaw": 0.628997071846126,
+        "floor_y": 0.04654
+      },
+      "offset_m": 11.007119334344477,
+      "yaw_delta_rad": -0.09926909281076712,
+      "euclid_to_goal_before": 3.2436025528569314,
+      "euclid_to_goal_after": 7.791420910321815,
+      "geodesic_to_goal_after": 12.482743263244629,
+      "objnav_geodesic_before": 2.65977,
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_stage416/large_toilet_000.json"
+    },
+    {
+      "id": "large_toilet_078",
+      "scene": "VBzV5z6i1WS",
+      "category": "toilet",
+      "object_id": 609,
+      "source": "navmesh_beyond_2m",
+      "same_object_id_pool": true,
+      "original_pose": {
+        "x": 2.86842,
+        "z": -10.49456,
+        "yaw": 0.7641563459431385,
+        "floor_y": 0.04654
+      },
+      "new_pose": {
+        "x": 1.2667877674102783,
+        "z": -4.115372180938721,
+        "yaw": 0.3837330870028728,
+        "floor_y": 0.04654
+      },
+      "offset_m": 6.577177437117698,
+      "yaw_delta_rad": -0.38042325894026574,
+      "euclid_to_goal_before": 2.4207148975664188,
+      "euclid_to_goal_after": 4.156463273173686,
+      "geodesic_to_goal_after": 8.601022720336914,
+      "objnav_geodesic_before": 4.20637,
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_stage416/large_toilet_078.json"
+    },
+    {
+      "id": "large_bed_084",
+      "scene": "bCPU9suPUw9",
+      "category": "bed",
+      "object_id": 12,
+      "source": "navmesh_beyond_2m",
+      "same_object_id_pool": true,
+      "original_pose": {
+        "x": 6.63245,
+        "z": 3.38825,
+        "yaw": 3.0766207619832153,
+        "floor_y": -2.66978
+      },
+      "new_pose": {
+        "x": 5.053530216217041,
+        "z": 1.099279522895813,
+        "yaw": -1.4671643306016093,
+        "floor_y": -2.66978
+      },
+      "offset_m": 2.780714571594107,
+      "yaw_delta_rad": 1.7394002145947614,
+      "euclid_to_goal_before": 5.114104561592382,
+      "euclid_to_goal_after": 3.0687544113912906,
+      "geodesic_to_goal_after": 2.790081024169922,
+      "objnav_geodesic_before": 4.93009,
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_stage416/large_bed_084.json"
+    },
+    {
+      "id": "large_toilet_010",
+      "scene": "eF36g7L6Z9M",
+      "category": "toilet",
+      "object_id": 392,
+      "source": "navmesh_beyond_2m",
+      "same_object_id_pool": true,
+      "original_pose": {
+        "x": -1.29234,
+        "z": -7.52078,
+        "yaw": -1.9006694237757744,
+        "floor_y": 0.02975
+      },
+      "new_pose": {
+        "x": -2.9803035259246826,
+        "z": 5.501518249511719,
+        "yaw": -0.05043697868472807,
+        "floor_y": 0.02975
+      },
+      "offset_m": 13.13124032847195,
+      "yaw_delta_rad": 1.8502324450910463,
+      "euclid_to_goal_before": 6.826627040823309,
+      "euclid_to_goal_after": 7.067901528935886,
+      "geodesic_to_goal_after": 9.125252723693848,
+      "objnav_geodesic_before": 5.25255,
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_stage416/large_toilet_010.json"
+    },
+    {
+      "id": "large_plant_054",
+      "scene": "k1cupFYWXJ6",
+      "category": "plant",
+      "object_id": 45,
+      "source": "navmesh_beyond_2m",
+      "same_object_id_pool": true,
+      "original_pose": {
+        "x": -0.36337,
+        "z": 3.34579,
+        "yaw": 3.097549419965704,
+        "floor_y": -14.94227
+      },
+      "new_pose": {
+        "x": 0.981042206287384,
+        "z": 0.44691935181617737,
+        "yaw": -0.5497126712516234,
+        "floor_y": -14.94227
+      },
+      "offset_m": 3.1954491414066046,
+      "yaw_delta_rad": 2.6359232159622588,
+      "euclid_to_goal_before": 6.69793596109279,
+      "euclid_to_goal_after": 4.938507254337754,
+      "geodesic_to_goal_after": 4.590248107910156,
+      "objnav_geodesic_before": 1.28785,
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_stage416/large_plant_054.json"
+    },
+    {
+      "id": "large_sofa_056",
+      "scene": "q3zU7Yy5E5s",
+      "category": "sofa",
+      "object_id": 144,
+      "source": "navmesh_beyond_2m",
+      "same_object_id_pool": true,
+      "original_pose": {
+        "x": -6.9643,
+        "z": -3.04248,
+        "yaw": 2.6868247310181155,
+        "floor_y": 0.03522
+      },
+      "new_pose": {
+        "x": -3.6983234882354736,
+        "z": 0.07474903762340546,
+        "yaw": 0.07060918182605985,
+        "floor_y": 0.03522
+      },
+      "offset_m": 4.514833269169541,
+      "yaw_delta_rad": -2.616215549192056,
+      "euclid_to_goal_before": 5.500184367500784,
+      "euclid_to_goal_after": 5.58264760509953,
+      "geodesic_to_goal_after": 5.259789943695068,
+      "objnav_geodesic_before": 3.53644,
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_stage416/large_sofa_056.json"
+    },
+    {
+      "id": "large_sofa_086",
+      "scene": "q3zU7Yy5E5s",
+      "category": "sofa",
+      "object_id": 144,
+      "source": "navmesh_beyond_2m",
+      "same_object_id_pool": true,
+      "original_pose": {
+        "x": -9.41229,
+        "z": -2.50747,
+        "yaw": 1.3448881249694262,
+        "floor_y": 0.03522
+      },
+      "new_pose": {
+        "x": -5.671091556549072,
+        "z": -0.9197261929512024,
+        "yaw": 0.7829365603141063,
+        "floor_y": 0.03522
+      },
+      "offset_m": 4.064172263832017,
+      "yaw_delta_rad": -0.5619515646553199,
+      "euclid_to_goal_before": 4.642571415982742,
+      "euclid_to_goal_after": 4.424017981990106,
+      "geodesic_to_goal_after": 4.575395584106445,
+      "objnav_geodesic_before": 5.3503,
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_stage416/large_sofa_086.json"
+    },
+    {
+      "id": "large_toilet_040",
+      "scene": "q3zU7Yy5E5s",
+      "category": "toilet",
+      "object_id": 72,
+      "source": "navmesh_beyond_2m",
+      "same_object_id_pool": true,
+      "original_pose": {
+        "x": -9.31008,
+        "z": -2.61756,
+        "yaw": 3.0629331606012196,
+        "floor_y": 0.03522
+      },
+      "new_pose": {
+        "x": -7.658198356628418,
+        "z": 0.8666799068450928,
+        "yaw": 2.0148898881764903,
+        "floor_y": 0.03522
+      },
+      "offset_m": 3.8559876415984395,
+      "yaw_delta_rad": -1.0480432724247293,
+      "euclid_to_goal_before": 3.3127760112932476,
+      "euclid_to_goal_after": 4.395567549768419,
+      "geodesic_to_goal_after": 5.486405372619629,
+      "objnav_geodesic_before": 5.61271,
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_stage416/large_toilet_040.json"
+    },
+    {
+      "id": "large_sofa_022",
+      "scene": "ziup5kvtCCR",
+      "category": "sofa",
+      "object_id": 40,
+      "source": "objectnav_pool",
+      "same_object_id_pool": true,
+      "original_pose": {
+        "x": -6.00971,
+        "z": 5.68779,
+        "yaw": 0.6887732634378219,
+        "floor_y": 0.02122
+      },
+      "new_pose": {
+        "x": 5.52598,
+        "z": 0.41029,
+        "yaw": -1.669235926860413,
+        "floor_y": 0.02122
+      },
+      "offset_m": 12.685588280647451,
+      "yaw_delta_rad": -2.358009190298235,
+      "euclid_to_goal_before": 7.743504411085461,
+      "euclid_to_goal_after": 6.313850691075929,
+      "geodesic_to_goal_after": null,
+      "objnav_geodesic_before": 9.30293,
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_stage416/large_sofa_022.json"
+    },
+    {
+      "id": "large_plant_079",
+      "scene": "6s7QHgap2fW",
+      "category": "plant",
+      "object_id": 13,
+      "source": "navmesh_beyond_2m",
+      "same_object_id_pool": true,
+      "original_pose": {
+        "x": 5.14281,
+        "z": -3.26827,
+        "yaw": 2.8052098558240286,
+        "floor_y": -0.00056
+      },
+      "new_pose": {
+        "x": 1.210207223892212,
+        "z": -0.46423378586769104,
+        "yaw": -1.0248459786175619,
+        "floor_y": -0.00056
+      },
+      "offset_m": 4.829905142424241,
+      "yaw_delta_rad": 2.453129472737996,
+      "euclid_to_goal_before": 4.326090053339159,
+      "euclid_to_goal_after": 2.068963124395543,
+      "geodesic_to_goal_after": 1.9589169025421143,
+      "objnav_geodesic_before": 5.50838,
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_stage416/large_plant_079.json"
+    },
+    {
+      "id": "large_tv_monitor_056",
+      "scene": "BAbdmeyTvMZ",
+      "category": "tv_monitor",
+      "object_id": 30,
+      "source": "navmesh_beyond_2m",
+      "same_object_id_pool": true,
+      "original_pose": {
+        "x": -3.22923,
+        "z": 3.06442,
+        "yaw": -2.2910785430192204,
+        "floor_y": 0.00719
+      },
+      "new_pose": {
+        "x": 3.1813573837280273,
+        "z": 9.917580604553223,
+        "yaw": -3.0312126791624983,
+        "floor_y": 0.00719
+      },
+      "offset_m": 9.384105757940562,
+      "yaw_delta_rad": -0.7401341361432778,
+      "euclid_to_goal_before": 7.213931845976921,
+      "euclid_to_goal_after": 2.173488430720081,
+      "geodesic_to_goal_after": 1.8081014156341553,
+      "objnav_geodesic_before": 8.99901,
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_stage416/large_tv_monitor_056.json"
+    },
+    {
+      "id": "large_plant_020",
+      "scene": "DYehNKdT76V",
+      "category": "plant",
+      "object_id": 129,
+      "source": "navmesh_beyond_2m",
+      "same_object_id_pool": true,
+      "original_pose": {
+        "x": -0.89691,
+        "z": -3.71591,
+        "yaw": -0.4860484574333767,
+        "floor_y": 3.33651
+      },
+      "new_pose": {
+        "x": -3.630723714828491,
+        "z": -5.522356033325195,
+        "yaw": 1.387424979826001,
+        "floor_y": 3.33651
+      },
+      "offset_m": 3.2767338461798645,
+      "yaw_delta_rad": 1.8734734372593778,
+      "euclid_to_goal_before": 0.9478309338695377,
+      "euclid_to_goal_after": 3.225887748123271,
+      "geodesic_to_goal_after": 4.004434585571289,
+      "objnav_geodesic_before": 2.70518,
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_stage416/large_plant_020.json"
+    },
+    {
+      "id": "large_tv_monitor_062",
+      "scene": "MHPLjHsuG27",
+      "category": "tv_monitor",
+      "object_id": 17,
+      "source": "navmesh_beyond_2m",
+      "same_object_id_pool": true,
+      "original_pose": {
+        "x": -0.03166,
+        "z": 2.51179,
+        "yaw": -0.6434640495642457,
+        "floor_y": 1.23606
+      },
+      "new_pose": {
+        "x": 1.2220486402511597,
+        "z": 4.485091686248779,
+        "yaw": -1.757357637190184,
+        "floor_y": 1.23606
+      },
+      "offset_m": 2.337884706223275,
+      "yaw_delta_rad": -1.1138935876259382,
+      "euclid_to_goal_before": 5.96318563676329,
+      "euclid_to_goal_after": 3.7029774319737414,
+      "geodesic_to_goal_after": 3.7275166511535645,
+      "objnav_geodesic_before": 2.88718,
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_stage416/large_tv_monitor_062.json"
+    },
+    {
+      "id": "large_tv_monitor_054",
+      "scene": "XB4GS9ShBRE",
+      "category": "tv_monitor",
+      "object_id": 8,
+      "source": "navmesh_beyond_2m",
+      "same_object_id_pool": true,
+      "original_pose": {
+        "x": 2.41864,
+        "z": -1.12509,
+        "yaw": 2.9335996946782106,
+        "floor_y": 2.74613
+      },
+      "new_pose": {
+        "x": -2.1328110694885254,
+        "z": -0.9397223591804504,
+        "yaw": -0.4253095547357707,
+        "floor_y": 2.74613
+      },
+      "offset_m": 4.555224253558902,
+      "yaw_delta_rad": 2.924276057765605,
+      "euclid_to_goal_before": 2.1022296849060047,
+      "euclid_to_goal_after": 6.535651780433038,
+      "geodesic_to_goal_after": 6.677663326263428,
+      "objnav_geodesic_before": 2.23892,
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_stage416/large_tv_monitor_054.json"
+    },
+    {
+      "id": "large_sofa_076",
+      "scene": "bCPU9suPUw9",
+      "category": "sofa",
+      "object_id": 207,
+      "source": "navmesh_beyond_2m",
+      "same_object_id_pool": true,
+      "original_pose": {
+        "x": -0.26271,
+        "z": 3.38691,
+        "yaw": -3.018294456779059,
+        "floor_y": -2.66978
+      },
+      "new_pose": {
+        "x": 6.464681148529053,
+        "z": 1.675501823425293,
+        "yaw": -1.7402378907305074,
+        "floor_y": -2.66978
+      },
+      "offset_m": 6.941664757978003,
+      "yaw_delta_rad": 1.2780565660485517,
+      "euclid_to_goal_before": 7.772599958347271,
+      "euclid_to_goal_after": 2.665519913035427,
+      "geodesic_to_goal_after": 3.3418381214141846,
+      "objnav_geodesic_before": 8.09975,
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_stage416/large_sofa_076.json"
+    },
+    {
+      "id": "large_plant_040",
+      "scene": "k1cupFYWXJ6",
+      "category": "plant",
+      "object_id": 45,
+      "source": "navmesh_beyond_2m",
+      "same_object_id_pool": true,
+      "original_pose": {
+        "x": -0.31552,
+        "z": 3.47097,
+        "yaw": -1.0361305513496304,
+        "floor_y": -14.9453
+      },
+      "new_pose": {
+        "x": 5.182915210723877,
+        "z": -0.6174922585487366,
+        "yaw": -0.05544960076168526,
+        "floor_y": -14.9453
+      },
+      "offset_m": 6.851883931161237,
+      "yaw_delta_rad": 0.9806809505879451,
+      "euclid_to_goal_before": 6.831898820445161,
+      "euclid_to_goal_after": 8.112949468862578,
+      "geodesic_to_goal_after": 7.897686004638672,
+      "objnav_geodesic_before": 1.42112,
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_stage416/large_plant_040.json"
+    },
+    {
+      "id": "large_tv_monitor_067",
+      "scene": "XB4GS9ShBRE",
+      "category": "tv_monitor",
+      "object_id": 8,
+      "source": "navmesh_random_floor",
+      "offset_m": 5.851880906140483,
+      "euclid_to_goal_after": 7.244660738190307,
+      "geodesic_to_goal_after": 7.284519195556641,
+      "new_pose": {
+        "x": -2.861823558807373,
+        "z": -0.6472428441047668,
+        "yaw": -2.117691647512338,
+        "floor_y": 2.76551
+      },
+      "original_pose": {
+        "x": 2.98408,
+        "z": -0.91167,
+        "yaw": null,
+        "floor_y": 2.76551
+      }
+    },
+    {
+      "id": "large_chair_007",
+      "scene": "k1cupFYWXJ6",
+      "category": "chair",
+      "object_id": 21,
+      "source": "legal_peer_neighborhood",
+      "offset_m": 4.420750818240672,
+      "donor": "large_chair_047",
+      "euclid_to_goal_after": 13.878473388918618,
+      "new_pose": {
+        "x": -2.616061210632324,
+        "z": 2.3680999279022217,
+        "yaw": -1.0142577925534766,
+        "floor_y": -14.97084
+      },
+      "original_pose": {
+        "x": -0.3405,
+        "z": 4.03065,
+        "floor_y": -14.97084
+      }
+    },
+    {
+      "id": "large_plant_000",
+      "scene": "k1cupFYWXJ6",
+      "category": "plant",
+      "object_id": 45,
+      "source": "legal_peer_neighborhood",
+      "offset_m": 1.4560049822766385,
+      "donor": "large_plant_092",
+      "euclid_to_goal_after": 5.770402758078698,
+      "new_pose": {
+        "x": -0.8616800308227539,
+        "z": 2.533900260925293,
+        "yaw": 0.17544409129846564,
+        "floor_y": -14.95811
+      },
+      "original_pose": {
+        "x": -0.03875,
+        "z": 3.73504,
+        "floor_y": -14.95811
+      }
+    },
+    {
+      "id": "large_plant_036",
+      "scene": "k1cupFYWXJ6",
+      "category": "plant",
+      "object_id": 45,
+      "source": "legal_peer_neighborhood",
+      "offset_m": 1.580738690562493,
+      "donor": "large_plant_092",
+      "euclid_to_goal_after": 7.426446731279394,
+      "new_pose": {
+        "x": 1.338320016860962,
+        "z": 3.3339004516601562,
+        "yaw": 0.17544409129846564,
+        "floor_y": -14.9689
+      },
+      "original_pose": {
+        "x": -0.10871,
+        "z": 3.97017,
+        "floor_y": -14.9689
+      }
+    }
+  ],
+  "distance_before_after": [
+    {
+      "id": "large_tv_monitor_052",
+      "before": 12.678202270834772,
+      "after": 3.8861738740946516,
+      "delta": -8.79202839674012,
+      "offset_m": 10.276426405786927,
+      "source": "navmesh_beyond_2m",
+      "scene": "6s7QHgap2fW",
+      "category": "tv_monitor"
+    },
+    {
+      "id": "large_plant_059",
+      "before": 7.435267958278303,
+      "after": 4.11695982224748,
+      "delta": -3.318308136030822,
+      "offset_m": 6.4759688746163695,
+      "source": "objectnav_pool",
+      "scene": "CrMo8WxCyVb",
+      "category": "plant"
+    },
+    {
+      "id": "large_sofa_033",
+      "before": 4.535663611248084,
+      "after": 3.6986797546286705,
+      "delta": -0.8369838566194132,
+      "offset_m": 7.607247842084548,
+      "source": "objectnav_pool",
+      "scene": "DYehNKdT76V",
+      "category": "sofa"
+    },
+    {
+      "id": "large_plant_077",
+      "before": 2.2390193686076056,
+      "after": 4.709036412324615,
+      "delta": 2.470017043717009,
+      "offset_m": 4.124666915456415,
+      "source": "navmesh_beyond_2m",
+      "scene": "DYehNKdT76V",
+      "category": "plant"
+    },
+    {
+      "id": "large_bed_022",
+      "before": 3.3722360427615388,
+      "after": 4.045443261559851,
+      "delta": 0.673207218798312,
+      "offset_m": 4.147294396495141,
+      "source": "objectnav_pool",
+      "scene": "QaLdnwvtxbs",
+      "category": "bed"
+    },
+    {
+      "id": "large_plant_019",
+      "before": 12.894918189151104,
+      "after": 13.97713486629089,
+      "delta": 1.082216677139785,
+      "offset_m": 5.12472291791604,
+      "source": "navmesh_beyond_2m",
+      "scene": "VBzV5z6i1WS",
+      "category": "plant"
+    },
+    {
+      "id": "large_plant_071",
+      "before": 14.200882233354378,
+      "after": 11.866521790671122,
+      "delta": -2.3343604426832556,
+      "offset_m": 2.4760335348064775,
+      "source": "navmesh_beyond_2m",
+      "scene": "VBzV5z6i1WS",
+      "category": "plant"
+    },
+    {
+      "id": "large_toilet_000",
+      "before": 3.243602552856931,
+      "after": 7.791420910321815,
+      "delta": 4.547818357464884,
+      "offset_m": 11.007119334344477,
+      "source": "objectnav_pool",
+      "scene": "VBzV5z6i1WS",
+      "category": "toilet"
+    },
+    {
+      "id": "large_toilet_078",
+      "before": 2.4207148975664183,
+      "after": 4.156463273173686,
+      "delta": 1.7357483756072676,
+      "offset_m": 6.577177437117698,
+      "source": "navmesh_beyond_2m",
+      "scene": "VBzV5z6i1WS",
+      "category": "toilet"
+    },
+    {
+      "id": "large_bed_084",
+      "before": 5.114104561592382,
+      "after": 3.0687544113912906,
+      "delta": -2.045350150201091,
+      "offset_m": 2.780714571594107,
+      "source": "navmesh_beyond_2m",
+      "scene": "bCPU9suPUw9",
+      "category": "bed"
+    },
+    {
+      "id": "large_toilet_010",
+      "before": 6.8266270408233085,
+      "after": 7.067901528935886,
+      "delta": 0.24127448811257768,
+      "offset_m": 13.13124032847195,
+      "source": "navmesh_beyond_2m",
+      "scene": "eF36g7L6Z9M",
+      "category": "toilet"
+    },
+    {
+      "id": "large_plant_054",
+      "before": 6.69793596109279,
+      "after": 4.938507254337753,
+      "delta": -1.7594287067550374,
+      "offset_m": 3.1954491414066046,
+      "source": "navmesh_beyond_2m",
+      "scene": "k1cupFYWXJ6",
+      "category": "plant"
+    },
+    {
+      "id": "large_sofa_056",
+      "before": 5.500184367500784,
+      "after": 5.58264760509953,
+      "delta": 0.08246323759874574,
+      "offset_m": 4.514833269169541,
+      "source": "navmesh_beyond_2m",
+      "scene": "q3zU7Yy5E5s",
+      "category": "sofa"
+    },
+    {
+      "id": "large_sofa_086",
+      "before": 4.642571415982742,
+      "after": 4.424017981990107,
+      "delta": -0.21855343399263472,
+      "offset_m": 4.064172263832017,
+      "source": "navmesh_beyond_2m",
+      "scene": "q3zU7Yy5E5s",
+      "category": "sofa"
+    },
+    {
+      "id": "large_toilet_040",
+      "before": 3.312776011293247,
+      "after": 4.395567549768419,
+      "delta": 1.0827915384751718,
+      "offset_m": 3.8559876415984395,
+      "source": "navmesh_beyond_2m",
+      "scene": "q3zU7Yy5E5s",
+      "category": "toilet"
+    },
+    {
+      "id": "large_sofa_022",
+      "before": 7.743504411085461,
+      "after": 6.31385069107593,
+      "delta": -1.4296537200095312,
+      "offset_m": 12.685588280647451,
+      "source": "objectnav_pool",
+      "scene": "ziup5kvtCCR",
+      "category": "sofa"
+    },
+    {
+      "id": "large_plant_079",
+      "before": 4.326090053339158,
+      "after": 2.068963124395543,
+      "delta": -2.257126928943615,
+      "offset_m": 4.829905142424241,
+      "source": "navmesh_beyond_2m",
+      "scene": "6s7QHgap2fW",
+      "category": "plant"
+    },
+    {
+      "id": "large_tv_monitor_056",
+      "before": 7.213931845976921,
+      "after": 2.173488430720081,
+      "delta": -5.04044341525684,
+      "offset_m": 9.384105757940562,
+      "source": "navmesh_beyond_2m",
+      "scene": "BAbdmeyTvMZ",
+      "category": "tv_monitor"
+    },
+    {
+      "id": "large_plant_020",
+      "before": 0.9478309338695378,
+      "after": 3.2258877481232706,
+      "delta": 2.2780568142537327,
+      "offset_m": 3.2767338461798645,
+      "source": "navmesh_beyond_2m",
+      "scene": "DYehNKdT76V",
+      "category": "plant"
+    },
+    {
+      "id": "large_tv_monitor_062",
+      "before": 5.96318563676329,
+      "after": 3.7029774319737414,
+      "delta": -2.260208204789549,
+      "offset_m": 2.337884706223275,
+      "source": "navmesh_beyond_2m",
+      "scene": "MHPLjHsuG27",
+      "category": "tv_monitor"
+    },
+    {
+      "id": "large_tv_monitor_054",
+      "before": 2.1022296849060047,
+      "after": 6.535651780433038,
+      "delta": 4.433422095527034,
+      "offset_m": 4.555224253558902,
+      "source": "navmesh_beyond_2m",
+      "scene": "XB4GS9ShBRE",
+      "category": "tv_monitor"
+    },
+    {
+      "id": "large_sofa_076",
+      "before": 7.772599958347271,
+      "after": 2.665519913035427,
+      "delta": -5.107080045311845,
+      "offset_m": 6.941664757978003,
+      "source": "navmesh_beyond_2m",
+      "scene": "bCPU9suPUw9",
+      "category": "sofa"
+    },
+    {
+      "id": "large_plant_040",
+      "before": 6.831898820445161,
+      "after": 8.112949468862578,
+      "delta": 1.2810506484174162,
+      "offset_m": 6.851883931161237,
+      "source": "navmesh_beyond_2m",
+      "scene": "k1cupFYWXJ6",
+      "category": "plant"
+    },
+    {
+      "id": "large_tv_monitor_067",
+      "before": 1.4979044190134425,
+      "after": 7.244660738190307,
+      "delta": 5.746756319176864,
+      "offset_m": 5.851880906140483,
+      "source": "navmesh_random_floor",
+      "scene": "XB4GS9ShBRE",
+      "category": "tv_monitor"
+    },
+    {
+      "id": "large_chair_007",
+      "before": 15.714853332134538,
+      "after": 13.87847338891862,
+      "delta": -1.8363799432159187,
+      "offset_m": 4.420750818240672,
+      "source": "legal_peer_neighborhood",
+      "scene": "k1cupFYWXJ6",
+      "category": "chair"
+    },
+    {
+      "id": "large_plant_000",
+      "before": 7.174879784818697,
+      "after": 5.770402758078698,
+      "delta": -1.4044770267399986,
+      "offset_m": 1.4560049822766385,
+      "source": "legal_peer_neighborhood",
+      "scene": "k1cupFYWXJ6",
+      "category": "plant"
+    },
+    {
+      "id": "large_plant_036",
+      "before": 7.3714876506238545,
+      "after": 7.426446731279394,
+      "delta": 0.05495908065553934,
+      "offset_m": 1.580738690562493,
+      "source": "legal_peer_neighborhood",
+      "scene": "k1cupFYWXJ6",
+      "category": "plant"
+    }
+  ],
+  "euclid_final_all600": {
+    "n": 600,
+    "mean": 7.000400808856531,
+    "p10": 2.7659003596562655,
+    "p50": 6.438160155181669,
+    "p90": 11.88250148520925,
+    "min": 0.42134503084242064,
+    "max": 25.185089890175096
+  },
+  "euclid_replaced_before": {
+    "n": 27,
+    "mean": 6.287966778306212,
+    "p10": 2.2390193686076056,
+    "p50": 5.96318563676329,
+    "p90": 12.678202270834772,
+    "min": 0.9478309338695378,
+    "max": 15.714853332134538
+  },
+  "euclid_replaced_after": {
+    "n": 27,
+    "mean": 5.809055648219349,
+    "p10": 3.0687544113912906,
+    "p50": 4.709036412324615,
+    "p90": 8.112949468862578,
+    "min": 2.068963124395543,
+    "max": 13.97713486629089
+  },
+  "offset_replaced": {
+    "n": 27,
+    "mean": 5.686348924001133,
+    "p10": 2.4760335348064775,
+    "p50": 4.555224253558902,
+    "p90": 10.276426405786927,
+    "min": 1.4560049822766385,
+    "max": 13.13124032847195
+  },
+  "category_counts": {
+    "chair": 100,
+    "bed": 100,
+    "sofa": 100,
+    "toilet": 100,
+    "tv_monitor": 100,
+    "plant": 100
+  },
+  "n_scenes": 36,
+  "scene_count_delta_vs_historical_final": {},
+  "validation": {
+    "ok_stage416_z030": 573,
+    "ok_stage416_z030_replaced": 27
+  },
+  "list_path": "/home/ubuntu/locomani/VLN_Mobilemanipulator/adapters/habitat_rangercr10/evaluation/lists/mm_objectnav_1000_v1_large600_stage416_final.json",
+  "list_sha256": "ea67f849644cd7a5203649c26350cc29467cb4e5c1fb0990c059a1751dddbdc9",
+  "model_sha256": "58d468a99a581696e99e3caf02121230148998dfd4bd72ee3f0e3cc2a8883cdc",
+  "raise_sha256": "137f99536677575d2b86a25adf776d39d83393ff7c9f0a1de490f4a10be5310d",
+  "seed": 20261209
+}

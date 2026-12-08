@@ -338,14 +338,14 @@ VLN_Mobilemanipulator/
 | 项 | 值 | 证据 |
 |----|----|------|
 | 正式配置 | `run_mm_formal_defaults.env`（含 `SAVE_STOP_EVIDENCE`） | scripts/ |
-| large600 正式清单 | **`mm_objectnav_1000_v1_large600_stage416_final.json`**（stage416 z030 校验；573 ok +27 unrepaired 标记；`EPISODE_LIST` 唯一指向）。历史 `large600_final.json` 仅追溯 | evaluation/lists/；`formal_freeze_v1/` |
+| large600 正式清单 | **`mm_objectnav_1000_v1_large600_stage416_final.json`**（sha256 `ea67f849…ddbc9`；600 全合法：573 原验证 +27 同场景替换；`EPISODE_LIST` 唯一指向）。历史 `large600_final.json` 仅追溯 | evaluation/lists/；`formal_freeze_v1/` |
 | 历史 raw/ok | `…_large600.json` / `…_adapted_ok_only.json` 保留不覆盖 | evaluation/lists/ |
 | PPO **stage416 model_18000**（正式） | SHA-256 `58d468a9…3cdc` | LocoManip_Lab/models/ranger_cr10/stage416/ |
 | PPO model_9999（回退） | SHA-256 `94ffb7af…7ce5` | LocoManip_Lab/models/ranger_cr10/ |
 | raise | **z030 stage416**（非 z040）；bundle `ppo_*_stage416_m18000_z030` | D 盘 runs/habitat_rangercr10/ |
 | 最近正式批 | 尚未用 stage416 清单开全量；历史 `budget400_v2` STOPPED 勿混批 | `formal_freeze_v1/REPORT.md` |
 | 导航默认 | C + soft030 + **400/374** + **cam0.52** + tip_extra0.07 + vis_confirm 2/3；SAVE_DEMO/STEP=0，STOP_EVIDENCE=1；执行层 **v1.2.2 / SUPPORT_NORMAL_Y_MIN=0.25**；PPO stage416 z030；stuck=原生 XY + NearObjectStuck soft×2.5 | `run_mm_formal_defaults.env` |
-| spawn 校验 | 正式前须 stage416 z030 初始化合法；工具 `verify_repair_large600_stage416.py`；当前 27 unrepaired 阻塞全量 | `spawns_large_stage416/`；`unrepaired_27.csv` |
+| spawn 校验 | 正式前须 stage416 z030 初始化合法；工具 `verify_repair_large600_stage416.py` / `replace_unrepaired_27_stage416.py`；**600/600 已合法** | `spawns_large_stage416/`；`REPORT_REPLACE27.md` |
 | 历史批 | 500 步 `…104108`=DIAGNOSTIC（FORCE_SPAWN 路径错）；与 budget400_v2 均不可混算 | reports/ |
 | 批间禁改 | 持锁禁改导航核心；执行层常量热改经挂载影响后续 ep（须披露） | AGENTS.md |
 

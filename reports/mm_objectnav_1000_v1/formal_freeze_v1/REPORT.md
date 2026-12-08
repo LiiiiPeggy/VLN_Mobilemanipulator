@@ -121,12 +121,8 @@ Spawn：`reports/mm_objectnav_1000_v1/spawns_large_stage416/`
 
 ## 12. 是否具备正式 600 条件？
 
-**否（有条件）。**
-
-- 工程侧：正式配置/入口/模型/清单路径已冻结；非法 spawn 分桶与 mm_success=None 口径保留；stuck 早停与 Hybrid map 风暴已收敛。
-- 阻塞：`27` 个 episode 在 ≤2 m 方案 A 下仍非法 — **需用户决定**后再开全量。
-- chair_083 正向 STOP **未**恢复；记为已知风险，不阻塞「配置冻结」，但披露验证缺口。
-- **不**自动启动正式 600 / 小物体 400。
+**后续已补齐**：见同目录 `REPORT_REPLACE27.md`（27/27 同场景替换，600/600 合法）。  
+本文件保留 formal_freeze 当轮（573/600）记录。启动前以 `REPORT_REPLACE27.md` 与清单 sha256 `ea67f849…` 为准。
 
 ---
 
