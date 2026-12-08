@@ -2,6 +2,7 @@
 
 日期：2026-12-08  
 分支：`cursor/habitat-rangercr10-scale070`  
+Git：`ffa7afa`  
 PPO：`stage416/model_18000.pt`（sha256 `58d468a99a581696e99e3caf02121230148998dfd4bd72ee3f0e3cc2a8883cdc`）  
 正式配置：`run_mm_formal_defaults.env`（z030、cam_off=0.52、inf020_soft030、Hybrid C、mm_v1）
 
