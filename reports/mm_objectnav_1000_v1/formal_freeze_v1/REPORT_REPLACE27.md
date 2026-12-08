@@ -95,11 +95,11 @@ mm_v1 正确给出 `wrong_or_invalid_observation_at_stop`。未改检测阈值�
 | 项 | 值 |
 |---|---|
 | 正式清单 | `…/mm_objectnav_1000_v1_large600_stage416_final.json` |
-| 清单 SHA-256 | `ea67f849…ddbc9` |
+| 清单 SHA-256 | `fb2861eb…ddbc9` |
 | 正式 env | `run_mm_formal_defaults.env`（`EPISODE_LIST` 已指向该清单） |
 | 批入口 | `run_mm_objectnav_batch.sh` |
 | 模型 SHA-256 | `58d468a9…3cdc` |
-| Git | **`5e0c026`**（清单 meta 记录 commit 见后续 SHA 记录提交） |
+| Git | **`a4906c2`** |
 
 ---
 
