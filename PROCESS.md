@@ -5,6 +5,22 @@
 
 ---
 
+## 2026-12-08 nav_term_fix（终止误标 / STUCKING 早停）
+
+**模块**：exploration_fsm / mm_evaluator / ingest / reverse_planning  
+
+**问题**：smoke12 零步被标 target_not_found；5× unconfirmed_planner_stop 多为 STUCKING/NO_FRONTIER；成功转向被计 stuck；Hybrid 冻结后难恢复。  
+
+**操作**：非法 spawn 分桶；stuck 计数动作感知 + NearObjectStuck thr=soft×2.5；冻结有界重评；large600 元数据审计并标记 sofa_009/plant_013。  
+
+**实测**：init 复验穿透确认；bed_007 复测无 FINISH、满 400；chair_083 本轮未 MM 成功。  
+
+**结论**：终止口径与早停工程 bug 已收敛；平台/感知局限保留。正式 600 不自动开。  
+
+**相关**：`reports/mm_objectnav_1000_v1/nav_term_fix_v1/REPORT.md`
+
+---
+
 ## 2026-12-08 Exec efficiency（重复拒动 / Hybrid 冻结）
 
 **模块**：apexnav_real_episode / reverse_planning  

@@ -180,6 +180,26 @@ class TestConfirmAndEval(unittest.TestCase):
         self.assertFalse(wrong["mm_success"])
         self.assertEqual(wrong["correct_confirmation"], False)
 
+        # ################################
+        # VLN adapt: illegal spawn must not score as target_not_found.
+        # ################################
+        from src.mm_evaluator import fail_bucket_mm
+
+        pen = evaluate_episode_mm(
+            termination="invalid_initial_penetration",
+            online_confirmed=False,
+            stop_safe=True,
+            stop_frame_gt=None,
+            any_frame_observation_ok=False,
+        )
+        self.assertIsNone(pen["mm_success"])
+        self.assertEqual(pen["reason"], "illegal_spawn_penetration")
+        self.assertEqual(
+            fail_bucket_mm(pen, "invalid_initial_penetration"),
+            "illegal_spawn_penetration",
+        )
+        # ################################
+
 
 if __name__ == "__main__":
     unittest.main()

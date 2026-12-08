@@ -136,14 +136,28 @@ def evaluate_episode_mm(
         }
     safe = bool(stop_safe) if stop_safe is not None else False
 
-    if term in ("infrastructure_failure", "exception", "perception_error"):
+    # ################################
+    # VLN adapt: illegal spawn / init penetration is not a navigation fail —
+    # do not score as target_not_found (smoke12 sofa_009 / plant_013).
+    # ################################
+    if term in (
+        "infrastructure_failure",
+        "exception",
+        "perception_error",
+        "invalid_initial_penetration",
+    ):
         return {
             "metric_version": METRIC_VERSION,
             "mm_success": None,
-            "reason": "infrastructure_or_eval_exception",
+            "reason": (
+                "illegal_spawn_penetration"
+                if term == "invalid_initial_penetration"
+                else "infrastructure_or_eval_exception"
+            ),
             "observation_success": bool(any_frame_observation_ok),
             "correct_confirmation": None,
         }
+    # ################################
 
     mm_success = bool(auto_stop and obs_at_stop and safe)
     reason = "success" if mm_success else "fail"
@@ -180,10 +194,15 @@ def fail_bucket_mm(mm: Mapping[str, Any], termination: str) -> str:
     """Coarse failure taxonomy for reporting."""
     if mm.get("mm_success") is True:
         return "success"
-    if mm.get("mm_success") is None:
-        return "infrastructure_or_unscorable"
     reason = str(mm.get("reason") or "")
     term = str(termination or "")
+    # ################################
+    # VLN adapt: spawn illegality ≠ target_not_found.
+    # ################################
+    if term == "invalid_initial_penetration" or reason == "illegal_spawn_penetration":
+        return "illegal_spawn_penetration"
+    if mm.get("mm_success") is None:
+        return "infrastructure_or_unscorable"
     if reason == "wrong_or_invalid_observation_at_stop":
         return "wrong_target_stop"
     if reason == "observed_but_no_confirmed_stop":
@@ -200,3 +219,4 @@ def fail_bucket_mm(mm: Mapping[str, Any], termination: str) -> str:
     if reason == "no_confirmed_stop":
         return "target_not_found"
     return "other_fail"
+    # ################################

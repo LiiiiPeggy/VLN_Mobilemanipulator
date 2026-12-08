@@ -543,27 +543,47 @@ int ExplorationFSM::callActionPlanner()
     }
   }
 
-  // Track consecutive stuck actions globally
-  if ((current_pos - last_pos).norm() < stucking_distance) {
+  // ################################
+  // VLN adapt: action-aware global stuck counter (same feedback as soft_reach).
+  // Successful ±30° TURN must NOT accumulate toward MAX_STUCKING_COUNT→FINISH —
+  // smoke12 bed_007 died after LEFT/RIGHT oscillation while still ~0.97 m from
+  // next_pos (XY drift ≪ STUCKING_DISTANCE). LOOK never counts via chassis XY.
+  // MOVE_FORWARD: XY stuck only. Obstructed turns (yaw_stuck) still count.
+  // ################################
+  bool count_as_stuck = false;
+  if (last_action == ACTION::MOVE_FORWARD) {
+    count_as_stuck = pose_stuck;
+  } else if (last_action == ACTION::TURN_LEFT || last_action == ACTION::TURN_RIGHT) {
+    count_as_stuck = yaw_stuck;
+  } else {
+    count_as_stuck = false;  // LOOK UP/DOWN / STOP / other
+  }
+  if (count_as_stuck) {
     fd_->stucking_action_count_++;
     ROS_ERROR_COND(fd_->stucking_action_count_ > 15, "Stucking action count = %d",
         fd_->stucking_action_count_);
-  }
-  else
+  } else {
     fd_->stucking_action_count_ = 0;
+  }
+  // ################################
 
   // If stuck for too long globally, terminate episode
   if (fd_->stucking_action_count_ >= FSMConstants::MAX_STUCKING_COUNT) {
     // ################################
     // VLN adapt: if we are already at the object stand-off ring, convert to
     // REACH for visual confirm instead of killing the episode (chair_083).
+    // Threshold ≥ cam-aware stand-off ring (~0.5+0.52=1.02). soft_reach*2=0.90
+    // undershot stand-off and missed NearObjectStuck on bed_007 (dist=0.97).
+    // Use *2.5 (=1.125) — avoids private camera_forward_offset_m_ access.
     // ################################
+    const double near_object_stuck_dist = soft_reach_distance * 2.5;
     if (fp_->enable_visual_confirm_stop_ &&
         (final_res == FINAL_RESULT::SEARCH_OBJECT ||
             fd_->final_result_ == FINAL_RESULT::SEARCH_OBJECT) &&
-        (current_pos - expl_manager_->ed_->next_pos_).norm() < soft_reach_distance * 2.0) {
-      ROS_WARN("[NearObjectStuck] STUCKING→REACH for visual confirm (dist=%.2fm count=%d)",
-          (current_pos - expl_manager_->ed_->next_pos_).norm(), fd_->stucking_action_count_);
+        (current_pos - expl_manager_->ed_->next_pos_).norm() < near_object_stuck_dist) {
+      ROS_WARN("[NearObjectStuck] STUCKING→REACH for visual confirm (dist=%.2fm thr=%.2fm count=%d)",
+          (current_pos - expl_manager_->ed_->next_pos_).norm(), near_object_stuck_dist,
+          fd_->stucking_action_count_);
       fd_->stucking_action_count_ = 0;
       fd_->escape_stucking_flag_ = false;
       final_res = FINAL_RESULT::REACH_OBJECT;

@@ -1,0 +1,40 @@
+{
+  "list": "/home/ubuntu/locomani/VLN_Mobilemanipulator/adapters/habitat_rangercr10/evaluation/lists/mm_objectnav_1000_v1_large600_final.json",
+  "n_episodes": 600,
+  "n_unique_ids": 600,
+  "duplicate_ids": [],
+  "category_counts": {
+    "chair": 100,
+    "bed": 100,
+    "sofa": 100,
+    "plant": 100,
+    "toilet": 100,
+    "tv_monitor": 100
+  },
+  "missing_spawn_host": [],
+  "missing_scene": [],
+  "raise_json_pins": {
+    "stage410d": 600
+  },
+  "n_stage410d_raise_pin": 600,
+  "stage410d_note": "raise_json pin is metadata from spawn generation; runtime uses PPO_RAISE_JSON=stage416. Only confirmed init-penetration fails are illegal_spawn \u2014 do not mass-invalidate all stage410d pins.",
+  "confirmed_illegal_under_stage416": [
+    {
+      "id": "large_sofa_009",
+      "reason": "stage416_z030_init_penetration_base_box",
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_adapted/large_sofa_009.json",
+      "raise_json": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_raise_stage410d_z040.json",
+      "spawn_claimed_penetration": false,
+      "note": "Spawn JSON validated under stage410d z040; formal PPO_RAISE is stage416 z030 \u2014 claim initial_penetration=false is stale."
+    },
+    {
+      "id": "large_plant_013",
+      "reason": "stage416_z030_init_penetration_multi_link",
+      "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_adapted/large_plant_013.json",
+      "raise_json": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_raise_stage410d_z040.json",
+      "spawn_claimed_penetration": false,
+      "note": "Spawn JSON validated under stage410d z040; formal PPO_RAISE is stage416 z030 \u2014 claim initial_penetration=false is stale."
+    }
+  ],
+  "ok_six_cats_100": true
+}

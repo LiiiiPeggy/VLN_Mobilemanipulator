@@ -301,13 +301,22 @@ def ingest_run(
 
     # Prefer MM fail bucket when mm_success is defined
     mm_s = row.get("mm_success")
-    if mm_s is True:
+    # ################################
+    # VLN adapt: invalid_initial_penetration is illegal spawn, not target_not_found
+    # (smoke12 sofa_009 / plant_013 were mis-bucketed via no_confirmed_stop).
+    # ################################
+    if term == "invalid_initial_penetration" or spawn_status == "invalid_initial_penetration":
+        row["fail_bucket"] = "illegal_spawn_penetration"
+        row["mm_success"] = None  # unscorable; not a navigation miss
+    elif mm_s is True:
         row["fail_bucket"] = "mm_success"
     elif mm_s is False:
         reason = None
         if isinstance(row.get("mm_eval"), dict):
             reason = row["mm_eval"].get("reason")
-        if reason == "wrong_or_invalid_observation_at_stop":
+        if reason == "illegal_spawn_penetration":
+            row["fail_bucket"] = "illegal_spawn_penetration"
+        elif reason == "wrong_or_invalid_observation_at_stop":
             row["fail_bucket"] = "wrong_target_stop"
         elif reason == "observed_but_no_confirmed_stop":
             row["fail_bucket"] = "observed_but_no_stop"
@@ -320,7 +329,11 @@ def ingest_run(
         else:
             row["fail_bucket"] = row.get("fail_bucket") or "other_fail"
     elif mm_s is None and _get(summary, "metric_version") == "mm_v1":
-        row["fail_bucket"] = "infrastructure_or_unscorable"
+        if term == "invalid_initial_penetration" or spawn_status == "invalid_initial_penetration":
+            row["fail_bucket"] = "illegal_spawn_penetration"
+        else:
+            row["fail_bucket"] = "infrastructure_or_unscorable"
+    # ################################
 
     # annotate missing critical fields
     for k in (

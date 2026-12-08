@@ -1,0 +1,2 @@
+/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/nav_term_fix_v1/mm1000_nav_term_fix_bed_007_20261208_173124
+/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/nav_term_fix_v1/mm1000_nav_term_fix_chair_083_20261208_173920

@@ -328,8 +328,15 @@ class ReversePlannerState:
     last_progress_xy: Optional[Tuple[float, float]] = None
     # ################################
     # After reverse exhausted + Hybrid empty, freeze further Hybrid until XY moves.
+    # Allow a few re-evals only when goal / local map / arm change substantively
+    # (smoke12 toilet_011: freeze → native blocked → STUCKING FINISH deadlock risk).
     # ################################
     hybrid_dead_until_move: bool = False
+    hybrid_freeze_reeval_count: int = 0
+    max_hybrid_freeze_reevals: int = 3
+    freeze_goal_xy: Optional[Tuple[float, float]] = None
+    freeze_map_sig: Optional[Tuple[int, int, int]] = None
+    freeze_arm_sig: Optional[Tuple[int, ...]] = None
     pending_hybrid_actions: List[int] = field(default_factory=list)
     # ################################
     # VLN adapt: bind hybrid queue to NavigationGoal identity / pose.
@@ -966,16 +973,67 @@ def scheme_c_decide(
     # Freeze Hybrid after reverse-budget + empty search until the chassis moves.
     # chair_083 3epc: 303× all_actions_blocked_at_start while path_behind kept
     # bypassing the old defer guard — MM near-miss became budget exhaust.
+    # Bounded re-eval when goal / local map / arm change enough to alter feasibility
+    # (do NOT unlock on ROS stamp alone).
     # ################################
+    def _local_map_sig() -> Optional[Tuple[int, int, int]]:
+        if occ is None or not occ.has_data():
+            return None
+        # Coarse counts in ~2.5 m ROS window around chassis (hab→ros).
+        rx, rz = hab_to_ros(float(x), float(z))
+        rad2 = 2.5 * 2.5
+
+        def _cnt(arr: np.ndarray) -> int:
+            if arr is None or arr.shape[0] == 0:
+                return 0
+            d2 = (arr[:, 0] - rx) ** 2 + (arr[:, 1] - rz) ** 2
+            return int(np.count_nonzero(d2 <= rad2))
+
+        return (_cnt(occ.occ_ros), _cnt(occ.inflate_ros), _cnt(occ.free_ros))
+
+    def _arm_sig() -> Optional[Tuple[int, ...]]:
+        aq = path_geom.get("arm_q") or path_geom.get("arm")
+        if aq is None:
+            return None
+        try:
+            return tuple(int(round(float(v) * 20.0)) for v in list(aq)[:6])
+        except Exception:
+            return None
+
     if state.hybrid_dead_until_move and not force and not soft_align:
-        return {
-            "override_action": None,
-            "accepted": False,
-            "reason": "defer_apexnav_after_hybrid_exhausted",
-            "nav_goal": ng.to_dict() if ng is not None else None,
-            "pose_errors": pose_err,
-            "note": "hybrid frozen until pose progress; native ApexNav owns step",
-        }
+        cur_goal = (round(float(goal[0]), 2), round(float(goal[1]), 2))
+        cur_map = _local_map_sig()
+        cur_arm = _arm_sig()
+        goal_chg = state.freeze_goal_xy is not None and state.freeze_goal_xy != cur_goal
+        map_chg = (
+            state.freeze_map_sig is not None
+            and cur_map is not None
+            and any(abs(a - b) >= 25 for a, b in zip(state.freeze_map_sig, cur_map))
+        )
+        arm_chg = (
+            state.freeze_arm_sig is not None
+            and cur_arm is not None
+            and state.freeze_arm_sig != cur_arm
+        )
+        if (
+            (goal_chg or map_chg or arm_chg)
+            and state.hybrid_freeze_reeval_count < int(state.max_hybrid_freeze_reevals)
+        ):
+            state.hybrid_dead_until_move = False
+            state.hybrid_freeze_reeval_count += 1
+            state.freeze_goal_xy = cur_goal
+            state.freeze_map_sig = cur_map
+            state.freeze_arm_sig = cur_arm
+        else:
+            return {
+                "override_action": None,
+                "accepted": False,
+                "reason": "defer_apexnav_after_hybrid_exhausted",
+                "nav_goal": ng.to_dict() if ng is not None else None,
+                "pose_errors": pose_err,
+                "note": "hybrid frozen until pose progress; native ApexNav owns step",
+                "freeze_reeval_count": int(state.hybrid_freeze_reeval_count),
+            }
 
     state.n_hybrid_calls += 1
     turn_pen = 0.0
@@ -1068,6 +1126,13 @@ def scheme_c_decide(
         and not soft_align
     ):
         state.hybrid_dead_until_move = True
+        # ################################
+        # Snapshot feasibility context for bounded freeze re-eval.
+        # ################################
+        state.freeze_goal_xy = (round(float(goal[0]), 2), round(float(goal[1]), 2))
+        state.freeze_map_sig = _local_map_sig()
+        state.freeze_arm_sig = _arm_sig()
+        # ################################
     if need_reverse_escape:
         res = {
             "ok": True,
@@ -1347,6 +1412,12 @@ def update_after_exec(
             state.last_progress_xy = (float(x), float(z))
             state.n_opposite_turn_actions = 0
             state.hybrid_dead_until_move = False
+            # ################################
+            state.hybrid_freeze_reeval_count = 0
+            state.freeze_goal_xy = None
+            state.freeze_map_sig = None
+            state.freeze_arm_sig = None
+            # ################################
 
 
 def write_planner_paths_jsonl(path: Path, state: ReversePlannerState) -> None:

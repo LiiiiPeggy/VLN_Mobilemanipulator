@@ -2052,13 +2052,22 @@ class ApexNavRangerBridge:
                             blocked_turn_streak=self._blocked_turn_streak,
                         )
                     else:
+                        # ################################
+                        # VLN adapt: expose arm_q to Hybrid freeze re-eval gate.
+                        # ################################
+                        _pg = dict(path_geom or {"path_behind": False})
+                        try:
+                            _pg["arm_q"] = self.env.arm_q.tolist()
+                        except Exception:
+                            pass
+                        # ################################
                         rev_decision = revplan.scheme_c_decide(
                             state=self._rev_state,
                             x=float(self.env.base_xyz[0]),
                             z=float(self.env.base_xyz[2]),
                             yaw=float(self.env.base_yaw),
                             requested_action=planner_requested_action,
-                            path_geom=path_geom or {"path_behind": False},
+                            path_geom=_pg,
                             segments=self._ppo_chassis_segments,
                             occ=occ,
                             blocked_turn_streak=self._blocked_turn_streak,

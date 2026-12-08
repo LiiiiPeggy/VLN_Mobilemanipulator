@@ -1,0 +1,81 @@
+{
+  "n": 3,
+  "n_ok": 1,
+  "n_pen": 2,
+  "n_missing": 0,
+  "rows": [
+    {
+      "id": "sofa_009",
+      "spawn_path": "/workspace/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_adapted/large_sofa_009.json",
+      "exists": true,
+      "ok": false,
+      "error": null,
+      "initial_penetration": true,
+      "robot_env": 9,
+      "robot_env_links": [
+        "base_link",
+        "box_link"
+      ],
+      "min_robot_env_distance": -0.03458971902728081,
+      "forced_xyz": [
+        -13.15486,
+        0.31413080204725263,
+        6.05744
+      ],
+      "yaw": -1.102166424498379,
+      "elapsed_sec": 5.202035427093506,
+      "scene": "/media/ubuntu/D/VLN_shared/datasets/scene_datasets/hm3d_v0.2/val/00814-p53SfW6mjZe/p53SfW6mjZe.basis.glb"
+    },
+    {
+      "id": "plant_013",
+      "spawn_path": "/workspace/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_adapted/large_plant_013.json",
+      "exists": true,
+      "ok": false,
+      "error": null,
+      "initial_penetration": true,
+      "robot_env": 26,
+      "robot_env_links": [
+        "base_link",
+        "box_link",
+        "cr10_Link2",
+        "cr10_Link3",
+        "cr10_Link4",
+        "cr10_Link5",
+        "cr10_Link6",
+        "d435_link",
+        "fr_steering_link",
+        "fr_wheel_link",
+        "gripper_base_link",
+        "lidar_link0"
+      ],
+      "min_robot_env_distance": -0.16398358345031738,
+      "forced_xyz": [
+        2.94748,
+        -2.1367991911506654,
+        1.05903
+      ],
+      "yaw": 2.1971008395830736,
+      "elapsed_sec": 2.70273494720459,
+      "scene": "/media/ubuntu/D/VLN_shared/datasets/scene_datasets/hm3d_v0.2/val/00844-q5QZSEeHe5g/q5QZSEeHe5g.basis.glb"
+    },
+    {
+      "id": "bed_005",
+      "spawn_path": "/workspace/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_adapted/large_bed_005.json",
+      "exists": true,
+      "ok": true,
+      "error": null,
+      "initial_penetration": false,
+      "robot_env": 0,
+      "robot_env_links": [],
+      "min_robot_env_distance": null,
+      "forced_xyz": [
+        2.767468214035034,
+        -2.7858690474510195,
+        6.197361946105957
+      ],
+      "yaw": 1.5121471580158923,
+      "elapsed_sec": 3.2867884635925293,
+      "scene": "/media/ubuntu/D/VLN_shared/datasets/scene_datasets/hm3d_v0.2/val/00814-p53SfW6mjZe/p53SfW6mjZe.basis.glb"
+    }
+  ]
+}

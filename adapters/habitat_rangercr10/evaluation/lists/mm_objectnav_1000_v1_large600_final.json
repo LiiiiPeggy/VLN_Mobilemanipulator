@@ -12742,8 +12742,9 @@
         "initial_penetration": false
       },
       "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_adapted/large_sofa_009.json",
-      "validation_status": "habitat_ok",
-      "spawn_source": "original_objectnav"
+      "validation_status": "illegal_spawn_stage416_penetration",
+      "spawn_source": "original_objectnav",
+      "illegal_reason": "smoke12 exec_efficiency_v1: invalid_initial_penetration under PPO_RAISE stage416 z030; spawn JSON still stage410d z040 claim pen=false"
     },
     {
       "id": "large_sofa_010",
@@ -19160,8 +19161,9 @@
         "initial_penetration": false
       },
       "force_spawn_json": "/home/ubuntu/locomani/VLN_Mobilemanipulator/reports/mm_objectnav_1000_v1/spawns_large_adapted/large_plant_013.json",
-      "validation_status": "habitat_ok",
-      "spawn_source": "original_objectnav"
+      "validation_status": "illegal_spawn_stage416_penetration",
+      "spawn_source": "original_objectnav",
+      "illegal_reason": "smoke12 exec_efficiency_v1: invalid_initial_penetration under PPO_RAISE stage416 z030; spawn JSON still stage410d z040 claim pen=false"
     },
     {
       "id": "large_plant_014",
@@ -36261,5 +36263,16 @@
   "fill_note": "Kept 553 habitat_ok; filled via navmesh_fill_gap on same scene/floor; pen gate + \u22652m goal dist + pathfinder connectivity; instance reuse disclosed.",
   "base_ok_list": "/workspace/VLN_Mobilemanipulator/adapters/habitat_rangercr10/evaluation/lists/mm_objectnav_1000_v1_large600_adapted_ok_only.json",
   "base_ok_sha256": "d459ca69b20990c9b473cbade68f6c0adf4f5c53b3502db98dad657e3083c308",
-  "list_sha256": "0b78d1701562daa45f51f991a896b00ae651a1ed4e1d2379c2e1905d3c898a7f"
+  "list_sha256": "0b78d1701562daa45f51f991a896b00ae651a1ed4e1d2379c2e1905d3c898a7f",
+  "audit_notes": [
+    {
+      "date": "2026-12-08",
+      "event": "mark_illegal_stage416_penetration",
+      "ids": [
+        "large_sofa_009",
+        "large_plant_013"
+      ],
+      "action": "do_not_score_as_nav_fail; replace before formal600 or skip"
+    }
+  ]
 }
