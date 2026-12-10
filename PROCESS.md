@@ -1602,3 +1602,15 @@
 **结果**：v1e — 083 MM 成功；fill 无误 STOP；009 mismatch 45→2、接管 38%→3.6%，min_d 仍≈2.95 m。
 
 **相关**：`reports/mm_objectnav_1000_v1/hybrid_block_objectmap_v1/REPORT.md`
+
+## 2026-12-10 — 正式600暂停 + STOP/GT 诊断修复
+
+**模块**：`target_confirm.py` / `mm_evaluator.py` / `apexnav_real_episode.py`
+
+**问题**：formal600 跑至 259/600，MM-SR≈6.6%；62 次在线 STOP 中 32 次为 pending+SEARCH_SUSPICIOUS fallback 误确认；plant 多例缺 GT semantic ID 被记为 MM 失败。
+
+**操作**：方案 A 暂停（progress=259，锁释放）；对照原版 HM3D-v2 1000-ep（SR 74.4%）；离线漏斗；收紧 STOP fallback 仅 SEARCH_BEST；goal object_id 收集 GT ID；缺 ID → mm_success=None。
+
+**结果**：单元测试通过；离线估计可阻止 29 次错 STOP、损失 3 次真 STOP；未 resume 600；未改膨胀/预算/碰撞阈值。
+
+**相关**：`reports/mm_objectnav_1000_v1/formal600_diagnose_20261210/REPORT.md`

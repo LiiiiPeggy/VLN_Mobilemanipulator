@@ -15,8 +15,10 @@ v3: ApexNav ObjectMap owns semantic reliability / cluster identity.
   - explore-mode fixed 5% visible_ratio gate
   - incomplete image-boundary hard reject
 
-  Fallback when /object/reliable_target is missing: EXPL_RESULT in
-  {SEARCH_BEST, OVER_DEPTH, SUSPICIOUS} (same ObjectMap path as Navigation Mode).
+  Fallback when /object/reliable_target is pending/missing: ONLY
+  EXPL_RESULT==SEARCH_BEST_OBJECT. OVER_DEPTH / SUSPICIOUS remain valid
+  Navigation Modes in C++, but must NOT bypass ObjectMap isConfidenceObject
+  for Python EE STOP (formal600: 29/32 wrong STOPs were SUSPICIOUS+pending).
 ################################
 """
 
@@ -58,10 +60,12 @@ EXPL_SEARCH_BEST = 1
 EXPL_SEARCH_OVER_DEPTH = 2
 EXPL_SEARCH_SUSPICIOUS = 3
 EXPL_SEARCH_EXTREME = 6
-# ObjectMap-driven reliable search (not EXTREME).
-APEXNAV_RELIABLE_SEARCH = frozenset(
-    {EXPL_SEARCH_BEST, EXPL_SEARCH_OVER_DEPTH, EXPL_SEARCH_SUSPICIOUS}
-)
+# ################################
+# VLN adapt: STOP pending-fallback allows SEARCH_BEST only (not SUSPICIOUS /
+# OVER_DEPTH). Navigation FSM still uses those modes unchanged in C++.
+# ################################
+APEXNAV_RELIABLE_SEARCH = frozenset({EXPL_SEARCH_BEST})
+# ################################
 DEFAULT_BOUNDARY_MARGIN_PX = 2
 # Cluster / ObjectMap centroid association (world XY).
 DEFAULT_OBJECTMAP_ASSOC_DIST_M = 1.25
@@ -237,10 +241,14 @@ class TargetConfirmTracker:
             return True, "objectmap_reliable"
         if objectmap_reliable is False:
             return False, "objectmap_not_reliable"
-        # Pending / not-yet-ready: only SEARCH_* may proceed (native suspicious path).
+        # ################################
+        # Pending / topic-not-ready: only SEARCH_BEST may EE-confirm.
+        # SUSPICIOUS/OVER_DEPTH/EXTREME wait for ObjectMap reliable=True.
+        # ################################
         if self._apexnav_search_ok(expl_result):
             return True, "apexnav_reliable_search_fallback"
         return False, "no_objectmap_reliable_or_search"
+        # ################################
 
     def update(
         self,

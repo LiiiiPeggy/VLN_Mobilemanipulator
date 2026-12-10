@@ -588,46 +588,127 @@ class ApexNavRangerBridge:
     # VLN adapt: GT semantic-id set for offline MM-SR (never used online).
     # ################################
     def _collect_gt_semantic_ids(self, category: str) -> List[int]:
+        # ################################
+        # VLN adapt: prefer ObjectNav goal object_id → semantic_id, then name match.
+        # formal600 plant/tv often failed name-only match → empty IDs → false MM fail.
+        # ################################
         try:
             from experiments.tabletop_views.category_rules import classify_label  # type: ignore
         except Exception:
             classify_label = None  # type: ignore
         ids: List[int] = []
+        unmatched_names: List[str] = []
         try:
             assert self.env is not None
             scene = self.env.sim.semantic_scene
             want = str(category).strip().lower()
+            # Goal object_id (HM3D ObjectNav) → match scene object id / semantic_id.
+            goal_oids: List[int] = []
+            for g in list(getattr(self, "_episode_goals", None) or []):
+                if not isinstance(g, dict):
+                    continue
+                for key in ("object_id", "object_name_id", "semantic_id"):
+                    if g.get(key) is None:
+                        continue
+                    try:
+                        goal_oids.append(int(g[key]))
+                    except Exception:
+                        pass
+            goal_oids = sorted(set(goal_oids))
+            by_id = {}
             for obj in scene.objects:
                 if obj is None:
                     continue
-                name = ""
                 try:
-                    name = obj.category.name() if obj.category is not None else ""
+                    sid = int(obj.semantic_id)
                 except Exception:
-                    name = getattr(obj, "id", "") or ""
-                canon = None
-                if classify_label is not None:
-                    canon = classify_label(name)
-                # Large ObjectNav cats: substring / equality on category name
-                large_aliases = {
-                    "chair": ("chair",),
-                    "bed": ("bed",),
-                    "sofa": ("sofa", "couch"),
-                    "plant": ("plant", "potted plant"),
-                    "toilet": ("toilet",),
-                    "tv_monitor": ("tv", "television", "monitor"),
-                }
-                ok = False
-                if canon is not None and canon == want:
-                    ok = True
-                elif want in large_aliases:
-                    nl = str(name).strip().lower()
-                    ok = any(a in nl for a in large_aliases[want])
-                if ok:
+                    continue
+                by_id[sid] = obj
+                try:
+                    oid = int(getattr(obj, "id", -1))
+                except Exception:
+                    oid = -1
+                if oid >= 0:
+                    by_id[oid] = obj
+            for oid in goal_oids:
+                obj = by_id.get(int(oid))
+                if obj is None:
+                    # Some HM3D exports use object_id as semantic_id directly.
+                    ids.append(int(oid))
+                    continue
+                try:
                     ids.append(int(obj.semantic_id))
+                except Exception:
+                    ids.append(int(oid))
+            # Name / alias fallback (also when goals missing).
+            large_aliases = {
+                "chair": ("chair",),
+                "bed": ("bed",),
+                "sofa": ("sofa", "couch"),
+                "plant": (
+                    "plant",
+                    "potted plant",
+                    "houseplant",
+                    "house plant",
+                    "flower",
+                    "flowerpot",
+                    "pottedplant",
+                ),
+                "toilet": ("toilet",),
+                "tv_monitor": (
+                    "tv",
+                    "television",
+                    "monitor",
+                    "tv_monitor",
+                    "tv monitor",
+                    "screen",
+                ),
+            }
+            if not ids:
+                for obj in scene.objects:
+                    if obj is None:
+                        continue
+                    name = ""
+                    try:
+                        name = obj.category.name() if obj.category is not None else ""
+                    except Exception:
+                        name = str(getattr(obj, "id", "") or "")
+                    canon = None
+                    if classify_label is not None:
+                        try:
+                            canon = classify_label(name)
+                        except Exception:
+                            canon = None
+                    ok = False
+                    if canon is not None and str(canon).strip().lower() == want:
+                        ok = True
+                    elif want in large_aliases:
+                        nl = str(name).strip().lower()
+                        ok = any(a in nl for a in large_aliases[want])
+                    if ok:
+                        ids.append(int(obj.semantic_id))
+                    elif name:
+                        unmatched_names.append(str(name))
+            if not ids and unmatched_names:
+                (self.out / "gt_semantic_unmatched_names.txt").write_text(
+                    "\n".join(sorted(set(unmatched_names))[:200]) + "\n"
+                )
+            (self.out / "gt_semantic_ids.json").write_text(
+                json.dumps(
+                    {
+                        "category": want,
+                        "goal_object_ids": goal_oids,
+                        "semantic_ids": sorted(set(ids)),
+                        "n_unmatched_names": len(set(unmatched_names)),
+                    },
+                    indent=2,
+                )
+                + "\n"
+            )
         except Exception:
             (self.out / "gt_semantic_id_error.txt").write_text(traceback.format_exc())
         return sorted(set(ids))
+        # ################################
 
     def _save_stop_evidence(
         self,
@@ -1703,6 +1784,7 @@ class ApexNavRangerBridge:
             # VLN adapt: stash for STOP evidence GT rescoring.
             # ################################
             self._hm3d_object_category = hm3d_object_category
+            self._episode_goals = list(ep.get("goals") or [])
             # ################################
             # VLN adapt: unified large/small detect_label (cup/bowl/remote/bottle).
             # ################################

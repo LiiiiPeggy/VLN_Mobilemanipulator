@@ -116,6 +116,25 @@ def evaluate_episode_mm(
             "correct_confirmation": None,
         }
 
+    # ################################
+    # VLN adapt: missing GT semantic IDs ⇒ unscorable (None), not false fail.
+    # formal600 plant/tv often hit no_gt_semantic_ids_for_category.
+    # ################################
+    _gt = stop_frame_gt or {}
+    _gt_reason = str(_gt.get("reason") or (_gt.get("score") or {}).get("reason") or "")
+    if _gt_reason in (
+        "no_gt_semantic_ids_for_category",
+        "gt_rescore_exception",
+    ):
+        return {
+            "metric_version": METRIC_VERSION,
+            "mm_success": None,
+            "reason": _gt_reason,
+            "observation_success": None,
+            "correct_confirmation": None,
+        }
+    # ################################
+
     auto_stop = term == "target_confirmed_stop" or (
         term == "planner_stop" and bool(online_confirmed)
     )

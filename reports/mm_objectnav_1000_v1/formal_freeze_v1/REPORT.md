@@ -122,7 +122,7 @@ Spawn：`reports/mm_objectnav_1000_v1/spawns_large_stage416/`
 ## 12. 是否具备正式 600 条件？
 
 **后续已补齐**：见同目录 `REPORT_REPLACE27.md`（27/27 同场景替换，600/600 合法）。  
-本文件保留 formal_freeze 当轮（573/600）记录。启动前以 `REPORT_REPLACE27.md` 与清单 sha256 `ea67f849…` 为准。
+本文件保留 formal_freeze 当轮（573/600）记录。启动前以 `REPORT_REPLACE27.md` 与清单 sha256 `fb2861eb…3f81` 为准。
 
 ---
 

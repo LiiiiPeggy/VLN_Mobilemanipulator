@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.target_confirm import (  # noqa: E402
+    EXPL_SEARCH_BEST,
     EXPL_SEARCH_EXTREME,
     EXPL_SEARCH_SUSPICIOUS,
     TargetConfirmTracker,
@@ -130,7 +131,31 @@ def test_chair083_objectmap_reliable_confirms():
 
 
 def test_search_fallback_when_objectmap_pending():
-    """Pending ObjectMap (None) + SEARCH_SUSPICIOUS allows confirm."""
+    """Pending ObjectMap (None) + SEARCH_BEST allows confirm."""
+    h, w = 480, 640
+    tr = TargetConfirmTracker(window=3, need=2)
+    side = int((0.12 * h * w) ** 0.5)
+    m = _mask_blob(h, w, 180, 140, 180 + side, 140 + side)
+    d = _depth_const(h, w, 0.7)
+    for step, oid in [(10, "a"), (11, "b")]:
+        out = tr.update(
+            step=step,
+            depth=d,
+            masks=[m],
+            label_list=[0],
+            score_list=[0.85],
+            observation_id=oid,
+            expl_result=EXPL_SEARCH_BEST,
+            world_centroid=[0.0, 0.0, 0.5],
+            image_hw=(h, w),
+            objectmap_reliable=None,  # pending / topic not ready
+        )
+    assert out["confirmed"] is True
+    assert out["diag"]["apexnav_gate_reason"] == "apexnav_reliable_search_fallback"
+
+
+def test_search_suspicious_pending_rejected():
+    """SUSPICIOUS + pending must NOT bypass ObjectMap for EE STOP."""
     h, w = 480, 640
     tr = TargetConfirmTracker(window=3, need=2)
     side = int((0.12 * h * w) ** 0.5)
@@ -147,10 +172,10 @@ def test_search_fallback_when_objectmap_pending():
             expl_result=EXPL_SEARCH_SUSPICIOUS,
             world_centroid=[0.0, 0.0, 0.5],
             image_hw=(h, w),
-            objectmap_reliable=None,  # pending / topic not ready
+            objectmap_reliable=None,
         )
-    assert out["confirmed"] is True
-    assert out["diag"]["apexnav_gate_reason"] == "apexnav_reliable_search_fallback"
+    assert out["confirmed"] is False
+    assert out["frame_reason"] == "no_objectmap_reliable_or_search"
 
 
 def test_explicit_unreliable_not_bypassed_by_search():
@@ -272,7 +297,7 @@ def test_empty_grace_keeps_ok_for_second_look():
         label_list=[0],
         score_list=[0.8],
         observation_id="ok1",
-        expl_result=EXPL_SEARCH_SUSPICIOUS,
+        expl_result=EXPL_SEARCH_BEST,
         world_centroid=[1.0, 2.0, 0.4],
         image_hw=(h, w),
         objectmap_reliable=None,
@@ -287,7 +312,7 @@ def test_empty_grace_keeps_ok_for_second_look():
             label_list=[],
             score_list=[],
             observation_id=oid,
-            expl_result=EXPL_SEARCH_SUSPICIOUS,
+            expl_result=EXPL_SEARCH_BEST,
             image_hw=(h, w),
             objectmap_reliable=None,
         )
@@ -300,7 +325,7 @@ def test_empty_grace_keeps_ok_for_second_look():
         label_list=[0],
         score_list=[0.8],
         observation_id="ok2",
-        expl_result=EXPL_SEARCH_SUSPICIOUS,
+        expl_result=EXPL_SEARCH_BEST,
         world_centroid=[1.02, 2.01, 0.4],
         image_hw=(h, w),
         objectmap_reliable=None,
@@ -426,6 +451,7 @@ if __name__ == "__main__":
     test_fill086_objectmap_reliable_but_far_cluster_rejected()
     test_chair083_objectmap_reliable_confirms()
     test_search_fallback_when_objectmap_pending()
+    test_search_suspicious_pending_rejected()
     test_explicit_unreliable_not_bypassed_by_search()
     test_empty_detection_enters_window_as_negative()
     test_empty_grace_keeps_ok_for_second_look()

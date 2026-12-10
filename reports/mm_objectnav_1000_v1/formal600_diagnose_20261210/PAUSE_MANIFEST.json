@@ -1,0 +1,11 @@
+{
+  "paused_at": "2026-12-10T23:26:20.016256+08:00",
+  "scheme": "A",
+  "batch_id": "mm_large600_stage416_20261209_130953",
+  "out_dir": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/formal600_stage416_20261209_130953",
+  "n_completed_progress": 259,
+  "last_run_id": "mm1000_mm_large600_stage416_20261209_130953_large_toilet_030",
+  "freeze_git": "89420df",
+  "lock_released": true,
+  "note": "Paused after current ep; accidental next ep terminated; artifacts retained"
+}

@@ -1,0 +1,185 @@
+{
+  "N": 259,
+  "funnel": {
+    "legal_init": 259,
+    "detect_any": 218,
+    "detect_never": 41,
+    "objmap_reliable_true_ever": 83,
+    "objmap_reliable_false_only": 161,
+    "objmap_null_pending": 15,
+    "search_any": 217,
+    "search_best": 61,
+    "approached": 120,
+    "search_no_approach": 105,
+    "gt_obs": 28,
+    "online_stop": 62,
+    "mm_ok": 17
+  },
+  "rates": {
+    "legal_init": 1.0,
+    "detect_any": 0.8417,
+    "objmap_reliable_true_ever": 0.3205,
+    "search_any": 0.8378,
+    "search_best": 0.2355,
+    "approached": 0.4633,
+    "gt_obs": 0.1081,
+    "online_stop": 0.2394,
+    "mm_ok": 0.0656
+  },
+  "unc_bucket": [
+    [
+      "SEARCH_then_other_stop",
+      51
+    ],
+    [
+      "SEARCH_EXTREME",
+      31
+    ],
+    [
+      "NO_PASSABLE",
+      23
+    ],
+    [
+      "NO_FRONTIER",
+      15
+    ],
+    [
+      "plan_result::EXPLORATION",
+      10
+    ],
+    [
+      "already_at_goal_pose_loop",
+      7
+    ]
+  ],
+  "last_plan_result": [
+    [
+      "SEARCH_EXTREME",
+      70
+    ],
+    [
+      "SEARCH_SUSPICIOUS_OBJECT",
+      61
+    ],
+    [
+      "EXPLORATION",
+      43
+    ],
+    [
+      "SEARCH_BEST_OBJECT",
+      37
+    ],
+    [
+      "NO_PASSABLE_FRONTIER",
+      24
+    ],
+    [
+      "NO_COVERABLE_FRONTIER",
+      16
+    ],
+    [
+      "SEARCH_OVER_DEPTH_OBJECT",
+      1
+    ]
+  ],
+  "last_stop_reason": [
+    [
+      "suspicious_object_ok",
+      61
+    ],
+    [
+      "extreme_low_conf_object",
+      46
+    ],
+    [
+      "frontier_path_ok",
+      43
+    ],
+    [
+      "object_path_ok",
+      37
+    ],
+    [
+      "all_frontier_searches_failed",
+      24
+    ],
+    [
+      "extreme_object",
+      24
+    ],
+    [
+      "frontiers_empty",
+      16
+    ],
+    [
+      "over_depth_object_ok",
+      1
+    ]
+  ],
+  "first_base_cell": [
+    [
+      "unknown",
+      206
+    ],
+    [
+      "absent",
+      36
+    ],
+    [
+      "free",
+      10
+    ],
+    [
+      "None",
+      7
+    ]
+  ],
+  "mid_start_raw_occ": [
+    [
+      "0",
+      234
+    ],
+    [
+      "1",
+      18
+    ]
+  ],
+  "stop_gate": [
+    [
+      "apexnav_reliable_search_fallback",
+      36
+    ],
+    [
+      "objectmap_reliable",
+      26
+    ]
+  ],
+  "stop_gate_ok": [
+    [
+      "objectmap_reliable",
+      13
+    ],
+    [
+      "apexnav_reliable_search_fallback",
+      4
+    ]
+  ],
+  "stop_gate_fail": [
+    [
+      "apexnav_reliable_search_fallback",
+      32
+    ],
+    [
+      "objectmap_reliable",
+      13
+    ]
+  ],
+  "motion": {
+    "mean_steps": 183.71428571428572,
+    "mean_moved_m": 4.7590844454434045,
+    "median_moved_m": 4.346559351829742,
+    "mean_abs_yaw": 31.870407907190994,
+    "mean_blocked_pct_of_steps_with_blocked_flag": 55.321349110008086,
+    "mean_elapsed_s": 464.63262840679715
+  }
+}
