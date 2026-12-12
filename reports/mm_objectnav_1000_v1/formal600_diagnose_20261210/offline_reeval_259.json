@@ -1,0 +1,80 @@
+{
+  "N": 259,
+  "batch_id": "mm_large600_stage416_20261209_130953",
+  "note": "Offline re-score using episode goal object_ids against stop_ee_semantic; evaluate_episode_mm from 5d7410a. Does NOT replay STOP policy.",
+  "original": {
+    "mm_sr": 0.06563706563706563,
+    "mm_counts": {
+      "false": 242,
+      "true": 17
+    },
+    "gt_obs_rate": 0.10810810810810811,
+    "obs_counts": {
+      "false": 231,
+      "true": 28
+    }
+  },
+  "corrected": {
+    "mm_sr_among_scored": 0.07335907335907337,
+    "mm_sr_over_N": 0.07335907335907337,
+    "mm_counts": {
+      "false": 240,
+      "true": 19
+    },
+    "gt_obs_rate_over_N": 0.08494208494208494,
+    "obs_counts": {
+      "false": 237,
+      "true": 22
+    },
+    "n_scored": 259,
+    "n_unscorable_none": 0
+  },
+  "nogt_remap": {
+    "n_old_nogt": 25,
+    "became_obs_ok": 2,
+    "still_no_id_in_frame_or_unrecoverable": 23
+  },
+  "per_category": {
+    "bed": {
+      "n": 48,
+      "orig_mm": 3,
+      "new_mm": 3,
+      "orig_obs": 3,
+      "new_obs": 3
+    },
+    "chair": {
+      "n": 52,
+      "orig_obs": 13,
+      "orig_mm": 5,
+      "new_mm": 5,
+      "new_obs": 7
+    },
+    "plant": {
+      "n": 40,
+      "new_mm": 3,
+      "new_obs": 3,
+      "was_nogt": 19,
+      "nogt_to_obs": 2,
+      "nogt_to_mm": 2
+    },
+    "sofa": {
+      "n": 42,
+      "orig_mm": 7,
+      "new_mm": 7,
+      "orig_obs": 8,
+      "new_obs": 8
+    },
+    "toilet": {
+      "n": 40,
+      "orig_obs": 1
+    },
+    "tv_monitor": {
+      "n": 37,
+      "orig_mm": 2,
+      "new_mm": 1,
+      "orig_obs": 3,
+      "new_obs": 1,
+      "was_nogt": 6
+    }
+  }
+}

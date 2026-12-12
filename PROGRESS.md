@@ -1,29 +1,23 @@
 # PROGRESS.md — 当前状态
 
-更新时间：2026-12-10（方案 A：正式 600 已暂停并完成首轮诊断修复）
+更新时间：2026-12-13（地图/接近/效率修复 + verify5 在线中）
 
 ## 当前运行
 
-- **正式 600 已暂停**（方案 A）
-  - `BATCH_ID=mm_large600_stage416_20261209_130953`
-  - Freeze Git：`89420df`
-  - `progress.n_completed=259`（最后完成 `large_toilet_030`）
-  - OUT：`/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/formal600_stage416_20261209_130953`
-  - 报告：`reports/mm_objectnav_1000_v1/formal600_stage416_v1/` + 诊断 `formal600_diagnose_20261210/REPORT.md`
-  - 仿真锁：**已释放**；`large_toilet_064` 抢跑已 ABORT，未写入 progress
+- **正式 600**：仍暂停于 `progress=259`（`mm_large600_stage416_20261209_130953`）；**不** resume
+- **诊断回归**：`BATCH_ID=mm_diagnose_verify5_map_20261213`（5 ep）
+  - OUT：`.../diagnose_verify5_map_20261213`
+  - 日志：`reports/mm_objectnav_1000_v1/formal600_diagnose_20261210/verify5_map_host.log`
+  - 改动：LOS cam-aware 接近、`MAP_SYNC_WAIT_S=0.05`、plant GT 别名
 
-## 诊断分支
+## 本轮结论（详见 REPORT_MAP_APPROACH_SPEED.md）
 
-- 工作分支：`cursor/mm-formal600-diagnose-20261210`（自 `89420df`）
-- 已修：
-  1. STOP pending fallback 仅允许 `SEARCH_BEST`（禁止 SUSPICIOUS/OVER_DEPTH 旁路）
-  2. 缺 GT semantic ID → `mm_success=None`；goal `object_id` 参与 ID 收集
-- 单元测试：`test_target_confirm_gates.py` 通过
-- **不** resume 旧 600；行为变更后需新批次
+- 离线重评：MM 17→**19**/259；plant 评价可挽回 2；多数 nogt 实为 STOP 帧无 goal id
+- 首帧 UNKNOWN：常见但 F0 可规划，**非**主失败驱动
+- 接近：去掉各向同性 `d+offset`，改 LOS + 原生环距
+- 效率：0.28s/步 → 默认 0.05s
 
 ## 下一步
 
-- 按 `formal600_diagnose_20261210/verify_list.json` 跑最多 6 ep 在线回归
-- 继续排查底盘 UNKNOWN / 高 blocked / 速度（每步 0.28s sleep）
-- 小物体 400：**继续暂缓**
-- 新正式实验须用户确认后再开
+- 等 verify5 结束写定量前后对比
+- 用户确认前**不**开新正式 600；small400 仍暂缓

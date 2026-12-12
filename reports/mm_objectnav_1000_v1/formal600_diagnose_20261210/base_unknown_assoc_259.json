@@ -1,0 +1,14 @@
+{
+  "first_base_unknown": 206,
+  "first_base_free": 10,
+  "first_base_absent": 36,
+  "late_chassis_free": 133,
+  "late_chassis_unknown": 84,
+  "late_chassis_occ": 35,
+  "first_unk_persist_mid_unknown": 175,
+  "first_unk_recover_free": 31,
+  "first_unk_NO_PASSABLE": 20,
+  "search_entered_no_gt_obs": 177,
+  "already_at_goal_eps": 46,
+  "note": "F0 prior allows planning while chassis cell UNKNOWN; not primary NO_PASSABLE driver"
+}

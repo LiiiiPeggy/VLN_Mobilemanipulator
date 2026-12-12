@@ -652,6 +652,9 @@ class ApexNavRangerBridge:
                     "house plant",
                     "flower",
                     "flowerpot",
+                    "flower pot",
+                    "flower vase",
+                    "vase",
                     "pottedplant",
                 ),
                 "toilet": ("toilet",),
@@ -2472,8 +2475,15 @@ class ApexNavRangerBridge:
                     raise RuntimeError(f"VLM/perception failed at step {step}: {e}") from e
 
                 meta = self._publish_obs_bundle(rgb, depth, step)
-                # Allow map_ros depthPoseCallback + 0.25s vis_timer to publish value_map.
-                rospy.sleep(0.28)
+                # ################################
+                # VLN adapt: value_map updates inside map_ros depthPoseCallback
+                # (sync with depth). vis_timer 0.25s only republishes RViz clouds —
+                # waiting 0.28s/step was unnecessary (~40s+/ep). Short settle for
+                # ROS callback scheduling; override with MAP_SYNC_WAIT_S.
+                # ################################
+                _map_wait = float(os.environ.get("MAP_SYNC_WAIT_S", "0.05"))
+                if _map_wait > 0.0:
+                    rospy.sleep(_map_wait)
                 # ################################
                 # Trajectory / diag start: published odom (default = real chassis XY).
                 # Also log chassis vs camera for audits.

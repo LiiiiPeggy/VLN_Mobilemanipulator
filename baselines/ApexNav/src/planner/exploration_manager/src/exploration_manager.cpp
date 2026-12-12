@@ -771,32 +771,40 @@ bool ExplorationManager::searchObjectPath(const Vector3d& start,
     return false;  // Error indicator from findNearestObjectPoint
 
   // ################################
-  // VLN adapt: prefer cam-aware stand-offs {0.5,0.70,0.85}+camera_forward_offset
-  // so the optical center (not chassis) approaches the observation envelope.
-  // If the inflated ring is unpathable (tight rooms / inflation), fall back to
-  // native ApexNav distances without the isotropic +offset — offset is a forward
-  // mount length, not a guaranteed free radius in every direction.
+  // VLN adapt: camera_forward_offset is a *forward mount length*, not an
+  // isotropic radial pad. formal600 used d+offset as ring radius → chassis
+  // often stopped on the wrong side of the object with EE still >1 m.
+  // Order:
+  //  1) LOS cam-aware: goal = object + normalize(start-object)*(d+offset)
+  //  2) Native ApexNav isotropic stand-offs {0.5,0.70,0.85} (unchanged core)
   // ################################
   const std::vector<double> base_distances = { 0.5, 0.70, 0.85 };
-  std::vector<double> distances;
-  distances.reserve(base_distances.size() * 2);
-  for (double d : base_distances)
-    distances.push_back(d + std::max(0.0, camera_forward_offset_m_));
-  for (double d : base_distances)
-    distances.push_back(d);
-
-  // Attempt path planning with each safety distance
-  for (size_t i = 0; i < distances.size(); ++i) {
-    const bool cam_aware = i < base_distances.size();
-    const std::string dbg = cam_aware ? "I'm going to the object! cam-aware dist!" :
-                                        "I'm going to the object! native-fallback dist!";
-    if (trySearchObjectPathWithDistance(start2d, object_pose, distances[i], max_search_time,
-            refined_pos, refined_path, dbg)) {
-      ROS_WARN("Object approach stand-off=%.2fm (%s)", distances[i],
-          cam_aware ? "base+cam_off" : "native_fallback");
+  const double cam_off = std::max(0.0, camera_forward_offset_m_);
+  Vector2d los = start2d - object_pose;
+  const double los_n = los.norm();
+  if (cam_off > 1e-6 && los_n > 1e-3) {
+    los /= los_n;
+    for (double d : base_distances) {
+      const Vector2d los_goal = object_pose + los * (d + cam_off);
+      path_finder_->reset();
+      if (path_finder_->astarSearch(start2d, los_goal, 0.2, max_search_time) ==
+          Astar2D::REACH_END) {
+        refined_path = path_finder_->getPath();
+        refined_pos = los_goal;
+        ROS_WARN("Object approach LOS cam-aware stand-off=%.2fm (d=%.2f+off=%.2f)", d + cam_off,
+            d, cam_off);
+        return true;
+      }
+    }
+  }
+  for (double d : base_distances) {
+    if (trySearchObjectPathWithDistance(start2d, object_pose, d, max_search_time, refined_pos,
+            refined_path, "I'm going to the object! native dist!")) {
+      ROS_WARN("Object approach stand-off=%.2fm (native)", d);
       return true;
     }
   }
+  // ################################
 
   ROS_ERROR("Failed to find object path.");
   return false;

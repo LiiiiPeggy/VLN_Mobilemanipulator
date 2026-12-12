@@ -1614,3 +1614,15 @@
 **结果**：单元测试通过；离线估计可阻止 29 次错 STOP、损失 3 次真 STOP；未 resume 600；未改膨胀/预算/碰撞阈值。
 
 **相关**：`reports/mm_objectnav_1000_v1/formal600_diagnose_20261210/REPORT.md`
+
+## 2026-12-13 — 地图/接近/效率（formal600 暂停后）
+
+**模块**：`exploration_manager.cpp` / `apexnav_real_episode.py` / 离线重评
+
+**问题**：259 轮 MM≈6.6%；SEARCH→观测落差大；0.28s/步空等；首帧 UNKNOWN 被过度归因。
+
+**操作**：goal-id 离线重评；确认 F0 下 UNKNOWN 非主因；LOS 外伸接近替换各向同性 d+offset；MAP_SYNC_WAIT 0.05；plant flower/vase 别名；catkin 重建 exploration_node。
+
+**结果**：离线 MM 17→19；verify5 在线进行中；不 resume 600。
+
+**相关**：`reports/mm_objectnav_1000_v1/formal600_diagnose_20261210/REPORT_MAP_APPROACH_SPEED.md`
