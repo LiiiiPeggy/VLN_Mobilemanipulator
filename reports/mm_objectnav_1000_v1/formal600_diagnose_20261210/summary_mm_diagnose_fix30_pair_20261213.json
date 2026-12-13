@@ -1,0 +1,234 @@
+{
+  "metric_version": "mm_v1",
+  "n_rows": 30,
+  "overall": {
+    "name": "overall",
+    "n_planned": 30,
+    "n_scored": 30,
+    "n_success": 2,
+    "n_null_unscorable": 0,
+    "n_infra": 0,
+    "coverage": 1.0,
+    "mm_sr_scored": 0.06666666666666667,
+    "mm_sr_conservative_over_planned": 0.06666666666666667,
+    "wilson95": [
+      0.06666666666666667,
+      0.018477023791270378,
+      0.2132345836261692
+    ],
+    "observation_success_rate": 0.2,
+    "correct_confirmation_rate": 0.06666666666666667,
+    "n_task_complete_stops": 30,
+    "mean_steps": 126.16666666666667,
+    "mean_path_m": 4.600014663185349,
+    "mean_elapsed_sec": 268.89043033917744,
+    "fail_buckets": {
+      "unconfirmed_planner_stop": 23,
+      "wrong_target_stop": 2,
+      "observed_but_no_stop": 3
+    }
+  },
+  "large": {
+    "name": "large",
+    "n_planned": 30,
+    "n_scored": 30,
+    "n_success": 2,
+    "n_null_unscorable": 0,
+    "n_infra": 0,
+    "coverage": 1.0,
+    "mm_sr_scored": 0.06666666666666667,
+    "mm_sr_conservative_over_planned": 0.06666666666666667,
+    "wilson95": [
+      0.06666666666666667,
+      0.018477023791270378,
+      0.2132345836261692
+    ],
+    "observation_success_rate": 0.2,
+    "correct_confirmation_rate": 0.06666666666666667,
+    "n_task_complete_stops": 30,
+    "mean_steps": 126.16666666666667,
+    "mean_path_m": 4.600014663185349,
+    "mean_elapsed_sec": 268.89043033917744,
+    "fail_buckets": {
+      "unconfirmed_planner_stop": 23,
+      "wrong_target_stop": 2,
+      "observed_but_no_stop": 3
+    }
+  },
+  "small": {
+    "name": "small",
+    "n_planned": 0,
+    "n_scored": 0,
+    "n_success": 0,
+    "n_null_unscorable": 0,
+    "n_infra": 0,
+    "coverage": 0.0,
+    "mm_sr_scored": null,
+    "mm_sr_conservative_over_planned": null,
+    "wilson95": null,
+    "observation_success_rate": null,
+    "correct_confirmation_rate": null,
+    "n_task_complete_stops": 0,
+    "mean_steps": null,
+    "mean_path_m": null,
+    "mean_elapsed_sec": null,
+    "fail_buckets": {}
+  },
+  "categories": {
+    "bed": {
+      "name": "bed",
+      "n_planned": 5,
+      "n_scored": 5,
+      "n_success": 0,
+      "n_null_unscorable": 0,
+      "n_infra": 0,
+      "coverage": 1.0,
+      "mm_sr_scored": 0.0,
+      "mm_sr_conservative_over_planned": 0.0,
+      "wilson95": [
+        0.0,
+        0.0,
+        0.43448246478317476
+      ],
+      "observation_success_rate": 0.0,
+      "correct_confirmation_rate": 0.0,
+      "n_task_complete_stops": 5,
+      "mean_steps": 86.8,
+      "mean_path_m": 3.636827804091451,
+      "mean_elapsed_sec": 188.4192723751068,
+      "fail_buckets": {
+        "wrong_target_stop": 1,
+        "unconfirmed_planner_stop": 4
+      }
+    },
+    "chair": {
+      "name": "chair",
+      "n_planned": 5,
+      "n_scored": 5,
+      "n_success": 1,
+      "n_null_unscorable": 0,
+      "n_infra": 0,
+      "coverage": 1.0,
+      "mm_sr_scored": 0.2,
+      "mm_sr_conservative_over_planned": 0.2,
+      "wilson95": [
+        0.2,
+        0.036224108632430085,
+        0.6244653702374747
+      ],
+      "observation_success_rate": 0.6,
+      "correct_confirmation_rate": 0.2,
+      "n_task_complete_stops": 5,
+      "mean_steps": 116.2,
+      "mean_path_m": 3.688579058099683,
+      "mean_elapsed_sec": 242.39914493560792,
+      "fail_buckets": {
+        "unconfirmed_planner_stop": 2,
+        "wrong_target_stop": 1,
+        "observed_but_no_stop": 1
+      }
+    },
+    "plant": {
+      "name": "plant",
+      "n_planned": 5,
+      "n_scored": 5,
+      "n_success": 0,
+      "n_null_unscorable": 0,
+      "n_infra": 0,
+      "coverage": 1.0,
+      "mm_sr_scored": 0.0,
+      "mm_sr_conservative_over_planned": 0.0,
+      "wilson95": [
+        0.0,
+        0.0,
+        0.43448246478317476
+      ],
+      "observation_success_rate": 0.4,
+      "correct_confirmation_rate": 0.0,
+      "n_task_complete_stops": 5,
+      "mean_steps": 117.0,
+      "mean_path_m": 4.85353532365374,
+      "mean_elapsed_sec": 181.02028155326843,
+      "fail_buckets": {
+        "unconfirmed_planner_stop": 3,
+        "observed_but_no_stop": 2
+      }
+    },
+    "sofa": {
+      "name": "sofa",
+      "n_planned": 5,
+      "n_scored": 5,
+      "n_success": 1,
+      "n_null_unscorable": 0,
+      "n_infra": 0,
+      "coverage": 1.0,
+      "mm_sr_scored": 0.2,
+      "mm_sr_conservative_over_planned": 0.2,
+      "wilson95": [
+        0.2,
+        0.036224108632430085,
+        0.6244653702374747
+      ],
+      "observation_success_rate": 0.2,
+      "correct_confirmation_rate": 0.2,
+      "n_task_complete_stops": 5,
+      "mean_steps": 134.6,
+      "mean_path_m": 3.983081305263937,
+      "mean_elapsed_sec": 347.16221313476564,
+      "fail_buckets": {
+        "unconfirmed_planner_stop": 4
+      }
+    },
+    "toilet": {
+      "name": "toilet",
+      "n_planned": 5,
+      "n_scored": 5,
+      "n_success": 0,
+      "n_null_unscorable": 0,
+      "n_infra": 0,
+      "coverage": 1.0,
+      "mm_sr_scored": 0.0,
+      "mm_sr_conservative_over_planned": 0.0,
+      "wilson95": [
+        0.0,
+        0.0,
+        0.43448246478317476
+      ],
+      "observation_success_rate": 0.0,
+      "correct_confirmation_rate": 0.0,
+      "n_task_complete_stops": 5,
+      "mean_steps": 158.2,
+      "mean_path_m": 7.539957600945769,
+      "mean_elapsed_sec": 320.3544323921204,
+      "fail_buckets": {
+        "unconfirmed_planner_stop": 5
+      }
+    },
+    "tv_monitor": {
+      "name": "tv_monitor",
+      "n_planned": 5,
+      "n_scored": 5,
+      "n_success": 0,
+      "n_null_unscorable": 0,
+      "n_infra": 0,
+      "coverage": 1.0,
+      "mm_sr_scored": 0.0,
+      "mm_sr_conservative_over_planned": 0.0,
+      "wilson95": [
+        0.0,
+        0.0,
+        0.43448246478317476
+      ],
+      "observation_success_rate": 0.0,
+      "correct_confirmation_rate": 0.0,
+      "n_task_complete_stops": 5,
+      "mean_steps": 144.2,
+      "mean_path_m": 3.8981068870575157,
+      "mean_elapsed_sec": 333.98723764419555,
+      "fail_buckets": {
+        "unconfirmed_planner_stop": 5
+      }
+    }
+  },
+  "note": "mm_success from summary.metric_version=mm_v1 only; sr_proxy not used"
+}

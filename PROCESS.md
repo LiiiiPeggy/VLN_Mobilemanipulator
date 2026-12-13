@@ -5,6 +5,22 @@
 
 ---
 
+## 2026-12-13 LOS verify + approach blacklist + fix30
+
+**模块**：`searchObjectPath` LOS；`exploration_fsm` ReachConfirmLook；`reverse_planning`；fix30 配对  
+
+**问题**：LOS 后 bed_092 等同目标 soft_reach↔LOOK 耗尽再 SEARCH，Hybrid `already_at_goal`×266 空转；259 口径 plant/+2 表述不清。  
+
+**操作**：confirm-look 耗尽拉黑 stand-off 并暂时抑制全部 object-nav；Hybrid 同 XY already_at_goal 冻结；统一 `offline_reeval_259_unified.json`；seed=20261213 固定 30 轮配对。  
+
+**实测**：bed_092 400/646s→82/59s、already=0；fix30 MM 3→2、观测 3→6、均耗时 619→269s、already 475→11；`MAP_SYNC=0.05` 无回归。  
+
+**结论**：工程自旋与效率改善；MM 未升——不建议据此新开正式 600。  
+
+**相关**：`reports/mm_objectnav_1000_v1/formal600_diagnose_20261210/REPORT_LOS_VERIFY_FIX30.md`
+
+---
+
 ## 2026-12-09 formal_freeze replace27（补齐非法起点）
 
 **模块**：spawn 替换；正式清单；bed_007 STOP 离线诊断  

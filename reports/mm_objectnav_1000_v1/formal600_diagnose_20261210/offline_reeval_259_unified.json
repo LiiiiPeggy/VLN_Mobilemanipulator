@@ -1,0 +1,75 @@
+{
+  "N": 259,
+  "batch_id": "mm_large600_stage416_20261209_130953",
+  "note": "Unified accounting from offline_reeval_259.jsonl. orig_obs is historical online any-frame/proxy field as stored in episode summaries; corrected_obs is STOP-frame goal-id observation under rescored mm_v1. Do not equate the two.",
+  "original_mm_sr": "17/259",
+  "corrected_mm_sr": "19/259",
+  "original_mm_count": 17,
+  "corrected_mm_count": 19,
+  "category_sums_match_total": true,
+  "per_category": {
+    "chair": {
+      "n": 52,
+      "orig_mm": 5,
+      "corrected_mm": 5,
+      "orig_obs_any_or_stop": 13,
+      "corrected_stop_frame_goal_obs": 7
+    },
+    "bed": {
+      "n": 48,
+      "orig_mm": 3,
+      "corrected_mm": 3,
+      "orig_obs_any_or_stop": 3,
+      "corrected_stop_frame_goal_obs": 3
+    },
+    "sofa": {
+      "n": 42,
+      "orig_mm": 7,
+      "corrected_mm": 7,
+      "orig_obs_any_or_stop": 8,
+      "corrected_stop_frame_goal_obs": 8
+    },
+    "plant": {
+      "n": 40,
+      "orig_mm": 0,
+      "corrected_mm": 3,
+      "orig_obs_any_or_stop": 0,
+      "corrected_stop_frame_goal_obs": 3
+    },
+    "toilet": {
+      "n": 40,
+      "orig_mm": 0,
+      "corrected_mm": 0,
+      "orig_obs_any_or_stop": 1,
+      "corrected_stop_frame_goal_obs": 0
+    },
+    "tv_monitor": {
+      "n": 37,
+      "orig_mm": 2,
+      "corrected_mm": 1,
+      "orig_obs_any_or_stop": 3,
+      "corrected_stop_frame_goal_obs": 1
+    }
+  },
+  "delta_reconcile": {
+    "plant_orig_mm": 0,
+    "plant_corrected_mm": 3,
+    "plant_new_success_ids": [
+      "large_plant_fill_099",
+      "large_plant_050",
+      "large_plant_084"
+    ],
+    "tv_monitor_orig_mm": 2,
+    "tv_monitor_corrected_mm": 1,
+    "tv_lost_ids": [
+      "large_tv_monitor_006"
+    ],
+    "net_mm_delta": "+2 (= plant +3 and tv_monitor -1)",
+    "report_phrase_only_plus_2": "Overall MM +2 is correct; plant alone gained +3 successes via GT id remapping."
+  },
+  "observation_metrics": {
+    "historical_any_frame_or_proxy_obs": "28/259 (from original summary.observation_success)",
+    "corrected_stop_frame_goal_id_obs": "22/259",
+    "limitation": "Cannot recompute historical any-frame GT obs without per-frame semantic dumps; retain 28/259 as historical. Corrected 22/259 is STOP-frame only."
+  }
+}

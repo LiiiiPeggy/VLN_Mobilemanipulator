@@ -91,7 +91,50 @@ public:
 
   typedef shared_ptr<ExplorationManager> Ptr;
 
+  // ################################
+  // VLN adapt: ReachConfirmLook-exhausted stand-off blacklist (FSM + path search).
+  // ################################
+  bool isApproachBlacklisted(const Eigen::Vector2d& goal) const
+  {
+    if (!approach_blacklist_active_)
+      return false;
+    return (goal - approach_blacklist_pos_).norm() < approach_blacklist_radius_m_;
+  }
+  void setApproachBlacklist(const Eigen::Vector2d& pos)
+  {
+    approach_blacklist_active_ = true;
+    approach_object_nav_suppressed_ = true;
+    approach_blacklist_pos_ = pos;
+  }
+  void clearApproachBlacklist()
+  {
+    approach_blacklist_active_ = false;
+    approach_object_nav_suppressed_ = false;
+    approach_blacklist_pos_ = Eigen::Vector2d(-1000.0, -1000.0);
+  }
+  bool isObjectNavSuppressed() const { return approach_object_nav_suppressed_; }
+  void maybeClearApproachBlacklist(const Eigen::Vector2d& chassis_xy)
+  {
+    if (!approach_blacklist_active_ && !approach_object_nav_suppressed_)
+      return;
+    if ((chassis_xy - approach_blacklist_pos_).norm() >= approach_blacklist_clear_m_)
+      clearApproachBlacklist();
+  }
+  // ################################
+
 private:
+  // ################################
+  // VLN adapt: after ReachConfirmLook exhausts without ObjectMap confirm, refuse
+  // re-selecting the same stand-off *and* suppress all object-nav modes until the
+  // chassis leaves (bed_092: LOS blacklist alone still admitted native 0.5 m on
+  // another radial). Cleared when chassis leaves clear radius.
+  // ################################
+  bool approach_blacklist_active_ = false;
+  bool approach_object_nav_suppressed_ = false;
+  Eigen::Vector2d approach_blacklist_pos_ = Eigen::Vector2d(-1000.0, -1000.0);
+  double approach_blacklist_radius_m_ = 1.40;
+  double approach_blacklist_clear_m_ = 2.00;
+  // ################################
   // Exploration Policy
   void chooseExplorationPolicy(Vector2d cur_pos, vector<Vector2d> frontiers,
       Vector2d& next_best_pos, vector<Vector2d>& next_best_path);
@@ -162,6 +205,12 @@ inline bool ExplorationManager::searchObjectPathExtreme(const Vector3d& start,
   Vector2d object_pose = findNearestObjectPoint(start, object_cloud);
   if (object_pose.x() < -999.0)
     return false;  // Error finding nearest point
+  // ################################
+  // VLN adapt: refuse extreme paths into confirm-look exhausted stand-offs.
+  // ################################
+  if (isApproachBlacklisted(object_pose))
+    return false;
+  // ################################
 
   Vector2d start2d = Vector2d(start(0), start(1));
   path_finder_->reset();

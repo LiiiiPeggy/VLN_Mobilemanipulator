@@ -337,6 +337,14 @@ class ReversePlannerState:
     freeze_goal_xy: Optional[Tuple[float, float]] = None
     freeze_map_sig: Optional[Tuple[int, int, int]] = None
     freeze_arm_sig: Optional[Tuple[int, ...]] = None
+    # ################################
+    # VLN adapt: consecutive already_at_goal_pose on same XY while ApexNav keeps
+    # requesting blocked turns (bed_092: 266×). Cap Hybrid re-eval then freeze.
+    # ################################
+    n_already_at_goal_same: int = 0
+    last_already_goal_xy: Optional[Tuple[float, float]] = None
+    max_already_at_goal_same: int = 8
+    # ################################
     pending_hybrid_actions: List[int] = field(default_factory=list)
     # ################################
     # VLN adapt: bind hybrid queue to NavigationGoal identity / pose.
@@ -1246,6 +1254,37 @@ def scheme_c_decide(
     state.planner_paths_log.append(entry)
 
     if res.get("goal_reached") and not res.get("actions"):
+        # ################################
+        # bed_092: ApexNav TURN loop + Hybrid already_at_goal forever. After N
+        # repeats on the same XY (esp. with blocked turns), freeze Hybrid so
+        # native FSM / approach-blacklist can leave the stand-off.
+        # ################################
+        cur_gxy = (round(float(goal[0]), 2), round(float(goal[1]), 2))
+        if state.last_already_goal_xy == cur_gxy:
+            state.n_already_at_goal_same += 1
+        else:
+            state.last_already_goal_xy = cur_gxy
+            state.n_already_at_goal_same = 1
+        if (
+            state.n_already_at_goal_same >= int(state.max_already_at_goal_same)
+            and int(blocked_turn_streak) >= 3
+        ):
+            state.hybrid_dead_until_move = True
+            state.freeze_goal_xy = cur_gxy
+            state.freeze_map_sig = _local_map_sig()
+            state.freeze_arm_sig = _arm_sig()
+            state.pending_hybrid_actions = []
+            return {
+                "override_action": None,
+                "accepted": False,
+                "reason": "already_at_goal_freeze_hybrid",
+                "nav_goal": ng.to_dict() if ng is not None else None,
+                "pose_errors": pose_err,
+                "goal_reached": True,
+                "note": "same stand-off already_at_goal + blocked turns — defer ApexNav",
+                "n_already_at_goal_same": int(state.n_already_at_goal_same),
+            }
+        # ################################
         return {
             "override_action": None,
             "accepted": False,
@@ -1417,6 +1456,8 @@ def update_after_exec(
             state.freeze_goal_xy = None
             state.freeze_map_sig = None
             state.freeze_arm_sig = None
+            state.n_already_at_goal_same = 0
+            state.last_already_goal_xy = None
             # ################################
 
 

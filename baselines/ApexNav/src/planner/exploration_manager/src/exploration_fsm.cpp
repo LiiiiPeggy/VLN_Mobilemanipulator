@@ -201,6 +201,20 @@ void ExplorationFSM::FSMCallback(const ros::TimerEvent& e)
           } else {
             // Give up this approach: clear hold so next plan can leave REACH.
             ROS_WARN("[ReachConfirmLook] exhausted without confirm — resume explore");
+            // ################################
+            // Blacklist this stand-off so searchObjectPath / soft_reach cannot
+            // immediately re-acquire the same LOS goal (bed_092: LOOK budget
+            // reset → soft_reach×180 / already_at_goal×266 until step budget).
+            // ################################
+            {
+              const Eigen::Vector2d bl =
+                  (fd_->reach_confirm_anchor_pos_(0) > -500.0)
+                      ? fd_->reach_confirm_anchor_pos_
+                      : expl_manager_->ed_->next_pos_;
+              if (bl(0) > -500.0)
+                expl_manager_->setApproachBlacklist(bl);
+            }
+            // ################################
             fd_->reach_confirm_look_count_ = 0;
             fd_->reach_confirm_anchor_pos_ = Eigen::Vector2d(-1000.0, -1000.0);
             fd_->object_hold_miss_count_ = FSMConstants::MAX_OBJECT_HOLD_MISS;
@@ -296,8 +310,14 @@ int ExplorationFSM::callActionPlanner()
   // + NavigationGoal; MM-SR still requires visual confirm STOP, not yaw alone.
   // Soft REACH must not claim observation success without confirm.
   // ################################
+  // ################################
+  // Clear confirm-look stand-off blacklist once chassis leaves the area.
+  // ################################
+  expl_manager_->maybeClearApproachBlacklist(current_pos);
+  // ################################
   if (fd_->final_result_ == FINAL_RESULT::SEARCH_OBJECT &&
-      (current_pos - expl_manager_->ed_->next_pos_).norm() < reach_distance) {
+      (current_pos - expl_manager_->ed_->next_pos_).norm() < reach_distance &&
+      !expl_manager_->isApproachBlacklisted(expl_manager_->ed_->next_pos_)) {
     ROS_ERROR("Reach the object successfully!!! (position_reached; yaw deferred to Python)");
     final_res = FINAL_RESULT::REACH_OBJECT;
     return final_res;
@@ -333,15 +353,20 @@ int ExplorationFSM::callActionPlanner()
   // TURN_RIGHT until MAX_STUCKING_COUNT; camera never entered 1 m.
   // ################################
   const double dist_to_next = (current_pos - expl_manager_->ed_->next_pos_).norm();
+  // ################################
+  // Do not soft_reach a stand-off whose confirm-look budget already failed.
+  // ################################
+  const bool next_blacklisted =
+      expl_manager_->isApproachBlacklisted(expl_manager_->ed_->next_pos_);
   if (!fd_->escape_stucking_flag_ && pose_stuck &&
       fd_->final_result_ == FINAL_RESULT::SEARCH_OBJECT &&
-      dist_to_next < soft_reach_distance) {
+      dist_to_next < soft_reach_distance && !next_blacklisted) {
     soft_reach_stuck = true;
   }
   // ################################
   if (!fd_->escape_stucking_flag_ && soft_reach_stuck) {
     if (fd_->final_result_ == FINAL_RESULT::SEARCH_OBJECT &&
-        dist_to_next < soft_reach_distance) {
+        dist_to_next < soft_reach_distance && !next_blacklisted) {
       ROS_ERROR(
           "Reach the object successfully!!! (soft_reach dist=%.2fm last_action=%d "
           "any_stuck=%d pose_stuck=%d yaw_stuck=%d dyaw=%.3f)",
@@ -575,7 +600,8 @@ int ExplorationFSM::callActionPlanner()
     if (fp_->enable_visual_confirm_stop_ &&
         (final_res == FINAL_RESULT::SEARCH_OBJECT ||
             fd_->final_result_ == FINAL_RESULT::SEARCH_OBJECT) &&
-        (current_pos - expl_manager_->ed_->next_pos_).norm() < near_object_stuck_dist) {
+        (current_pos - expl_manager_->ed_->next_pos_).norm() < near_object_stuck_dist &&
+        !expl_manager_->isApproachBlacklisted(expl_manager_->ed_->next_pos_)) {
       ROS_WARN("[NearObjectStuck] STUCKING→REACH for visual confirm (dist=%.2fm thr=%.2fm count=%d)",
           (current_pos - expl_manager_->ed_->next_pos_).norm(), near_object_stuck_dist,
           fd_->stucking_action_count_);

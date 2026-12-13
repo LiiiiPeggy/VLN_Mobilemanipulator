@@ -255,7 +255,17 @@ int ExplorationManager::planNextBestPoint(const Vector3d& pos, const double& yaw
   if (sdf_map_->object_map2d_)
     sdf_map_->object_map2d_->publishReliableTarget();
   // ################################
-  if (!object_clouds.empty()) {
+  // ################################
+  // VLN adapt: after confirm-look exhaust, skip *all* object-nav until chassis
+  // leaves the stand-off (otherwise native ring / other radials re-trap).
+  // ################################
+  const bool suppress_object_nav = isObjectNavSuppressed();
+  if (suppress_object_nav) {
+    ROS_WARN_THROTTLE(2.0,
+        "[ApproachBlacklist] object-nav suppressed — frontier explore until leave stand-off");
+  }
+  // ################################
+  if (!suppress_object_nav && !object_clouds.empty()) {
     ROS_WARN("[Navigation Mode] Get object_cloud num = %ld", object_clouds.size());
 
     // Try to find path to each detected object in order of confidence
@@ -269,7 +279,7 @@ int ExplorationManager::planNextBestPoint(const Vector3d& pos, const double& yaw
   }
 
   // ==================== Navigation Mode: Over-Depth Objects ====================
-  if (!object_map2d_->over_depth_object_cloud_->points.empty()) {
+  if (!suppress_object_nav && !object_map2d_->over_depth_object_cloud_->points.empty()) {
     ROS_WARN("[Navigation Mode (Over Depth)] Get over depth object cloud");
     if (searchObjectPath(
             pos, object_map2d_->over_depth_object_cloud_, ed_->next_pos_, ed_->next_best_path_)) {
@@ -297,7 +307,7 @@ int ExplorationManager::planNextBestPoint(const Vector3d& pos, const double& yaw
     ROS_WARN("Maybe no passable frontier.");
 
     // Try suspicious objects as backup
-    if (!top_object_cloud->points.empty() &&
+    if (!suppress_object_nav && !top_object_cloud->points.empty() &&
         searchObjectPath(pos, top_object_cloud, ed_->next_pos_, ed_->next_best_path_)) {
       flushPlanDiag("SEARCH_SUSPICIOUS_OBJECT", pos2d, ed_->next_pos_, ed_->next_best_path_,
           "suspicious_object_ok");
@@ -314,39 +324,45 @@ int ExplorationManager::planNextBestPoint(const Vector3d& pos, const double& yaw
     if (next_best_path.empty()) {
       ROS_ERROR("search exterme case!!!");
 
-      // Try extreme object search with relaxed constraints
-      for (auto object_cloud : object_clouds) {
-        if (!object_cloud->points.empty() &&
-            searchObjectPathExtreme(pos, object_cloud, ed_->next_pos_, ed_->next_best_path_)) {
-          flushPlanDiag(
-              "SEARCH_EXTREME", pos2d, ed_->next_pos_, ed_->next_best_path_, "extreme_object");
-          return SEARCH_EXTREME;
+      // ################################
+      // VLN adapt: confirm-look exhaust suppresses extreme object re-trap too.
+      // ################################
+      if (!suppress_object_nav) {
+        // Try extreme object search with relaxed constraints
+        for (auto object_cloud : object_clouds) {
+          if (!object_cloud->points.empty() &&
+              searchObjectPathExtreme(pos, object_cloud, ed_->next_pos_, ed_->next_best_path_)) {
+            flushPlanDiag(
+                "SEARCH_EXTREME", pos2d, ed_->next_pos_, ed_->next_best_path_, "extreme_object");
+            return SEARCH_EXTREME;
+          }
         }
-      }
 
-      // Include lower confidence objects in extreme search
-      sdf_map_->object_map2d_->getTopConfidenceObjectCloud(object_clouds, false, true);
-      for (auto object_cloud : object_clouds) {
-        if (!object_cloud->points.empty() &&
-            searchObjectPathExtreme(pos, object_cloud, ed_->next_pos_, ed_->next_best_path_)) {
+        // Include lower confidence objects in extreme search
+        sdf_map_->object_map2d_->getTopConfidenceObjectCloud(object_clouds, false, true);
+        for (auto object_cloud : object_clouds) {
+          if (!object_cloud->points.empty() &&
+              searchObjectPathExtreme(pos, object_cloud, ed_->next_pos_, ed_->next_best_path_)) {
+            flushPlanDiag("SEARCH_EXTREME", pos2d, ed_->next_pos_, ed_->next_best_path_,
+                "extreme_low_conf_object");
+            return SEARCH_EXTREME;
+          }
+        }
+
+        // Try cached over-depth objects as final option
+        static auto last_over_depth_object_cloud = object_map2d_->over_depth_object_cloud_;
+        if (!object_map2d_->over_depth_object_cloud_->points.empty())
+          last_over_depth_object_cloud = object_map2d_->over_depth_object_cloud_;
+
+        if (!last_over_depth_object_cloud->points.empty() &&
+            searchObjectPathExtreme(
+                pos, last_over_depth_object_cloud, ed_->next_pos_, ed_->next_best_path_)) {
           flushPlanDiag("SEARCH_EXTREME", pos2d, ed_->next_pos_, ed_->next_best_path_,
-              "extreme_low_conf_object");
+              "extreme_over_depth");
           return SEARCH_EXTREME;
         }
       }
-
-      // Try cached over-depth objects as final option
-      static auto last_over_depth_object_cloud = object_map2d_->over_depth_object_cloud_;
-      if (!object_map2d_->over_depth_object_cloud_->points.empty())
-        last_over_depth_object_cloud = object_map2d_->over_depth_object_cloud_;
-
-      if (!last_over_depth_object_cloud->points.empty() &&
-          searchObjectPathExtreme(
-              pos, last_over_depth_object_cloud, ed_->next_pos_, ed_->next_best_path_)) {
-        flushPlanDiag("SEARCH_EXTREME", pos2d, ed_->next_pos_, ed_->next_best_path_,
-            "extreme_over_depth");
-        return SEARCH_EXTREME;
-      }
+      // ################################
     }
 
     // Final error handling when no valid targets exist
@@ -777,6 +793,8 @@ bool ExplorationManager::searchObjectPath(const Vector3d& start,
   // Order:
   //  1) LOS cam-aware: goal = object + normalize(start-object)*(d+offset)
   //  2) Native ApexNav isotropic stand-offs {0.5,0.70,0.85} (unchanged core)
+  // Reject goals inside ReachConfirmLook-exhausted blacklist so FSM does not
+  // soft_reach the same stand-off forever (bed_092 verify5).
   // ################################
   const std::vector<double> base_distances = { 0.5, 0.70, 0.85 };
   const double cam_off = std::max(0.0, camera_forward_offset_m_);
@@ -786,6 +804,12 @@ bool ExplorationManager::searchObjectPath(const Vector3d& start,
     los /= los_n;
     for (double d : base_distances) {
       const Vector2d los_goal = object_pose + los * (d + cam_off);
+      if (isApproachBlacklisted(los_goal)) {
+        ROS_WARN_THROTTLE(2.0,
+            "Object approach LOS stand-off=%.2fm skipped (confirm-look exhausted blacklist)",
+            d + cam_off);
+        continue;
+      }
       path_finder_->reset();
       if (path_finder_->astarSearch(start2d, los_goal, 0.2, max_search_time) ==
           Astar2D::REACH_END) {
@@ -800,6 +824,11 @@ bool ExplorationManager::searchObjectPath(const Vector3d& start,
   for (double d : base_distances) {
     if (trySearchObjectPathWithDistance(start2d, object_pose, d, max_search_time, refined_pos,
             refined_path, "I'm going to the object! native dist!")) {
+      if (isApproachBlacklisted(refined_pos)) {
+        ROS_WARN_THROTTLE(2.0,
+            "Object approach native stand-off=%.2fm skipped (confirm-look exhausted blacklist)", d);
+        continue;
+      }
       ROS_WARN("Object approach stand-off=%.2fm (native)", d);
       return true;
     }
