@@ -1,0 +1,1437 @@
+{
+  "demo_01_success": {
+    "episode_id": "large_chair_076",
+    "fix30": {
+      "run": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/diagnose_fix30_pair_20261213/mm1000_mm_diagnose_fix30_pair_20261213_large_chair_076",
+      "term": "target_confirmed_stop",
+      "steps": 60,
+      "blocked": 26,
+      "moved": 3.4268501014589208,
+      "mm": {
+        "metric_version": "mm_v1",
+        "mm_success": true,
+        "reason": "success",
+        "observation_success": true,
+        "correct_confirmation": true,
+        "auto_stop": true,
+        "obs_at_stop": true,
+        "stop_safe": true
+      },
+      "los": 3,
+      "suppress": 0,
+      "soft": 0,
+      "exh": 0,
+      "first_search": 37,
+      "first_block": 6,
+      "links": [
+        [
+          "base_link",
+          25
+        ],
+        [
+          "box_link",
+          2
+        ],
+        [
+          "d455_link",
+          1
+        ],
+        [
+          "gripper_finger1_finger_tip_link",
+          1
+        ]
+      ],
+      "stop_gt": {
+        "metric_version": "mm_v1",
+        "observation_ok": true,
+        "best_instance": {
+          "semantic_id": 131,
+          "metric_version": "mm_v1",
+          "ok": true,
+          "reason": "ok",
+          "visible_ratio": 0.12763346354166666,
+          "visible_ok": true,
+          "median_distance_m": 0.7545037114803642,
+          "distance_ok": true,
+          "n_mask_px": 39209,
+          "n_valid_depth_px": 39209,
+          "depth_cover": 1.0,
+          "depth_valid_ok": true,
+          "visible_ratio_min": 0.001,
+          "distance_max_m": 1.0
+        },
+        "per_instance": [
+          {
+            "semantic_id": 131,
+            "metric_version": "mm_v1",
+            "ok": true,
+            "reason": "ok",
+            "visible_ratio": 0.12763346354166666,
+            "visible_ok": true,
+            "median_distance_m": 0.7545037114803642,
+            "distance_ok": true,
+            "n_mask_px": 39209,
+            "n_valid_depth_px": 39209,
+            "depth_cover": 1.0,
+            "depth_valid_ok": true,
+            "visible_ratio_min": 0.001,
+            "distance_max_m": 1.0
+          }
+        ],
+        "n_visible_instances": 1
+      },
+      "target_confirmed": {
+        "step": 58,
+        "objectmap_reliable": null,
+        "frame_reason": "ok",
+        "n_ok_in_window": 2
+      },
+      "expl": {
+        "null": 26,
+        "0": 11,
+        "1": 18,
+        "6": 5
+      }
+    },
+    "rerun": {
+      "run": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/diagnose_repdemos_20261213/mm1000_mm_diagnose_repdemos_20261213_large_chair_076",
+      "term": "planner_stop",
+      "steps": 172,
+      "blocked": 113,
+      "moved": 6.467802184041781,
+      "mm": {
+        "metric_version": "mm_v1",
+        "mm_success": false,
+        "reason": "observed_but_no_confirmed_stop",
+        "observation_success": true,
+        "correct_confirmation": null,
+        "auto_stop": false,
+        "obs_at_stop": false,
+        "stop_safe": true
+      },
+      "los": 13,
+      "suppress": 81,
+      "soft": 0,
+      "exh": 1,
+      "first_search": 35,
+      "first_block": 6,
+      "links": [
+        [
+          "base_link",
+          72
+        ],
+        [
+          "d455_link",
+          33
+        ],
+        [
+          "gripper_finger1_finger_tip_link",
+          12
+        ],
+        [
+          "fl_wheel_link",
+          9
+        ]
+      ],
+      "stop_gt": {
+        "metric_version": "mm_v1",
+        "observation_ok": false,
+        "best_instance": null,
+        "per_instance": [],
+        "n_visible_instances": 0
+      },
+      "target_confirmed": null,
+      "expl": {
+        "null": 26,
+        "0": 125,
+        "1": 20,
+        "4": 1
+      }
+    }
+  },
+  "demo_02_success": {
+    "episode_id": "large_sofa_fill_089",
+    "fix30": {
+      "run": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/diagnose_fix30_pair_20261213/mm1000_mm_diagnose_fix30_pair_20261213_large_sofa_fill_089",
+      "term": "target_confirmed_stop",
+      "steps": 81,
+      "blocked": 22,
+      "moved": 2.741277010772802,
+      "mm": {
+        "metric_version": "mm_v1",
+        "mm_success": true,
+        "reason": "success",
+        "observation_success": true,
+        "correct_confirmation": true,
+        "auto_stop": true,
+        "obs_at_stop": true,
+        "stop_safe": true
+      },
+      "los": 12,
+      "suppress": 20,
+      "soft": 4,
+      "exh": 1,
+      "first_search": 26,
+      "first_block": 7,
+      "links": [
+        [
+          "base_link",
+          22
+        ],
+        [
+          "box_link",
+          4
+        ]
+      ],
+      "stop_gt": {
+        "metric_version": "mm_v1",
+        "observation_ok": true,
+        "best_instance": {
+          "semantic_id": 160,
+          "metric_version": "mm_v1",
+          "ok": true,
+          "reason": "ok",
+          "visible_ratio": 0.24337565104166667,
+          "visible_ok": true,
+          "median_distance_m": 0.8516705216964656,
+          "distance_ok": true,
+          "n_mask_px": 74765,
+          "n_valid_depth_px": 74765,
+          "depth_cover": 1.0,
+          "depth_valid_ok": true,
+          "visible_ratio_min": 0.001,
+          "distance_max_m": 1.0
+        },
+        "per_instance": [
+          {
+            "semantic_id": 160,
+            "metric_version": "mm_v1",
+            "ok": true,
+            "reason": "ok",
+            "visible_ratio": 0.24337565104166667,
+            "visible_ok": true,
+            "median_distance_m": 0.8516705216964656,
+            "distance_ok": true,
+            "n_mask_px": 74765,
+            "n_valid_depth_px": 74765,
+            "depth_cover": 1.0,
+            "depth_valid_ok": true,
+            "visible_ratio_min": 0.001,
+            "distance_max_m": 1.0
+          }
+        ],
+        "n_visible_instances": 1
+      },
+      "target_confirmed": {
+        "step": 79,
+        "objectmap_reliable": true,
+        "frame_reason": "ok",
+        "n_ok_in_window": 2
+      },
+      "expl": {
+        "null": 26,
+        "1": 19,
+        "0": 36
+      }
+    },
+    "rerun": {
+      "run": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/diagnose_repdemos_20261213/mm1000_mm_diagnose_repdemos_20261213_large_sofa_fill_089",
+      "term": "target_confirmed_stop",
+      "steps": 78,
+      "blocked": 30,
+      "moved": 2.421583034108691,
+      "mm": {
+        "metric_version": "mm_v1",
+        "mm_success": true,
+        "reason": "success",
+        "observation_success": true,
+        "correct_confirmation": true,
+        "auto_stop": true,
+        "obs_at_stop": true,
+        "stop_safe": true
+      },
+      "los": 12,
+      "suppress": 25,
+      "soft": 4,
+      "exh": 1,
+      "first_search": 26,
+      "first_block": 7,
+      "links": [
+        [
+          "base_link",
+          30
+        ],
+        [
+          "box_link",
+          10
+        ]
+      ],
+      "stop_gt": {
+        "metric_version": "mm_v1",
+        "observation_ok": true,
+        "best_instance": {
+          "semantic_id": 160,
+          "metric_version": "mm_v1",
+          "ok": true,
+          "reason": "ok",
+          "visible_ratio": 0.33353515625,
+          "visible_ok": true,
+          "median_distance_m": 0.9683713433944682,
+          "distance_ok": true,
+          "n_mask_px": 102462,
+          "n_valid_depth_px": 102462,
+          "depth_cover": 1.0,
+          "depth_valid_ok": true,
+          "visible_ratio_min": 0.001,
+          "distance_max_m": 1.0
+        },
+        "per_instance": [
+          {
+            "semantic_id": 160,
+            "metric_version": "mm_v1",
+            "ok": true,
+            "reason": "ok",
+            "visible_ratio": 0.33353515625,
+            "visible_ok": true,
+            "median_distance_m": 0.9683713433944682,
+            "distance_ok": true,
+            "n_mask_px": 102462,
+            "n_valid_depth_px": 102462,
+            "depth_cover": 1.0,
+            "depth_valid_ok": true,
+            "visible_ratio_min": 0.001,
+            "distance_max_m": 1.0
+          }
+        ],
+        "n_visible_instances": 1
+      },
+      "target_confirmed": {
+        "step": 76,
+        "objectmap_reliable": true,
+        "frame_reason": "ok",
+        "n_ok_in_window": 2
+      },
+      "expl": {
+        "null": 26,
+        "1": 19,
+        "0": 33
+      }
+    }
+  },
+  "demo_03_blocked": {
+    "episode_id": "large_toilet_059",
+    "fix30": {
+      "run": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/diagnose_fix30_pair_20261213/mm1000_mm_diagnose_fix30_pair_20261213_large_toilet_059",
+      "term": "planner_stop",
+      "steps": 118,
+      "blocked": 82,
+      "moved": 6.784709187370505,
+      "mm": {
+        "metric_version": "mm_v1",
+        "mm_success": false,
+        "reason": "no_confirmed_stop",
+        "observation_success": false,
+        "correct_confirmation": null,
+        "auto_stop": false,
+        "obs_at_stop": false,
+        "stop_safe": true
+      },
+      "los": 0,
+      "suppress": 0,
+      "soft": 0,
+      "exh": 0,
+      "first_search": null,
+      "first_block": 3,
+      "links": [
+        [
+          "base_link",
+          72
+        ],
+        [
+          "box_link",
+          28
+        ],
+        [
+          "fl_wheel_link",
+          6
+        ],
+        [
+          "rl_wheel_link",
+          5
+        ]
+      ],
+      "stop_gt": {
+        "metric_version": "mm_v1",
+        "observation_ok": false,
+        "best_instance": null,
+        "per_instance": [],
+        "n_visible_instances": 0
+      },
+      "target_confirmed": null,
+      "expl": {
+        "null": 26,
+        "0": 91,
+        "5": 1
+      }
+    },
+    "rerun": {
+      "run": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/diagnose_repdemos_20261213/mm1000_mm_diagnose_repdemos_20261213_large_toilet_059",
+      "term": "planner_stop",
+      "steps": 118,
+      "blocked": 82,
+      "moved": 6.784709187370505,
+      "mm": {
+        "metric_version": "mm_v1",
+        "mm_success": false,
+        "reason": "no_confirmed_stop",
+        "observation_success": false,
+        "correct_confirmation": null,
+        "auto_stop": false,
+        "obs_at_stop": false,
+        "stop_safe": true
+      },
+      "los": 0,
+      "suppress": 0,
+      "soft": 0,
+      "exh": 0,
+      "first_search": null,
+      "first_block": 3,
+      "links": [
+        [
+          "base_link",
+          72
+        ],
+        [
+          "box_link",
+          28
+        ],
+        [
+          "fl_wheel_link",
+          6
+        ],
+        [
+          "rl_wheel_link",
+          5
+        ]
+      ],
+      "stop_gt": {
+        "metric_version": "mm_v1",
+        "observation_ok": false,
+        "best_instance": null,
+        "per_instance": [],
+        "n_visible_instances": 0
+      },
+      "target_confirmed": null,
+      "expl": {
+        "null": 26,
+        "0": 91,
+        "5": 1
+      }
+    }
+  },
+  "demo_04_turn_blocked": {
+    "episode_id": "large_bed_076",
+    "fix30": {
+      "run": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/diagnose_fix30_pair_20261213/mm1000_mm_diagnose_fix30_pair_20261213_large_bed_076",
+      "term": "planner_stop",
+      "steps": 125,
+      "blocked": 83,
+      "moved": 7.465370171973877,
+      "mm": {
+        "metric_version": "mm_v1",
+        "mm_success": false,
+        "reason": "no_confirmed_stop",
+        "observation_success": false,
+        "correct_confirmation": null,
+        "auto_stop": false,
+        "obs_at_stop": false,
+        "stop_safe": true
+      },
+      "los": 10,
+      "suppress": 21,
+      "soft": 7,
+      "exh": 1,
+      "first_search": 45,
+      "first_block": 1,
+      "links": [
+        [
+          "base_link",
+          71
+        ],
+        [
+          "d455_link",
+          10
+        ],
+        [
+          "box_link",
+          8
+        ],
+        [
+          "fr_wheel_link",
+          5
+        ]
+      ],
+      "stop_gt": {
+        "metric_version": "mm_v1",
+        "observation_ok": false,
+        "best_instance": null,
+        "per_instance": [],
+        "n_visible_instances": 0
+      },
+      "target_confirmed": null,
+      "expl": {
+        "null": 26,
+        "0": 81,
+        "3": 17,
+        "4": 1
+      }
+    },
+    "rerun": {
+      "run": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/diagnose_repdemos_20261213/mm1000_mm_diagnose_repdemos_20261213_large_bed_076",
+      "term": "planner_stop",
+      "steps": 194,
+      "blocked": 132,
+      "moved": 9.64895692333949,
+      "mm": {
+        "metric_version": "mm_v1",
+        "mm_success": false,
+        "reason": "no_confirmed_stop",
+        "observation_success": false,
+        "correct_confirmation": null,
+        "auto_stop": false,
+        "obs_at_stop": false,
+        "stop_safe": true
+      },
+      "los": 24,
+      "suppress": 0,
+      "soft": 0,
+      "exh": 0,
+      "first_search": 170,
+      "first_block": 1,
+      "links": [
+        [
+          "base_link",
+          93
+        ],
+        [
+          "box_link",
+          49
+        ],
+        [
+          "fl_wheel_link",
+          2
+        ],
+        [
+          "d455_link",
+          2
+        ]
+      ],
+      "stop_gt": {
+        "metric_version": "mm_v1",
+        "observation_ok": false,
+        "best_instance": null,
+        "per_instance": [],
+        "n_visible_instances": 0
+      },
+      "target_confirmed": null,
+      "expl": {
+        "null": 26,
+        "0": 144,
+        "3": 24
+      }
+    }
+  },
+  "demo_05_approach": {
+    "episode_id": "large_chair_fill_087",
+    "fix30": {
+      "run": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/diagnose_fix30_pair_20261213/mm1000_mm_diagnose_fix30_pair_20261213_large_chair_fill_087",
+      "term": "target_confirmed_stop",
+      "steps": 73,
+      "blocked": 4,
+      "moved": 3.6504422626299116,
+      "mm": {
+        "metric_version": "mm_v1",
+        "mm_success": false,
+        "reason": "wrong_or_invalid_observation_at_stop",
+        "observation_success": true,
+        "correct_confirmation": false,
+        "auto_stop": true,
+        "obs_at_stop": false,
+        "stop_safe": true
+      },
+      "los": 22,
+      "suppress": 0,
+      "soft": 4,
+      "exh": 0,
+      "first_search": 26,
+      "first_block": 17,
+      "links": [
+        [
+          "rl_wheel_link",
+          3
+        ],
+        [
+          "fr_wheel_link",
+          1
+        ]
+      ],
+      "stop_gt": {
+        "metric_version": "mm_v1",
+        "observation_ok": false,
+        "best_instance": null,
+        "per_instance": [
+          {
+            "semantic_id": 260,
+            "metric_version": "mm_v1",
+            "ok": false,
+            "reason": "distance_above_threshold",
+            "visible_ratio": 0.11602864583333333,
+            "visible_ok": true,
+            "median_distance_m": 1.0869812437814612,
+            "distance_ok": false,
+            "n_mask_px": 35644,
+            "n_valid_depth_px": 35644,
+            "depth_cover": 1.0,
+            "depth_valid_ok": true,
+            "visible_ratio_min": 0.001,
+            "distance_max_m": 1.0
+          },
+          {
+            "semantic_id": 261,
+            "metric_version": "mm_v1",
+            "ok": false,
+            "reason": "distance_above_threshold",
+            "visible_ratio": 0.17184895833333333,
+            "visible_ok": true,
+            "median_distance_m": 1.0216421997164498,
+            "distance_ok": false,
+            "n_mask_px": 52792,
+            "n_valid_depth_px": 52792,
+            "depth_cover": 1.0,
+            "depth_valid_ok": true,
+            "visible_ratio_min": 0.001,
+            "distance_max_m": 1.0
+          },
+          {
+            "semantic_id": 262,
+            "metric_version": "mm_v1",
+            "ok": false,
+            "reason": "distance_above_threshold",
+            "visible_ratio": 0.019137369791666668,
+            "visible_ok": true,
+            "median_distance_m": 1.8535331940137512,
+            "distance_ok": false,
+            "n_mask_px": 5879,
+            "n_valid_depth_px": 5879,
+            "depth_cover": 1.0,
+            "depth_valid_ok": true,
+            "visible_ratio_min": 0.001,
+            "distance_max_m": 1.0
+          },
+          {
+            "semantic_id": 263,
+            "metric_version": "mm_v1",
+            "ok": false,
+            "reason": "distance_above_threshold",
+            "visible_ratio": 0.07910481770833333,
+            "visible_ok": true,
+            "median_distance_m": 1.4996466093279808,
+            "distance_ok": false,
+            "n_mask_px": 24301,
+            "n_valid_depth_px": 24301,
+            "depth_cover": 1.0,
+            "depth_valid_ok": true,
+            "visible_ratio_min": 0.001,
+            "distance_max_m": 1.0
+          },
+          {
+            "semantic_id": 264,
+            "metric_version": "mm_v1",
+            "ok": false,
+            "reason": "distance_above_threshold",
+            "visible_ratio": 0.0011686197916666668,
+            "visible_ok": true,
+            "median_distance_m": 2.1677698375608285,
+            "distance_ok": false,
+            "n_mask_px": 359,
+            "n_valid_depth_px": 359,
+            "depth_cover": 1.0,
+            "depth_valid_ok": true,
+            "visible_ratio_min": 0.001,
+            "distance_max_m": 1.0
+          },
+          {
+            "semantic_id": 265,
+            "metric_version": "mm_v1",
+            "ok": false,
+            "reason": "distance_above_threshold",
+            "visible_ratio": 0.003938802083333333,
+            "visible_ok": true,
+            "median_distance_m": 2.6235641941820744,
+            "distance_ok": false,
+            "n_mask_px": 1210,
+            "n_valid_depth_px": 1210,
+            "depth_cover": 1.0,
+            "depth_valid_ok": true,
+            "visible_ratio_min": 0.001,
+            "distance_max_m": 1.0
+          }
+        ],
+        "n_visible_instances": 6
+      },
+      "target_confirmed": {
+        "step": 71,
+        "objectmap_reliable": true,
+        "frame_reason": "ok",
+        "n_ok_in_window": 2
+      },
+      "expl": {
+        "null": 26,
+        "1": 37,
+        "0": 7,
+        "6": 3
+      }
+    },
+    "rerun": {
+      "run": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/diagnose_repdemos_20261213/mm1000_mm_diagnose_repdemos_20261213_large_chair_fill_087",
+      "term": "target_confirmed_stop",
+      "steps": 46,
+      "blocked": 1,
+      "moved": 3.0270277486057946,
+      "mm": {
+        "metric_version": "mm_v1",
+        "mm_success": true,
+        "reason": "success",
+        "observation_success": true,
+        "correct_confirmation": true,
+        "auto_stop": true,
+        "obs_at_stop": true,
+        "stop_safe": true
+      },
+      "los": 19,
+      "suppress": 0,
+      "soft": 1,
+      "exh": 0,
+      "first_search": 26,
+      "first_block": 17,
+      "links": [
+        [
+          "fr_wheel_link",
+          1
+        ]
+      ],
+      "stop_gt": {
+        "metric_version": "mm_v1",
+        "observation_ok": true,
+        "best_instance": {
+          "semantic_id": 260,
+          "metric_version": "mm_v1",
+          "ok": true,
+          "reason": "ok",
+          "visible_ratio": 0.10115234375,
+          "visible_ok": true,
+          "median_distance_m": 0.9424709611955593,
+          "distance_ok": true,
+          "n_mask_px": 31074,
+          "n_valid_depth_px": 31074,
+          "depth_cover": 1.0,
+          "depth_valid_ok": true,
+          "visible_ratio_min": 0.001,
+          "distance_max_m": 1.0
+        },
+        "per_instance": [
+          {
+            "semantic_id": 260,
+            "metric_version": "mm_v1",
+            "ok": true,
+            "reason": "ok",
+            "visible_ratio": 0.10115234375,
+            "visible_ok": true,
+            "median_distance_m": 0.9424709611955593,
+            "distance_ok": true,
+            "n_mask_px": 31074,
+            "n_valid_depth_px": 31074,
+            "depth_cover": 1.0,
+            "depth_valid_ok": true,
+            "visible_ratio_min": 0.001,
+            "distance_max_m": 1.0
+          },
+          {
+            "semantic_id": 261,
+            "metric_version": "mm_v1",
+            "ok": false,
+            "reason": "distance_above_threshold",
+            "visible_ratio": 0.10779296875,
+            "visible_ok": true,
+            "median_distance_m": 1.0159359140294346,
+            "distance_ok": false,
+            "n_mask_px": 33114,
+            "n_valid_depth_px": 33114,
+            "depth_cover": 1.0,
+            "depth_valid_ok": true,
+            "visible_ratio_min": 0.001,
+            "distance_max_m": 1.0
+          },
+          {
+            "semantic_id": 262,
+            "metric_version": "mm_v1",
+            "ok": false,
+            "reason": "distance_above_threshold",
+            "visible_ratio": 0.013151041666666667,
+            "visible_ok": true,
+            "median_distance_m": 1.8327462930738583,
+            "distance_ok": false,
+            "n_mask_px": 4040,
+            "n_valid_depth_px": 4040,
+            "depth_cover": 1.0,
+            "depth_valid_ok": true,
+            "visible_ratio_min": 0.001,
+            "distance_max_m": 1.0
+          },
+          {
+            "semantic_id": 264,
+            "metric_version": "mm_v1",
+            "ok": false,
+            "reason": "distance_above_threshold",
+            "visible_ratio": 0.00451171875,
+            "visible_ok": true,
+            "median_distance_m": 2.1110248697233267,
+            "distance_ok": false,
+            "n_mask_px": 1386,
+            "n_valid_depth_px": 1386,
+            "depth_cover": 1.0,
+            "depth_valid_ok": true,
+            "visible_ratio_min": 0.001,
+            "distance_max_m": 1.0
+          }
+        ],
+        "n_visible_instances": 4
+      },
+      "target_confirmed": {
+        "step": 44,
+        "objectmap_reliable": true,
+        "frame_reason": "ok",
+        "n_ok_in_window": 2
+      },
+      "expl": {
+        "null": 26,
+        "1": 20
+      }
+    }
+  },
+  "demo_06_execution": {
+    "episode_id": "large_chair_052",
+    "fix30": {
+      "run": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/diagnose_fix30_pair_20261213/mm1000_mm_diagnose_fix30_pair_20261213_large_chair_052",
+      "term": "planner_stop",
+      "steps": 339,
+      "blocked": 279,
+      "moved": 8.515421845695846,
+      "mm": {
+        "metric_version": "mm_v1",
+        "mm_success": false,
+        "reason": "no_confirmed_stop",
+        "observation_success": false,
+        "correct_confirmation": null,
+        "auto_stop": false,
+        "obs_at_stop": false,
+        "stop_safe": true
+      },
+      "los": 0,
+      "suppress": 0,
+      "soft": 0,
+      "exh": 0,
+      "first_search": 315,
+      "first_block": 2,
+      "links": [
+        [
+          "base_link",
+          206
+        ],
+        [
+          "d455_link",
+          45
+        ],
+        [
+          "box_link",
+          29
+        ],
+        [
+          "gripper_finger2_finger_tip_link",
+          11
+        ]
+      ],
+      "stop_gt": {
+        "metric_version": "mm_v1",
+        "observation_ok": false,
+        "best_instance": null,
+        "per_instance": [],
+        "n_visible_instances": 0
+      },
+      "target_confirmed": null,
+      "expl": {
+        "null": 26,
+        "0": 289,
+        "6": 24
+      }
+    },
+    "rerun": {
+      "run": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/diagnose_repdemos_20261213/mm1000_mm_diagnose_repdemos_20261213_large_chair_052",
+      "term": "planner_stop",
+      "steps": 240,
+      "blocked": 212,
+      "moved": 3.4157422374419233,
+      "mm": {
+        "metric_version": "mm_v1",
+        "mm_success": false,
+        "reason": "no_confirmed_stop",
+        "observation_success": false,
+        "correct_confirmation": null,
+        "auto_stop": false,
+        "obs_at_stop": false,
+        "stop_safe": true
+      },
+      "los": 0,
+      "suppress": 0,
+      "soft": 0,
+      "exh": 0,
+      "first_search": null,
+      "first_block": 2,
+      "links": [
+        [
+          "base_link",
+          201
+        ],
+        [
+          "box_link",
+          24
+        ],
+        [
+          "gripper_finger2_finger_tip_link",
+          11
+        ],
+        [
+          "gripper_finger2_finger_link",
+          3
+        ]
+      ],
+      "stop_gt": {
+        "metric_version": "mm_v1",
+        "observation_ok": false,
+        "best_instance": null,
+        "per_instance": [],
+        "n_visible_instances": 0
+      },
+      "target_confirmed": null,
+      "expl": {
+        "null": 26,
+        "0": 213,
+        "4": 1
+      }
+    }
+  },
+  "demo_07_exploration": {
+    "episode_id": "large_sofa_088",
+    "fix30": {
+      "run": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/diagnose_fix30_pair_20261213/mm1000_mm_diagnose_fix30_pair_20261213_large_sofa_088",
+      "term": "planner_stop",
+      "steps": 296,
+      "blocked": 193,
+      "moved": 12.729965198929333,
+      "mm": {
+        "metric_version": "mm_v1",
+        "mm_success": false,
+        "reason": "no_confirmed_stop",
+        "observation_success": false,
+        "correct_confirmation": null,
+        "auto_stop": false,
+        "obs_at_stop": false,
+        "stop_safe": true
+      },
+      "los": 0,
+      "suppress": 1,
+      "soft": 7,
+      "exh": 1,
+      "first_search": 205,
+      "first_block": 1,
+      "links": [
+        [
+          "cr10_Link2",
+          61
+        ],
+        [
+          "base_link",
+          51
+        ],
+        [
+          "d455_link",
+          45
+        ],
+        [
+          "cr10_Link5",
+          22
+        ]
+      ],
+      "stop_gt": {
+        "metric_version": "mm_v1",
+        "observation_ok": false,
+        "best_instance": null,
+        "per_instance": [],
+        "n_visible_instances": 0
+      },
+      "target_confirmed": null,
+      "expl": {
+        "null": 26,
+        "0": 211,
+        "6": 42,
+        "1": 16,
+        "5": 1
+      }
+    },
+    "rerun": {
+      "run": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/diagnose_repdemos_20261213/mm1000_mm_diagnose_repdemos_20261213_large_sofa_088",
+      "term": "planner_stop",
+      "steps": 311,
+      "blocked": 259,
+      "moved": 8.034452432863992,
+      "mm": {
+        "metric_version": "mm_v1",
+        "mm_success": false,
+        "reason": "no_confirmed_stop",
+        "observation_success": false,
+        "correct_confirmation": null,
+        "auto_stop": false,
+        "obs_at_stop": false,
+        "stop_safe": true
+      },
+      "los": 0,
+      "suppress": 0,
+      "soft": 0,
+      "exh": 0,
+      "first_search": 287,
+      "first_block": 1,
+      "links": [
+        [
+          "base_link",
+          123
+        ],
+        [
+          "cr10_Link2",
+          77
+        ],
+        [
+          "d455_link",
+          30
+        ],
+        [
+          "cr10_Link5",
+          23
+        ]
+      ],
+      "stop_gt": {
+        "metric_version": "mm_v1",
+        "observation_ok": false,
+        "best_instance": null,
+        "per_instance": [],
+        "n_visible_instances": 0
+      },
+      "target_confirmed": null,
+      "expl": {
+        "null": 26,
+        "0": 261,
+        "6": 24
+      }
+    }
+  },
+  "demo_08_false_positive": {
+    "episode_id": "large_bed_002",
+    "fix30": {
+      "run": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/diagnose_fix30_pair_20261213/mm1000_mm_diagnose_fix30_pair_20261213_large_bed_002",
+      "term": "target_confirmed_stop",
+      "steps": 39,
+      "blocked": 0,
+      "moved": 1.105591813191507,
+      "mm": {
+        "metric_version": "mm_v1",
+        "mm_success": false,
+        "reason": "wrong_or_invalid_observation_at_stop",
+        "observation_success": false,
+        "correct_confirmation": false,
+        "auto_stop": true,
+        "obs_at_stop": false,
+        "stop_safe": true
+      },
+      "los": 9,
+      "suppress": 0,
+      "soft": 0,
+      "exh": 0,
+      "first_search": 26,
+      "first_block": null,
+      "links": [],
+      "stop_gt": {
+        "metric_version": "mm_v1",
+        "observation_ok": false,
+        "best_instance": null,
+        "per_instance": [],
+        "n_visible_instances": 0
+      },
+      "target_confirmed": {
+        "step": 37,
+        "objectmap_reliable": true,
+        "frame_reason": "ok",
+        "n_ok_in_window": 2
+      },
+      "expl": {
+        "null": 26,
+        "1": 13
+      }
+    },
+    "rerun": {
+      "run": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/diagnose_repdemos_20261213/mm1000_mm_diagnose_repdemos_20261213_large_bed_002",
+      "term": "target_confirmed_stop",
+      "steps": 39,
+      "blocked": 0,
+      "moved": 1.105591813191507,
+      "mm": {
+        "metric_version": "mm_v1",
+        "mm_success": false,
+        "reason": "wrong_or_invalid_observation_at_stop",
+        "observation_success": false,
+        "correct_confirmation": false,
+        "auto_stop": true,
+        "obs_at_stop": false,
+        "stop_safe": true
+      },
+      "los": 9,
+      "suppress": 0,
+      "soft": 0,
+      "exh": 0,
+      "first_search": 26,
+      "first_block": null,
+      "links": [],
+      "stop_gt": {
+        "metric_version": "mm_v1",
+        "observation_ok": false,
+        "best_instance": null,
+        "per_instance": [],
+        "n_visible_instances": 0
+      },
+      "target_confirmed": {
+        "step": 37,
+        "objectmap_reliable": true,
+        "frame_reason": "ok",
+        "n_ok_in_window": 2
+      },
+      "expl": {
+        "null": 26,
+        "1": 13
+      }
+    }
+  },
+  "demo_09_observed_no_success": {
+    "episode_id": "large_chair_066",
+    "fix30": {
+      "run": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/diagnose_fix30_pair_20261213/mm1000_mm_diagnose_fix30_pair_20261213_large_chair_066",
+      "term": "planner_stop",
+      "steps": 60,
+      "blocked": 15,
+      "moved": 1.5162514111278498,
+      "mm": {
+        "metric_version": "mm_v1",
+        "mm_success": false,
+        "reason": "observed_but_no_confirmed_stop",
+        "observation_success": true,
+        "correct_confirmation": null,
+        "auto_stop": false,
+        "obs_at_stop": false,
+        "stop_safe": true
+      },
+      "los": 7,
+      "suppress": 2,
+      "soft": 0,
+      "exh": 1,
+      "first_search": 38,
+      "first_block": 9,
+      "links": [
+        [
+          "gripper_finger2_finger_tip_link",
+          12
+        ],
+        [
+          "cr10_Link3",
+          8
+        ],
+        [
+          "d455_link",
+          8
+        ],
+        [
+          "gripper_finger2_finger_link",
+          7
+        ]
+      ],
+      "stop_gt": {
+        "metric_version": "mm_v1",
+        "observation_ok": false,
+        "best_instance": null,
+        "per_instance": [
+          {
+            "semantic_id": 485,
+            "metric_version": "mm_v1",
+            "ok": false,
+            "reason": "distance_above_threshold",
+            "visible_ratio": 0.0033365885416666665,
+            "visible_ok": true,
+            "median_distance_m": 2.1175969624588182,
+            "distance_ok": false,
+            "n_mask_px": 1025,
+            "n_valid_depth_px": 1025,
+            "depth_cover": 1.0,
+            "depth_valid_ok": true,
+            "visible_ratio_min": 0.001,
+            "distance_max_m": 1.0
+          }
+        ],
+        "n_visible_instances": 1
+      },
+      "target_confirmed": null,
+      "expl": {
+        "null": 26,
+        "0": 20,
+        "1": 14
+      }
+    },
+    "rerun": {
+      "run": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/diagnose_repdemos_20261213/mm1000_mm_diagnose_repdemos_20261213_large_chair_066",
+      "term": "step_budget_exhausted",
+      "steps": 400,
+      "blocked": 349,
+      "moved": 5.527034229259015,
+      "mm": {
+        "metric_version": "mm_v1",
+        "mm_success": false,
+        "reason": "observed_but_no_confirmed_stop",
+        "observation_success": true,
+        "correct_confirmation": null,
+        "auto_stop": false,
+        "obs_at_stop": false,
+        "stop_safe": true
+      },
+      "los": 166,
+      "suppress": 0,
+      "soft": 0,
+      "exh": 0,
+      "first_search": 55,
+      "first_block": 9,
+      "links": [
+        [
+          "box_link",
+          134
+        ],
+        [
+          "d455_link",
+          132
+        ],
+        [
+          "gripper_finger1_finger_tip_link",
+          124
+        ],
+        [
+          "base_link",
+          107
+        ]
+      ],
+      "stop_gt": {
+        "metric_version": "mm_v1",
+        "observation_ok": false,
+        "best_instance": null,
+        "per_instance": [],
+        "n_visible_instances": 0
+      },
+      "target_confirmed": null,
+      "expl": {
+        "null": 26,
+        "0": 208,
+        "1": 2,
+        "3": 164
+      }
+    }
+  },
+  "demo_10_observed_no_success": {
+    "episode_id": "large_plant_fill_099",
+    "fix30": {
+      "run": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/diagnose_fix30_pair_20261213/mm1000_mm_diagnose_fix30_pair_20261213_large_plant_fill_099",
+      "term": "planner_stop",
+      "steps": 72,
+      "blocked": 3,
+      "moved": 2.7054360581638157,
+      "mm": {
+        "metric_version": "mm_v1",
+        "mm_success": false,
+        "reason": "observed_but_no_confirmed_stop",
+        "observation_success": true,
+        "correct_confirmation": null,
+        "auto_stop": false,
+        "obs_at_stop": false,
+        "stop_safe": true
+      },
+      "los": 13,
+      "suppress": 6,
+      "soft": 3,
+      "exh": 1,
+      "first_search": 26,
+      "first_block": 54,
+      "links": [
+        [
+          "gripper_finger1_finger_tip_link",
+          3
+        ],
+        [
+          "gripper_finger2_finger_tip_link",
+          3
+        ],
+        [
+          "gripper_finger1_finger_link",
+          1
+        ],
+        [
+          "gripper_finger1_inner_knuckle_link",
+          1
+        ]
+      ],
+      "stop_gt": {
+        "metric_version": "mm_v1",
+        "observation_ok": false,
+        "best_instance": null,
+        "per_instance": [
+          {
+            "semantic_id": 241,
+            "metric_version": "mm_v1",
+            "ok": false,
+            "reason": "distance_above_threshold",
+            "visible_ratio": 0.0016145833333333333,
+            "visible_ok": true,
+            "median_distance_m": 5.0397253806436275,
+            "distance_ok": false,
+            "n_mask_px": 496,
+            "n_valid_depth_px": 496,
+            "depth_cover": 1.0,
+            "depth_valid_ok": true,
+            "visible_ratio_min": 0.001,
+            "distance_max_m": 1.0
+          },
+          {
+            "semantic_id": 253,
+            "metric_version": "mm_v1",
+            "ok": false,
+            "reason": "distance_above_threshold",
+            "visible_ratio": 0.0025846354166666665,
+            "visible_ok": true,
+            "median_distance_m": 3.5697575071116447,
+            "distance_ok": false,
+            "n_mask_px": 794,
+            "n_valid_depth_px": 794,
+            "depth_cover": 1.0,
+            "depth_valid_ok": true,
+            "visible_ratio_min": 0.001,
+            "distance_max_m": 1.0
+          },
+          {
+            "semantic_id": 267,
+            "metric_version": "mm_v1",
+            "ok": false,
+            "reason": "visible_ratio_below_threshold",
+            "visible_ratio": 0.0007942708333333334,
+            "visible_ok": false,
+            "median_distance_m": 5.96731733197916,
+            "distance_ok": false,
+            "n_mask_px": 244,
+            "n_valid_depth_px": 131,
+            "depth_cover": 0.5368852459016393,
+            "depth_valid_ok": true,
+            "visible_ratio_min": 0.001,
+            "distance_max_m": 1.0
+          }
+        ],
+        "n_visible_instances": 3
+      },
+      "target_confirmed": null,
+      "expl": {
+        "null": 26,
+        "1": 30,
+        "0": 15,
+        "4": 1
+      }
+    },
+    "rerun": {
+      "run": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/diagnose_repdemos_20261213/mm1000_mm_diagnose_repdemos_20261213_large_plant_fill_099",
+      "term": "planner_stop",
+      "steps": 135,
+      "blocked": 60,
+      "moved": 8.80087553132869,
+      "mm": {
+        "metric_version": "mm_v1",
+        "mm_success": false,
+        "reason": "observed_but_no_confirmed_stop",
+        "observation_success": true,
+        "correct_confirmation": null,
+        "auto_stop": false,
+        "obs_at_stop": false,
+        "stop_safe": true
+      },
+      "los": 76,
+      "suppress": 0,
+      "soft": 0,
+      "exh": 0,
+      "first_search": 26,
+      "first_block": 47,
+      "links": [
+        [
+          "base_link",
+          46
+        ],
+        [
+          "box_link",
+          23
+        ],
+        [
+          "fr_wheel_link",
+          2
+        ],
+        [
+          "gripper_finger1_finger_link",
+          2
+        ]
+      ],
+      "stop_gt": {
+        "metric_version": "mm_v1",
+        "observation_ok": false,
+        "best_instance": null,
+        "per_instance": [
+          {
+            "semantic_id": 241,
+            "metric_version": "mm_v1",
+            "ok": false,
+            "reason": "distance_above_threshold",
+            "visible_ratio": 0.011695963541666667,
+            "visible_ok": true,
+            "median_distance_m": 1.5857462117531251,
+            "distance_ok": false,
+            "n_mask_px": 3593,
+            "n_valid_depth_px": 3593,
+            "depth_cover": 1.0,
+            "depth_valid_ok": true,
+            "visible_ratio_min": 0.001,
+            "distance_max_m": 1.0
+          }
+        ],
+        "n_visible_instances": 1
+      },
+      "target_confirmed": null,
+      "expl": {
+        "null": 26,
+        "1": 109
+      }
+    }
+  }
+}

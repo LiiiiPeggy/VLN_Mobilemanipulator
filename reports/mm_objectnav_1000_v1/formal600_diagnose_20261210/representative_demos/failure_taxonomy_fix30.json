@@ -1,0 +1,58 @@
+{
+  "n": 30,
+  "counts": {
+    "chassis_collision_dominant": 8,
+    "false_or_invalid_stop": 2,
+    "observed_but_no_confirmed_stop": 3,
+    "success": 2,
+    "approach_then_suppress_or_abandon": 7,
+    "search_approach_fail_no_confirm": 4,
+    "exploration_or_no_detection": 4
+  },
+  "members": {
+    "chassis_collision_dominant": [
+      "large_chair_027",
+      "large_chair_052",
+      "large_sofa_045",
+      "large_sofa_088",
+      "large_sofa_033",
+      "large_sofa_fill_091",
+      "large_toilet_059",
+      "large_tv_monitor_035"
+    ],
+    "false_or_invalid_stop": [
+      "large_chair_fill_087",
+      "large_bed_002"
+    ],
+    "observed_but_no_confirmed_stop": [
+      "large_chair_066",
+      "large_plant_fill_099",
+      "large_plant_025"
+    ],
+    "success": [
+      "large_chair_076",
+      "large_sofa_fill_089"
+    ],
+    "approach_then_suppress_or_abandon": [
+      "large_bed_076",
+      "large_bed_fill_096",
+      "large_bed_068",
+      "large_plant_090",
+      "large_tv_monitor_093",
+      "large_tv_monitor_059",
+      "large_tv_monitor_092"
+    ],
+    "search_approach_fail_no_confirm": [
+      "large_bed_003",
+      "large_plant_003",
+      "large_plant_094",
+      "large_tv_monitor_026"
+    ],
+    "exploration_or_no_detection": [
+      "large_toilet_032",
+      "large_toilet_016",
+      "large_toilet_044",
+      "large_toilet_fill_099"
+    ]
+  }
+}

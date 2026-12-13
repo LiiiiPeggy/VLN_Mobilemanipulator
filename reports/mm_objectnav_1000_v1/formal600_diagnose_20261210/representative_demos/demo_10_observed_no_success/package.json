@@ -1,0 +1,85 @@
+{
+  "demo_slot": "demo_10_observed_no_success",
+  "episode_id": "large_plant_fill_099",
+  "run_dir": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/diagnose_repdemos_20261213/mm1000_mm_diagnose_repdemos_20261213_large_plant_fill_099",
+  "video": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_10_observed_no_success/demo.mp4",
+  "termination": "planner_stop",
+  "n_steps": 135,
+  "mm_eval": {
+    "mm_success": false,
+    "observation_success": true,
+    "reason": "observed_but_no_confirmed_stop",
+    "auto_stop": false,
+    "obs_at_stop": false,
+    "correct_confirmation": null
+  },
+  "keyframes": [
+    {
+      "step": 0,
+      "path": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_10_observed_no_success/keyframes/step_0000_frame_0000.png"
+    },
+    {
+      "step": 26,
+      "path": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_10_observed_no_success/keyframes/step_0026_frame_0026.png"
+    },
+    {
+      "step": 67,
+      "path": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_10_observed_no_success/keyframes/step_0067_frame_0067.png"
+    },
+    {
+      "step": 47,
+      "path": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_10_observed_no_success/keyframes/step_0047_frame_0047.png"
+    },
+    {
+      "step": 134,
+      "path": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_10_observed_no_success/keyframes/step_0134_frame_0134.png"
+    }
+  ],
+  "fix30_compare": {
+    "demo_slot": "demo_10_observed_no_success",
+    "episode_id": "large_plant_fill_099",
+    "title": "\u89c2\u6d4b\u540e\u6291\u5236/\u672a\u786e\u8ba4",
+    "failure_tag": "observed_no_confirm_after_suppress",
+    "fix30_row": {
+      "id": "large_plant_fill_099",
+      "category": "plant",
+      "old_corr_mm": true,
+      "new_mm": false,
+      "old_corr_obs": true,
+      "new_obs": true,
+      "old_orig_mm": false,
+      "old_elapsed": 228.37831258773804,
+      "new_elapsed": 60.88674783706665,
+      "old_steps": 163,
+      "new_steps": 72,
+      "old_blocked": 14,
+      "new_blocked": 3,
+      "old_moved": 13.286451502080817,
+      "new_moved": 2.7054360581638157,
+      "old_already": 0,
+      "new_already": 0,
+      "new_freeze": 0,
+      "new_term": "planner_stop",
+      "online_confirmed": null,
+      "los": 13,
+      "suppress": 6,
+      "soft_reach": 3,
+      "om_true_steps": 69,
+      "wrong_stop": false,
+      "stop_ok": false
+    },
+    "source_run_fix30": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/diagnose_fix30_pair_20261213/mm1000_mm_diagnose_fix30_pair_20261213_large_plant_fill_099",
+    "repdemo_run": null,
+    "video": null,
+    "keyframes": [
+      "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_10_observed_no_success/keyframes_from_fix30_stop/stop_compose.png",
+      "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_10_observed_no_success/keyframes_from_fix30_stop/stop_third.png",
+      "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_10_observed_no_success/keyframes_from_fix30_stop/stop_rgb_vis.png",
+      "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_10_observed_no_success/keyframes_from_fix30_stop/stop_map.png",
+      "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_10_observed_no_success/keyframes_from_fix30_stop/stop_rgb.png",
+      "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_10_observed_no_success/keyframes_from_fix30_stop/stop_gt_score.json",
+      "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_10_observed_no_success/keyframes_from_fix30_stop/stop_meta.json"
+    ]
+  },
+  "rerun_diverged": false
+}

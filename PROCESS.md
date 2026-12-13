@@ -5,6 +5,22 @@
 
 ---
 
+## 2026-12-13 representative demos freeze
+
+**模块**：Demo 可视化；失败瓶颈归纳（无导航改码）  
+
+**问题**：fix30 提速但 MM 未升，需看清卡点。  
+
+**操作**：从 fix30 选 10 案；`SAVE_DEMO_FRAMES=1` 重跑；整理第三人称 Demo+关键帧；对照 fix30 STOP 证据。  
+
+**实测**：sofa 成功稳定；chair_076/chair_fill_087 重跑分歧已记录；主瓶颈为碰撞接近与确认/误检。  
+
+**结论**：冻结 `76d3fd8` Demo 集；不建议新开 600；不扩展臂主动朝向。  
+
+**相关**：`reports/mm_objectnav_1000_v1/formal600_diagnose_20261210/REPORT_REPRESENTATIVE_DEMOS.md`
+
+---
+
 ## 2026-12-13 LOS verify + approach blacklist + fix30
 
 **模块**：`searchObjectPath` LOS；`exploration_fsm` ReachConfirmLook；`reverse_planning`；fix30 配对  

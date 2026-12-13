@@ -1,0 +1,85 @@
+{
+  "demo_slot": "demo_01_success",
+  "episode_id": "large_chair_076",
+  "run_dir": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/diagnose_repdemos_20261213/mm1000_mm_diagnose_repdemos_20261213_large_chair_076",
+  "video": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_01_success/demo.mp4",
+  "termination": "planner_stop",
+  "n_steps": 172,
+  "mm_eval": {
+    "mm_success": false,
+    "observation_success": true,
+    "reason": "observed_but_no_confirmed_stop",
+    "auto_stop": false,
+    "obs_at_stop": false,
+    "correct_confirmation": null
+  },
+  "keyframes": [
+    {
+      "step": 0,
+      "path": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_01_success/keyframes/step_0000_frame_0000.png"
+    },
+    {
+      "step": 35,
+      "path": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_01_success/keyframes/step_0035_frame_0035.png"
+    },
+    {
+      "step": 86,
+      "path": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_01_success/keyframes/step_0086_frame_0086.png"
+    },
+    {
+      "step": 6,
+      "path": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_01_success/keyframes/step_0006_frame_0006.png"
+    },
+    {
+      "step": 171,
+      "path": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_01_success/keyframes/step_0171_frame_0171.png"
+    }
+  ],
+  "fix30_compare": {
+    "demo_slot": "demo_01_success",
+    "episode_id": "large_chair_076",
+    "title": "\u6b63\u5e38\u6210\u529f",
+    "failure_tag": "success",
+    "fix30_row": {
+      "id": "large_chair_076",
+      "category": "chair",
+      "old_corr_mm": true,
+      "new_mm": true,
+      "old_corr_obs": true,
+      "new_obs": true,
+      "old_orig_mm": true,
+      "old_elapsed": 150.48897075653076,
+      "new_elapsed": 144.31210255622864,
+      "old_steps": 60,
+      "new_steps": 60,
+      "old_blocked": 26,
+      "new_blocked": 26,
+      "old_moved": 3.4268501014589208,
+      "new_moved": 3.4268501014589208,
+      "old_already": 0,
+      "new_already": 0,
+      "new_freeze": 0,
+      "new_term": "target_confirmed_stop",
+      "online_confirmed": null,
+      "los": 3,
+      "suppress": 0,
+      "soft_reach": 0,
+      "om_true_steps": 30,
+      "wrong_stop": false,
+      "stop_ok": true
+    },
+    "source_run_fix30": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/diagnose_fix30_pair_20261213/mm1000_mm_diagnose_fix30_pair_20261213_large_chair_076",
+    "repdemo_run": null,
+    "video": null,
+    "keyframes": [
+      "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_01_success/keyframes_from_fix30_stop/stop_compose.png",
+      "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_01_success/keyframes_from_fix30_stop/stop_third.png",
+      "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_01_success/keyframes_from_fix30_stop/stop_rgb_vis.png",
+      "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_01_success/keyframes_from_fix30_stop/stop_map.png",
+      "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_01_success/keyframes_from_fix30_stop/stop_rgb.png",
+      "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_01_success/keyframes_from_fix30_stop/stop_gt_score.json",
+      "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_01_success/keyframes_from_fix30_stop/stop_meta.json"
+    ]
+  },
+  "rerun_diverged": true
+}

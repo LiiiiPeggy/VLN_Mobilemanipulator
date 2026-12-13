@@ -1,0 +1,19 @@
+{
+  "termination": "planner_stop",
+  "n_steps": 60,
+  "n_blocked_exec": 15,
+  "sum_moved_m": 1.5162514111278498,
+  "mm_eval": {
+    "mm_success": false,
+    "observation_success": true,
+    "reason": "observed_but_no_confirmed_stop",
+    "auto_stop": false,
+    "obs_at_stop": false,
+    "correct_confirmation": null
+  },
+  "los_hits": 7,
+  "suppress_hits": 2,
+  "soft_reach_hits": 0,
+  "confirm_exhausted": 1,
+  "no_frontier_like": 0
+}

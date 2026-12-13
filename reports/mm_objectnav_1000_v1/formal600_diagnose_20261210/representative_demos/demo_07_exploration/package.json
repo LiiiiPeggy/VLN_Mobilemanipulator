@@ -1,0 +1,85 @@
+{
+  "demo_slot": "demo_07_exploration",
+  "episode_id": "large_sofa_088",
+  "run_dir": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/diagnose_repdemos_20261213/mm1000_mm_diagnose_repdemos_20261213_large_sofa_088",
+  "video": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_07_exploration/demo.mp4",
+  "termination": "planner_stop",
+  "n_steps": 311,
+  "mm_eval": {
+    "mm_success": false,
+    "observation_success": false,
+    "reason": "no_confirmed_stop",
+    "auto_stop": false,
+    "obs_at_stop": false,
+    "correct_confirmation": null
+  },
+  "keyframes": [
+    {
+      "step": 0,
+      "path": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_07_exploration/keyframes/step_0000_frame_0000.png"
+    },
+    {
+      "step": 287,
+      "path": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_07_exploration/keyframes/step_0287_frame_0287.png"
+    },
+    {
+      "step": 155,
+      "path": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_07_exploration/keyframes/step_0155_frame_0155.png"
+    },
+    {
+      "step": 1,
+      "path": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_07_exploration/keyframes/step_0001_frame_0001.png"
+    },
+    {
+      "step": 310,
+      "path": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_07_exploration/keyframes/step_0310_frame_0310.png"
+    }
+  ],
+  "fix30_compare": {
+    "demo_slot": "demo_07_exploration",
+    "episode_id": "large_sofa_088",
+    "title": "\u63a2\u7d22\u4e2d\u78b0\u649e\u963b\u585e",
+    "failure_tag": "exploration_blocked",
+    "fix30_row": {
+      "id": "large_sofa_088",
+      "category": "sofa",
+      "old_corr_mm": false,
+      "new_mm": false,
+      "old_corr_obs": false,
+      "new_obs": false,
+      "old_orig_mm": false,
+      "old_elapsed": 1507.963372707367,
+      "new_elapsed": 967.5415189266205,
+      "old_steps": 400,
+      "new_steps": 296,
+      "old_blocked": 299,
+      "new_blocked": 193,
+      "old_moved": 12.499462966047835,
+      "new_moved": 12.729965198929333,
+      "old_already": 0,
+      "new_already": 1,
+      "new_freeze": 0,
+      "new_term": "planner_stop",
+      "online_confirmed": null,
+      "los": 0,
+      "suppress": 1,
+      "soft_reach": 7,
+      "om_true_steps": 0,
+      "wrong_stop": false,
+      "stop_ok": false
+    },
+    "source_run_fix30": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/diagnose_fix30_pair_20261213/mm1000_mm_diagnose_fix30_pair_20261213_large_sofa_088",
+    "repdemo_run": null,
+    "video": null,
+    "keyframes": [
+      "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_07_exploration/keyframes_from_fix30_stop/stop_compose.png",
+      "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_07_exploration/keyframes_from_fix30_stop/stop_third.png",
+      "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_07_exploration/keyframes_from_fix30_stop/stop_rgb_vis.png",
+      "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_07_exploration/keyframes_from_fix30_stop/stop_map.png",
+      "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_07_exploration/keyframes_from_fix30_stop/stop_rgb.png",
+      "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_07_exploration/keyframes_from_fix30_stop/stop_gt_score.json",
+      "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_07_exploration/keyframes_from_fix30_stop/stop_meta.json"
+    ]
+  },
+  "rerun_diverged": false
+}
