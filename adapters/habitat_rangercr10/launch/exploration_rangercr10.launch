@@ -12,7 +12,7 @@
   <arg name="sensor_pose_topic" value="/habitat/sensor_pose"/>
   <arg name="depth_topic" value="/habitat/camera_depth"/>
   <arg name="ranger_overlay"
-       default="/workspace/VLN_Mobilemanipulator/adapters/habitat_rangercr10/config/apexnav_rangercr10_overlay.yaml"/>
+       default="/workspace/VLN_Mobilemanipulator/adapters/habitat_rangercr10/config/apexnav_rangercr10_overlay_inf020_soft030.yaml"/>
   <!-- ################################
     Native C++ plan + map pipeline diagnostics (observe-only).
   ################################ -->
@@ -34,7 +34,7 @@
   <arg name="obstacle_denoise" default="none"/>
   <!-- ################################
     Planning inflation knob (independent of Habitat radius when locked).
-    Default = inf020_soft030; historical soft010/legacy018 via run script override.
+    Formal = inf020_soft030 only (historical overlays retired).
   ################################ -->
   <arg name="obstacles_inflation" default="0.20"/>
   <arg name="lock_obstacles_inflation" default="true"/>

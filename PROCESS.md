@@ -5,6 +5,20 @@
 
 ---
 
+## 2026-12-16 架构清理收口（A/B·gimbal recovery·overlay·旧队列）
+
+**模块**：reverse_planning / blocked recovery / inflation overlay / host queue  
+
+**问题**：Scheme A/B 与 gimbal recovery、多档 overlay 仍可误用；`budget_ab150` 队列空等 formalgimbal 28 天。  
+
+**操作**：SIGTERM 停队列并删临时日志；删除 `scheme_b_*` 与 gimbal_look_down recovery；overlay 仅留 soft030；gitignore 覆盖 runner 临时态。  
+
+**结论**：正式 C + soft030 + PPO LOOK 行为不变；架构清理阶段结束。  
+
+**相关**：`reports/architecture_cleanup_phase2_20261216.md`  
+
+---
+
 ## 2026-12-16 架构收敛执行（删退役入口 + 分支 develop）
 
 **模块**：Git / 正式入口 / 诊断脚本  

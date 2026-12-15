@@ -6,7 +6,7 @@ mkdir -p "$OUT"
 APEX=/workspace/ApexNav
 SRC="source /opt/ros/noetic/setup.bash; source $APEX/devel/setup.bash; export ROS_MASTER_URI=http://127.0.0.1:${ROS_PORT}; export ROS_IP=127.0.0.1; export ROS_HOSTNAME=127.0.0.1; cd $APEX"
 LAUNCH=/workspace/VLN_Mobilemanipulator/adapters/habitat_rangercr10/launch/exploration_rangercr10.launch
-OVERLAY=/workspace/VLN_Mobilemanipulator/adapters/habitat_rangercr10/config/apexnav_rangercr10_overlay_legacy018.yaml
+OVERLAY=/workspace/VLN_Mobilemanipulator/adapters/habitat_rangercr10/config/apexnav_rangercr10_overlay_inf020_soft030.yaml
 
 docker exec -u root vln-rangercr10 bash -lc "pkill -9 -f 'roscore -p ${ROS_PORT}' 2>/dev/null; pkill -9 -f exploration_node 2>/dev/null; pkill -9 -f tsp_node 2>/dev/null; sleep 2; true" || true
 docker exec -d vln-rangercr10 bash -lc "$SRC; roscore -p ${ROS_PORT} >$OUT/roscore.log 2>&1"

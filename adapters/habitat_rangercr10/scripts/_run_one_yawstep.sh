@@ -4,7 +4,7 @@ set -euo pipefail
 OUT_ROOT="$1"
 STEP="$2"
 ROS_PORT="${ROS_PORT:-11312}"
-PROFILE="${INFLATION_PROFILE:-legacy018}"
+PROFILE="${INFLATION_PROFILE:-inf020_soft030}"
 set +u
 export ROS_DISTRO=noetic
 source /opt/ros/noetic/setup.bash

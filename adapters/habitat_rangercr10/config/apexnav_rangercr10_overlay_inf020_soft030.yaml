@@ -3,7 +3,7 @@
 # Habitat agent radius stays 0.18 (sim / execution collision unchanged).
 # lock_obstacles_inflation keeps planning inflation independent of radius.
 # Soft: length × [1 + w × max(0, 1 − d/R)²], d from inflate-only known-obstacle ESDF.
-# Historical soft010: apexnav_rangercr10_overlay_inf020_soft010.yaml
+# Formal unique inflation overlay (historical soft010/legacy018 retired).
 # ################################
 habitat:
   simulator:

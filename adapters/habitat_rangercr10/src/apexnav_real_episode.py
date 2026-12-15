@@ -1707,7 +1707,10 @@ class ApexNavRangerBridge:
                         f"under --ppo_chassis_dir (got {chassis_dir!r}, "
                         f"loaded={sorted(loaded_c.keys())}); MOVE/TURN fall back to kinematic.\n"
                     )
-                if self._rev_state.mode in (revplan.MODE_B, revplan.MODE_C) and (
+                # ################################
+                # Formal scheme C requires move_backward.json for Hybrid reverse.
+                # ################################
+                if self._rev_state.mode == revplan.MODE_C and (
                     "move_backward" not in loaded_c
                 ):
                     (self.out / "ppo_chassis_REVERSE_MISSING.txt").write_text(
@@ -2104,7 +2107,7 @@ class ApexNavRangerBridge:
                             self._force_confirmed_stop = True
 
                 # ################################
-                # Scheme B/C overrides (explore only). Mode A never enters.
+                # Scheme C overrides (explore only). Historical A/B removed.
                 # Reverse / hybrid actions count against the same explore budget.
                 # ################################
                 phase_pre = (
@@ -2116,7 +2119,7 @@ class ApexNavRangerBridge:
                     not self._online_confirmed
                     and int(planner_requested_action) != ACTION.STOP
                     and phase_pre == "explore_planner"
-                    and self._rev_state.mode in (revplan.MODE_B, revplan.MODE_C)
+                    and self._rev_state.mode == revplan.MODE_C
                 ):
                     occ = None
                     if self.map_listener is not None:
@@ -2124,40 +2127,27 @@ class ApexNavRangerBridge:
                             self.map_listener,
                             robot_scale=float(self.env.robot_scale),
                         )
-                    if self._rev_state.mode == revplan.MODE_B:
-                        rev_decision = revplan.scheme_b_decide(
-                            state=self._rev_state,
-                            x=float(self.env.base_xyz[0]),
-                            z=float(self.env.base_xyz[2]),
-                            yaw=float(self.env.base_yaw),
-                            requested_action=planner_requested_action,
-                            path_geom=path_geom or {"path_behind": False},
-                            segments=self._ppo_chassis_segments,
-                            occ=occ,
-                            blocked_turn_streak=self._blocked_turn_streak,
-                        )
-                    else:
-                        # ################################
-                        # VLN adapt: expose arm_q to Hybrid freeze re-eval gate.
-                        # ################################
-                        _pg = dict(path_geom or {"path_behind": False})
-                        try:
-                            _pg["arm_q"] = self.env.arm_q.tolist()
-                        except Exception:
-                            pass
-                        # ################################
-                        rev_decision = revplan.scheme_c_decide(
-                            state=self._rev_state,
-                            x=float(self.env.base_xyz[0]),
-                            z=float(self.env.base_xyz[2]),
-                            yaw=float(self.env.base_yaw),
-                            requested_action=planner_requested_action,
-                            path_geom=_pg,
-                            segments=self._ppo_chassis_segments,
-                            occ=occ,
-                            blocked_turn_streak=self._blocked_turn_streak,
-                            nav_goal=getattr(self, "_nav_goal", None),
-                        )
+                    # ################################
+                    # VLN adapt: expose arm_q to Hybrid freeze re-eval gate.
+                    # ################################
+                    _pg = dict(path_geom or {"path_behind": False})
+                    try:
+                        _pg["arm_q"] = self.env.arm_q.tolist()
+                    except Exception:
+                        pass
+                    # ################################
+                    rev_decision = revplan.scheme_c_decide(
+                        state=self._rev_state,
+                        x=float(self.env.base_xyz[0]),
+                        z=float(self.env.base_xyz[2]),
+                        yaw=float(self.env.base_yaw),
+                        requested_action=planner_requested_action,
+                        path_geom=_pg,
+                        segments=self._ppo_chassis_segments,
+                        occ=occ,
+                        blocked_turn_streak=self._blocked_turn_streak,
+                        nav_goal=getattr(self, "_nav_goal", None),
+                    )
                     self._last_rev_decision = rev_decision
                     if (
                         rev_decision
@@ -2193,14 +2183,10 @@ class ApexNavRangerBridge:
                         rev_decision["confirm_settle_look"] = True
                         self._last_rev_decision = rev_decision
                 # ################################
-                # VLN adapt: bounded failure feedback — if planner re-requests the
-                # same fully-blocked base action ≥3 times, spend this step on a
-                # recovery that can change observation / chassis pose.
-                # legacy: gimbal LOOK / opposite turn (pre-B-V2).
-                # v2: turn blocks escalate opposite_turn → forced MOVE_FORWARD;
-                #     MOVE_FORWARD blocks still use gimbal look / forced turn.
-                # Counts against max_steps / max_explore like any other action.
-                # Skipped when B/C already overrode to reverse/hybrid action.
+                # Bounded failure feedback: ≥3 identical full-blocked base actions
+                # → chassis/obs recovery (opposite turn / forced forward|turn).
+                # Gimbal LOOK recovery retired 2026-12-16 (formal uses PPO LOOK).
+                # Skipped when scheme C already overrode to reverse/hybrid.
                 # ################################
                 recovery_meta: Optional[Dict[str, Any]] = None
                 BASE_ACTS = {ACTION.MOVE_FORWARD, ACTION.TURN_LEFT, ACTION.TURN_RIGHT}
@@ -2212,17 +2198,13 @@ class ApexNavRangerBridge:
                     and rev_decision.get("accepted")
                     and rev_decision.get("override_action") is not None
                 ):
-                    pass  # B/C already chose action
+                    pass  # scheme C already chose action
                 elif (
                     action in BASE_ACTS
                     and self._last_blocked_action == action
                     and self._consec_blocked_same >= 3
                 ):
                     requested = int(action)
-                    gimbal = (
-                        getattr(self.env, "camera_mode", "")
-                        == CAMERA_MODE_FIXED_BASE_GIMBAL
-                    )
                     if recovery_mode == "v2":
                         if requested in (ACTION.TURN_LEFT, ACTION.TURN_RIGHT):
                             if self._turn_recovery_stage == 0:
@@ -2237,19 +2219,12 @@ class ApexNavRangerBridge:
                                 action = ACTION.MOVE_FORWARD
                                 recovery_kind = "forced_forward_after_turn_block"
                                 self._turn_recovery_stage = 0
-                        elif gimbal:
-                            action = ACTION.TURN_DOWN
-                            recovery_kind = "gimbal_look_down"
-                            self._turn_recovery_stage = 0
                         else:
                             action = ACTION.TURN_LEFT
                             recovery_kind = "forced_turn_left"
                             self._turn_recovery_stage = 0
                     else:
-                        if gimbal:
-                            action = ACTION.TURN_DOWN
-                            recovery_kind = "gimbal_look_down"
-                        elif requested == ACTION.TURN_LEFT:
+                        if requested == ACTION.TURN_LEFT:
                             action = ACTION.TURN_RIGHT
                             recovery_kind = "opposite_turn"
                         elif requested == ACTION.TURN_RIGHT:
@@ -3070,8 +3045,8 @@ class ApexNavRangerBridge:
             # Default planning: inf020_soft030; soft010/legacy018 only if explicitly overridden.
             # ################################
             "planner_inflation_note": (
-                "Default INFLATION_PROFILE=inf020_soft030 (hard 0.20 + soft R=0.30/w=2.0 + lock); "
-                "inf020_soft010/legacy018 are historical reproduce only. Planner success ≠ scaled footprint safety."
+                "INFLATION_PROFILE=inf020_soft030 only (hard 0.20 + soft R=0.30/w=2.0 + lock). "
+                "Planner success ≠ scaled footprint safety."
             ),
             "online_grid_map": {
                 "has_data": map_ok,
@@ -3360,13 +3335,13 @@ def main(argv=None) -> int:
         help="Chassis blocked recovery policy after ≥3 identical full rejects.",
     )
     # ################################
-    # Default C = PPO Hybrid A* reverse lattice. Historical A|B for reproduce.
+    # Formal only: C = PPO Hybrid A* reverse lattice.
     # ################################
     p.add_argument(
         "--reverse_planning_mode",
         default=revplan.MODE_C,
         choices=list(revplan.MODES),
-        help="A=baseline 2D A*; B=path-guided reverse; C=PPO Hybrid A* lattice (default).",
+        help="C=PPO Hybrid A* lattice (only supported reverse mode).",
     )
     p.add_argument("--success_distance", type=float, default=1.0)
     p.add_argument("--handshake_timeout_s", type=float, default=120.0)

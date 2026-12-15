@@ -44,41 +44,16 @@ sleep 2
 # Does not modify baselines/ApexNav launch files.
 # ################################
 LAUNCH_FILE="/workspace/VLN_Mobilemanipulator/adapters/habitat_rangercr10/launch/exploration_rangercr10.launch"
-# INFLATION_PROFILE:
-#   legacy018 (P0): 0.18 m hard; soft off.
-#   halfwidth (P1): footprint half_w @ scale; lock; soft off.
-#   halfwidth_softcost (P2旧): half_w + soft R=0.40/w=2.0.
 # ################################
-#   inf020_soft030 (默认): hard 0.20 m + soft R=0.30 m / w=2.0; lock=true.
-#   inf020_soft010: historical soft R=0.10.
+# Formal inflation only: inf020_soft030 (hard 0.20 + soft R=0.30/w=2.0 + lock).
+# Historical overlays retired 2026-12-16 (recover via Git if needed).
 # ################################
-#   mid030 / ranger_safe / legacy018: historical sensitivity profiles.
 PROFILE="${INFLATION_PROFILE:-inf020_soft030}"
-case "$PROFILE" in
-  ranger_safe)
-    OVERLAY="/workspace/VLN_Mobilemanipulator/adapters/habitat_rangercr10/config/apexnav_rangercr10_overlay.yaml"
-    ;;
-  mid030)
-    OVERLAY="/workspace/VLN_Mobilemanipulator/adapters/habitat_rangercr10/config/apexnav_rangercr10_overlay_mid030.yaml"
-    ;;
-  halfwidth)
-    OVERLAY="/workspace/VLN_Mobilemanipulator/adapters/habitat_rangercr10/config/apexnav_rangercr10_overlay_halfwidth.yaml"
-    ;;
-  halfwidth_softcost)
-    OVERLAY="/workspace/VLN_Mobilemanipulator/adapters/habitat_rangercr10/config/apexnav_rangercr10_overlay_halfwidth_softcost.yaml"
-    ;;
-  # ################################
-  inf020_soft030)
-    OVERLAY="/workspace/VLN_Mobilemanipulator/adapters/habitat_rangercr10/config/apexnav_rangercr10_overlay_inf020_soft030.yaml"
-    ;;
-  inf020_soft010)
-    OVERLAY="/workspace/VLN_Mobilemanipulator/adapters/habitat_rangercr10/config/apexnav_rangercr10_overlay_inf020_soft010.yaml"
-    ;;
-  # ################################
-  *)
-    OVERLAY="/workspace/VLN_Mobilemanipulator/adapters/habitat_rangercr10/config/apexnav_rangercr10_overlay_legacy018.yaml"
-    ;;
-esac
+if [[ "$PROFILE" != "inf020_soft030" ]]; then
+  echo "ERROR: INFLATION_PROFILE=$PROFILE unsupported; formal requires inf020_soft030" >&2
+  exit 2
+fi
+OVERLAY="/workspace/VLN_Mobilemanipulator/adapters/habitat_rangercr10/config/apexnav_rangercr10_overlay_inf020_soft030.yaml"
 # ################################
 # Optional native C++ plan / map pipeline diagnostics (observe-only).
 # ################################
@@ -109,55 +84,12 @@ print(fp["chassis_half_length_m"], fp["chassis_half_width_m"])
 PY
 )
 # ################################
-# Planning inflation / soft-cost launch args (node-private; lock decouples Habitat radius).
+# Formal inflation / soft-cost launch args (inf020_soft030 only).
 # ################################
-case "$PROFILE" in
-  halfwidth)
-    OBSTACLES_INFLATION="${OBSTACLES_INFLATION:-$STARTUP_PRIOR_HALF_W}"
-    LOCK_OBSTACLES_INFLATION="${LOCK_OBSTACLES_INFLATION:-true}"
-    SOFT_COST_RANGE_M="${SOFT_COST_RANGE_M:-0.0}"
-    SOFT_COST_WEIGHT="${SOFT_COST_WEIGHT:-0.0}"
-    ;;
-  halfwidth_softcost)
-    OBSTACLES_INFLATION="${OBSTACLES_INFLATION:-$STARTUP_PRIOR_HALF_W}"
-    LOCK_OBSTACLES_INFLATION="${LOCK_OBSTACLES_INFLATION:-true}"
-    SOFT_COST_RANGE_M="${SOFT_COST_RANGE_M:-0.40}"
-    SOFT_COST_WEIGHT="${SOFT_COST_WEIGHT:-2.0}"
-    ;;
-  # ################################
-  # Default: 0.20 m hard inflate + soft band 0.30 m (w=2.0).
-  # ################################
-  inf020_soft030)
-    OBSTACLES_INFLATION="${OBSTACLES_INFLATION:-0.20}"
-    LOCK_OBSTACLES_INFLATION="${LOCK_OBSTACLES_INFLATION:-true}"
-    SOFT_COST_RANGE_M="${SOFT_COST_RANGE_M:-0.30}"
-    SOFT_COST_WEIGHT="${SOFT_COST_WEIGHT:-2.0}"
-    ;;
-  inf020_soft010)
-    OBSTACLES_INFLATION="${OBSTACLES_INFLATION:-0.20}"
-    LOCK_OBSTACLES_INFLATION="${LOCK_OBSTACLES_INFLATION:-true}"
-    SOFT_COST_RANGE_M="${SOFT_COST_RANGE_M:-0.10}"
-    SOFT_COST_WEIGHT="${SOFT_COST_WEIGHT:-2.0}"
-    ;;
-  mid030)
-    OBSTACLES_INFLATION="${OBSTACLES_INFLATION:-0.30}"
-    LOCK_OBSTACLES_INFLATION="${LOCK_OBSTACLES_INFLATION:-false}"
-    SOFT_COST_RANGE_M="${SOFT_COST_RANGE_M:-0.0}"
-    SOFT_COST_WEIGHT="${SOFT_COST_WEIGHT:-0.0}"
-    ;;
-  ranger_safe)
-    OBSTACLES_INFLATION="${OBSTACLES_INFLATION:-0.485}"
-    LOCK_OBSTACLES_INFLATION="${LOCK_OBSTACLES_INFLATION:-false}"
-    SOFT_COST_RANGE_M="${SOFT_COST_RANGE_M:-0.0}"
-    SOFT_COST_WEIGHT="${SOFT_COST_WEIGHT:-0.0}"
-    ;;
-  *)
-    OBSTACLES_INFLATION="${OBSTACLES_INFLATION:-0.18}"
-    LOCK_OBSTACLES_INFLATION="${LOCK_OBSTACLES_INFLATION:-false}"
-    SOFT_COST_RANGE_M="${SOFT_COST_RANGE_M:-0.0}"
-    SOFT_COST_WEIGHT="${SOFT_COST_WEIGHT:-0.0}"
-    ;;
-esac
+OBSTACLES_INFLATION="${OBSTACLES_INFLATION:-0.20}"
+LOCK_OBSTACLES_INFLATION="${LOCK_OBSTACLES_INFLATION:-true}"
+SOFT_COST_RANGE_M="${SOFT_COST_RANGE_M:-0.30}"
+SOFT_COST_WEIGHT="${SOFT_COST_WEIGHT:-2.0}"
 DIAG_DIR="$OUT/native_diag"
 mkdir -p "$DIAG_DIR"
 # ################################

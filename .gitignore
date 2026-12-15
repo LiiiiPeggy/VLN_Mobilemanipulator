@@ -159,3 +159,20 @@ runs/ApexNav/batch_20261101/
 .catkin_build_integrate_cm/
 
 .codegraph/
+
+# ################################
+# Local runner state / temp outputs (do not hide source or formal reports)
+# ################################
+**/*_pid.txt
+**/*.pid
+**/_jobs_*.tsv
+**/*_nohup.out
+**/queue_nohup.out
+**/queue_outer.log
+**/latest_batch_id.txt
+**/latest_recovery_batch_id.txt
+**/diag_batch_id.txt
+**/out_path.txt
+**/monitor_once.txt
+**/progress_FAKE*
+**/perf_bottleneck_partial.json

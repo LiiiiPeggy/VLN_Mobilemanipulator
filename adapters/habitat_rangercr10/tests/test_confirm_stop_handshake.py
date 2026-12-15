@@ -14,10 +14,8 @@ sys.path.insert(0, str(ROOT))
 from src.reverse_planning import (  # noqa: E402
     ACTION_STOP,
     ACTION_TURN_RIGHT,
-    MODE_B,
     MODE_C,
     ReversePlannerState,
-    scheme_b_decide,
     scheme_c_decide,
 )
 
@@ -52,25 +50,6 @@ def test_scheme_c_respects_stop_clears_pending():
     assert st.pending_hybrid_actions == []
 
 
-def test_scheme_b_respects_stop():
-    st = ReversePlannerState(mode=MODE_B)
-    out = scheme_b_decide(
-        state=st,
-        x=0.0,
-        z=0.0,
-        yaw=0.0,
-        requested_action=ACTION_STOP,
-        path_geom={"path_behind": True},
-        segments=_segments(),
-        occ=None,
-        blocked_turn_streak=3,
-    )
-    assert out is not None
-    assert out.get("accepted") is False
-    assert out.get("reason") == "respect_planner_stop"
-
-
 if __name__ == "__main__":
     test_scheme_c_respects_stop_clears_pending()
-    test_scheme_b_respects_stop()
     print("ok")

@@ -4,7 +4,7 @@ set -euo pipefail
 OUT_ROOT="${1:?out_root}"
 STEPS="${2:-15,30,45}"
 ROS_PORT="${ROS_PORT:-11312}"
-PROFILE="${INFLATION_PROFILE:-legacy018}"
+PROFILE="${INFLATION_PROFILE:-inf020_soft030}"
 
 mkdir -p "$OUT_ROOT"
 exec > >(tee -a "$OUT_ROOT/driver.log") 2>&1
@@ -15,11 +15,10 @@ APEX=/workspace/ApexNav
 if [[ ! -L "$APEX" || $(readlink -f "$APEX") != $(readlink -f "$APEX_SRC") ]]; then
   rm -rf "$APEX"; ln -sfn "$APEX_SRC" "$APEX"
 fi
-case "$PROFILE" in
-  ranger_safe) OVERLAY=/workspace/VLN_Mobilemanipulator/adapters/habitat_rangercr10/config/apexnav_rangercr10_overlay.yaml ;;
-  mid030) OVERLAY=/workspace/VLN_Mobilemanipulator/adapters/habitat_rangercr10/config/apexnav_rangercr10_overlay_mid030.yaml ;;
-  *) OVERLAY=/workspace/VLN_Mobilemanipulator/adapters/habitat_rangercr10/config/apexnav_rangercr10_overlay_legacy018.yaml ;;
-esac
+# ################################
+# Formal overlay only (historical profiles removed).
+# ################################
+OVERLAY=/workspace/VLN_Mobilemanipulator/adapters/habitat_rangercr10/config/apexnav_rangercr10_overlay_inf020_soft030.yaml
 LAUNCH=/workspace/VLN_Mobilemanipulator/adapters/habitat_rangercr10/launch/exploration_rangercr10.launch
 
 set +u

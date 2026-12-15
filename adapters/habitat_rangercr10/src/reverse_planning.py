@@ -1,11 +1,10 @@
-"""Path-guided reverse (scheme B) and PPO-primitive Hybrid A* (scheme C).
+"""PPO-primitive Hybrid A* reverse lattice (scheme C only).
 
 ################################
 Adapter-only. Does not change ApexNav A*/Frontier/STOP definitions.
-Scheme A = off. Planning collision uses online /grid_map clouds only;
-Habitat probe may gate execution candidates (scheme B/C commit).
-KinoAstar in-tree uses Dubins + non-negative arcs (car model) — unsuitable
-for Ranger in-place turn + PPO primitives; scheme C is a small state lattice.
+Historical scheme A (off) / B (path-guided reverse) retired 2026-12-16;
+formal MM uses scheme C exclusively. Planning collision uses online
+/grid_map clouds; Habitat probe may gate execution candidates.
 ################################
 """
 
@@ -31,12 +30,10 @@ from .ranger_footprint import CHASSIS_HALF_L, CHASSIS_HALF_W, oriented_rect_corn
 from .robot_scale import footprint_at_scale
 
 # ################################
-# Modes (env / CLI). Default A preserves formal nav config.
+# Formal reverse mode: C only (PPO Hybrid A* lattice).
 # ################################
-MODE_A = "A"
-MODE_B = "B"
 MODE_C = "C"
-MODES = (MODE_A, MODE_B, MODE_C)
+MODES = (MODE_C,)
 
 ACTION_STOP = 0
 ACTION_MOVE_FORWARD = 1
@@ -305,12 +302,13 @@ class OnlineOccMap:
 
 @dataclass
 class ReversePlannerState:
-    mode: str = MODE_A
+    mode: str = MODE_C
     n_reverse_actions: int = 0
     sum_reverse_m: float = 0.0
     n_gear_switches: int = 0
     n_hybrid_calls: int = 0
     n_hybrid_fail: int = 0
+    # Kept for summary schema compatibility (counts successful reverse commits).
     n_path_guided_reverse: int = 0
     n_recovery_oscillation: int = 0
     last_gear: str = "forward"  # forward|reverse
@@ -416,127 +414,6 @@ def predict_pose_after(
         # missing calibrated reverse — refuse prediction
         return x, z, yaw
     return apply_body_delta(x, z, yaw, df, dl, dy)
-
-
-# ################################
-# Scheme B: path-guided reverse decision
-# ################################
-
-
-def scheme_b_should_reverse(
-    *,
-    state: ReversePlannerState,
-    requested_action: int,
-    path_geom: Dict[str, Any],
-    blocked_turn_streak: int,
-    min_blocked_turns: int = 2,
-) -> Tuple[bool, str]:
-    if state.mode != MODE_B:
-        return False, "mode_not_B"
-    if not state.can_reverse():
-        return False, "reverse_budget_exhausted"
-    if ACTION_MOVE_BACKWARD not in (
-        ACTION_MOVE_BACKWARD,
-    ):
-        pass
-    turn = requested_action in (ACTION_TURN_LEFT, ACTION_TURN_RIGHT)
-    behind = bool(path_geom.get("path_behind"))
-    look_df = path_geom.get("look_df")
-    if turn and blocked_turn_streak >= min_blocked_turns and behind:
-        return True, "blocked_turn_and_path_behind"
-    if turn and blocked_turn_streak >= (min_blocked_turns + 1):
-        # even without clear behind flag, repeated unexecutable turns near wall
-        if look_df is not None and look_df < 0.15:
-            return True, "repeated_blocked_turn_near_side_target"
-    if behind and requested_action == ACTION_MOVE_FORWARD and blocked_turn_streak >= 1:
-        return True, "forward_while_path_behind_after_block"
-    return False, "no_trigger"
-
-
-def scheme_b_decide(
-    *,
-    state: ReversePlannerState,
-    x: float,
-    z: float,
-    yaw: float,
-    requested_action: int,
-    path_geom: Dict[str, Any],
-    segments: Dict[str, dict],
-    occ: Optional[OnlineOccMap],
-    blocked_turn_streak: int,
-) -> Optional[Dict[str, Any]]:
-    # ################################
-    # VLN adapt: never override planner STOP.
-    # ################################
-    if int(requested_action) == ACTION_STOP:
-        return {
-            "override_action": None,
-            "accepted": False,
-            "reason": "respect_planner_stop",
-        }
-    ok, reason = scheme_b_should_reverse(
-        state=state,
-        requested_action=requested_action,
-        path_geom=path_geom,
-        blocked_turn_streak=blocked_turn_streak,
-    )
-    if not ok:
-        return None
-    if "move_backward" not in segments:
-        return {
-            "override_action": None,
-            "accepted": False,
-            "reason": "missing_move_backward_segment",
-            "trigger": reason,
-        }
-    nx, nz, nyaw = predict_pose_after(x, z, yaw, ACTION_MOVE_BACKWARD, segments)
-    # progress: after reverse, local look should become less extreme or goal closer in body-x
-    look = path_geom.get("look_hab")
-    progress = True
-    if look is not None:
-        df0 = path_geom.get("look_df") or 0.0
-        df1, _, _ = body_rel_hab(nx, nz, nyaw, look[0], look[1])
-        # backing away from wall toward path usually increases |path alignment| or reduces
-        # absolute side bearing magnitude — accept if look_df increases (less behind)
-        # or distance to look decreases.
-        dist0 = math.hypot((look[0] - x), (look[1] - z))
-        dist1 = math.hypot((look[0] - nx), (look[1] - nz))
-        progress = (df1 > df0 - 0.02) or (dist1 + 0.02 < dist0)
-    map_ok = True
-    if occ is not None and occ.has_data():
-        # ################################
-        map_ok = occ.footprint_sweep_clear_hab(
-            x, z, yaw, ACTION_MOVE_BACKWARD, segments, n_samples=4
-        )
-        # ################################
-    if not map_ok or not progress:
-        return {
-            "override_action": None,
-            "accepted": False,
-            "reason": "unsafe_or_no_progress",
-            "trigger": reason,
-            "map_ok": map_ok,
-            "progress": progress,
-            "pred_pose": {"x": nx, "z": nz, "yaw": nyaw},
-        }
-    return {
-        "override_action": ACTION_MOVE_BACKWARD,
-        "accepted": True,
-        "reason": "path_guided_reverse",
-        "trigger": reason,
-        "pred_pose": {"x": nx, "z": nz, "yaw": nyaw},
-        "path_geom": {
-            k: path_geom[k]
-            for k in (
-                "path_behind",
-                "behind_frac",
-                "look_df",
-                "look_dl",
-                "goal_df",
-            )
-            if k in path_geom
-        },
-    }
 
 
 # ################################

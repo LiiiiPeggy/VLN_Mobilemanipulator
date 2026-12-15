@@ -71,10 +71,12 @@ VLN_Mobilemanipulator/
 |------|------|
 | Git | `main` + `develop`；诊断分支归档 tag `archive/mm-formal600-diagnose-20261210` 后删除 |
 | `run_integrate_defaults.env` / agentA/B 入口 | **已删除**；历史仅 Git/`reports/` |
-| 膨胀 overlay 多档 | **保留文件**供复现；正式只用 `inf020_soft030` |
+| 膨胀 overlay | **仅** `inf020_soft030`；历史 yaml 已删（Git 可追溯） |
 | evaluation/lists | **保留**；正式指针仅 `*_stage416_final` / small400 |
 | 一次性 hy1/diag/agent 批跑脚本 | **已删除**；通用 test/verify/render/PPO host 保留 |
-| LOOK gimbal / 规划 A\|B | **无独立入口**；运行时代码路径保留（blocked recovery / Hybrid C 必要逻辑） |
+| 规划 | **仅 Scheme C**；A/B 代码已删 |
+| blocked recovery | **无 gimbal_look_down**；保留 opposite_turn / forced_* |
+| LOOK gimbal 相机模式 | tabletop 对照仍可用；正式 LOOK=`ppo_ee_rpy` |
 | model_9999 / z040 / stage410d 入口 | **已删除**；权重仍在 D 盘，勿物理删 |
 | 六 baseline | **全部保留**（VLFM/ApexNav/MSGNav/APRR/SG-Nav/UniGoal） |
 | 空 `configs/` | **已删** |
