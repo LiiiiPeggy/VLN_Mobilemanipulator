@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 # ################################
-# Shared A/B host simulation lock (same path as Agent A handoff).
-# Covers build/start/run/cleanup. Flag A_RELEASED_LOCK is handover-only.
+# Shared host simulation lock (same path as scripts/host_sim_lock.sh).
 # ################################
 set -euo pipefail
 LOCK=${SIM_HOST_LOCK:-/home/ubuntu/locomani/_sim_host_run.lock}
-OWNER=${LOCK_OWNER:-agentB_nofrontier}
+OWNER=${LOCK_OWNER:-integrate}
 cmd=${1:-status}
 case "$cmd" in
   acquire)

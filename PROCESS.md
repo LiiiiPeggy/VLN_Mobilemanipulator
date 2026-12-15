@@ -5,6 +5,50 @@
 
 ---
 
+## 2026-12-16 架构收敛执行（删退役入口 + 分支 develop）
+
+**模块**：Git / 正式入口 / 诊断脚本  
+
+**问题**：并列 agentA/B 与 integrate_defaults（9999/z040）易误用；诊断分支与 scale070 并列。  
+
+**操作**：合入诊断有效提交；归档 tag `archive/mm-formal600-diagnose-20261210`；统一开发分支更名为 `develop`；删除退役 compose/runner/`run_integrate_defaults.env` 及一次性 hy1/agent/9999 诊断脚本；runner 默认对齐 formal；六 baseline 保留。  
+
+**结论**：正式唯一面可运行；历史靠 Git/tag/`reports/`；不改机器人尺寸与导航算法。  
+
+**相关**：`reports/architecture_cleanup_20261216.md`；`MEMORY.md` §3.0b  
+
+---
+
+## 2026-12-16 架构精简审计（未删码）
+
+**模块**：运行入口 / compose / defaults  
+
+**问题**：正式路径外仍并列 agentA/B、integrate_defaults（9999）、多 overlay/lists，易误用。  
+
+**操作**：盘点入口；`AGENTS`/`MEMORY` 收口为「正式唯一面」；标注待确认删除项；**未删文件**。  
+
+**结论**：架构冗余主要是退役未收口 + 过时 defaults；同日已按用户确认执行删除（见上条）。  
+
+**相关**：`MEMORY.md` §3.0b；`PROGRESS.md`  
+
+---
+
+## 2026-12-16 CodeGraph 启用
+
+**模块**：工程工具 / Agent 代码定位  
+
+**问题**：大仓内函数与调用链靠纯 `rg` 成本高。  
+
+**操作**：本仓 `codegraph init/index`；CLI `codegraph` 1.1.3；索引落 `.codegraph/`（gitignore）。  
+
+**实测**：`status` ≈8600 files / 15 万 nodes / 32 万 edges，index up to date。  
+
+**结论**：Agent 查符号优先 CodeGraph；不替代四文件工程记忆；DB 不进 Git。  
+
+**相关**：`AGENTS.md` 任务执行；`MEMORY.md` §3.0  
+
+---
+
 ## 2026-12-13 representative demos freeze
 
 **模块**：Demo 可视化；失败瓶颈归纳（无导航改码）  

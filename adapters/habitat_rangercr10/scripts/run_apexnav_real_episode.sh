@@ -5,21 +5,19 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 # ################################
-# Unified entry: set CONTAINER to the worktree-bound runtime.
-# Default remains shared vln-rangercr10; integrate uses vln-rangercr10-integrate.
-# Historical agentA/agentB wrappers remain for archive replay only.
+# Formal unique entry: integrate container. Source run_mm_formal_defaults.env first.
 # ################################
-CONTAINER="${CONTAINER:-vln-rangercr10}"
+CONTAINER="${CONTAINER:-vln-rangercr10-integrate}"
 CATKIN_DEVEL_PREFIX="${CATKIN_DEVEL_PREFIX:-}"
 OUT_ROOT="${OUT_DIR:-/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/apexnav_real}"
 RUN_ID="${RUN_ID:-$(date +%Y%m%d_%H%M%S)}"
 OUT="$OUT_ROOT/$RUN_ID"
 # ################################
-# Formal MM default 500 (=26 init + 474 explore); override for smoke/replay.
+# Formal MM default 400 (=26 init + 374 explore); override for smoke/replay.
 # ################################
-MAX_STEPS="${MAX_STEPS:-500}"
+MAX_STEPS="${MAX_STEPS:-400}"
 GPU="${GPU:-0}"
-ROS_PORT="${ROS_PORT:-11312}"
+ROS_PORT="${ROS_PORT:-11316}"
 LOGDIR="$OUT/launch_logs"
 mkdir -p "$LOGDIR"
 
@@ -284,12 +282,13 @@ fi
 # Legacy: LOOK_BACKEND=gimbal EXEC_BACKEND=kinematic PPO_RAISE_JSON= .
 # ################################
 ROBOT_SCALE="${ROBOT_SCALE:-0.7}"
-CAMERA_MODE="${CAMERA_MODE:-fixed_base_gimbal}"
+# ################################
+# Formal camera/LOOK: legacy_arm_look + ppo_ee_rpy (not fixed_base_gimbal).
+# ################################
+CAMERA_MODE="${CAMERA_MODE:-legacy_arm_look}"
 LOOK_BACKEND="${LOOK_BACKEND:-ppo_ee_rpy}"
 # ################################
-# VLN adapt: defaults match run_mm_formal_defaults.env (stage416 z030).
-# Prefer `source run_mm_formal_defaults.env` for formal batches; these fallbacks
-# prevent silent model_9999 / stage410d z040 if env was not sourced.
+# Fallbacks match run_mm_formal_defaults.env (stage416 z030); no silent 9999/z040.
 # ################################
 PPO_LOOK_DIR="${PPO_LOOK_DIR:-/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_look_bundle_stage416_m18000_z030}"
 FORCE_SPAWN_JSON="${FORCE_SPAWN_JSON:-}"
@@ -330,7 +329,10 @@ fi
 # ################################
 # Formal MM: 474 explore + 26 init ≤ 500. Historical smoke used 20.
 # ################################
-MAX_EXPLORE_ACTIONS="${MAX_EXPLORE_ACTIONS:-474}"
+# ################################
+# Formal explore budget 374 (with 26 init lookaround ≤ 400 total).
+# ################################
+MAX_EXPLORE_ACTIONS="${MAX_EXPLORE_ACTIONS:-374}"
 # ################################
 # Reverse planning: default C (PPO Hybrid A*). Historical: A|B.
 # ################################

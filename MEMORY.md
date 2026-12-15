@@ -42,11 +42,44 @@ VLN_Mobilemanipulator/
   runs/<Baseline>/                              # 摘要结果
   reports/                                      # 审计报告
   scripts/strip_nested_git.py                   # 导入后剥离嵌套 .git
+  .codegraph/                                   # CodeGraph 本机索引（勿提交）
 ```
 
 - 大权重/场景/缓存写入 `shared/*_large`（D 盘），不要写满根分区。
 - `.gitignore` 已排除 datasets、checkpoints、cache、常见权重后缀与嵌套 `.git/`；`pointnav_weights.pth` 有例外规则（VLFM 自带导航权重）。
 - VLFM/ApexNav compose 只读挂载 NBV 仓内 GroundingDINO 权重目录（若存在）：`NBV_Mobilemanipulator/checkpoints/grounding_dino` → `/shared/weights/grounding_dino`。
+
+## 3.0 CodeGraph（代码检索，2026-12-16）
+
+| 项 | 内容 |
+|----|------|
+| 用途 | 符号搜索、调用图、单点源码+依赖、改动影响；方便 Agent 定位函数/类 |
+| CLI | `/home/ubuntu/.local/bin/codegraph`（当前 **1.1.3**） |
+| 本仓索引 | `.codegraph/codegraph.db`（`.codegraph/.gitignore` 忽略 DB；仅跟踪该 ignore 文件） |
+| 规模（启用时） | ≈8600 files / 15 万 nodes / 32 万 edges；`codegraph status` 显示 up to date |
+| 常用命令 | `query` / `explore` / `node` / `callers` / `callees` / `impact` / `files` / `sync` |
+| 相邻仓 | `LocoManip_Lab`、`UniLab` 等亦可有各自 `.codegraph/` |
+| 边界 | **不**替代 `AGENTS/PROGRESS/MEMORY/PROCESS` 工程记忆；大改代码后必要时 `codegraph sync`（或 `index`）刷新 |
+
+## 3.0b 架构精简面（2026-12-16 已执行）
+
+**正式唯一运行面**：
+
+`vln-rangercr10-integrate` + `run_mm_formal_defaults.env` + `run_apexnav_real_episode.sh` / `run_mm_objectnav_batch.sh` + stage416 z030 + `inf020_soft030` + Hybrid C + `mm_v1`。
+
+| 类别 | 处理 |
+|------|------|
+| Git | `main` + `develop`；诊断分支归档 tag `archive/mm-formal600-diagnose-20261210` 后删除 |
+| `run_integrate_defaults.env` / agentA/B 入口 | **已删除**；历史仅 Git/`reports/` |
+| 膨胀 overlay 多档 | **保留文件**供复现；正式只用 `inf020_soft030` |
+| evaluation/lists | **保留**；正式指针仅 `*_stage416_final` / small400 |
+| 一次性 hy1/diag/agent 批跑脚本 | **已删除**；通用 test/verify/render/PPO host 保留 |
+| LOOK gimbal / 规划 A\|B | **无独立入口**；运行时代码路径保留（blocked recovery / Hybrid C 必要逻辑） |
+| model_9999 / z040 / stage410d 入口 | **已删除**；权重仍在 D 盘，勿物理删 |
+| 六 baseline | **全部保留**（VLFM/ApexNav/MSGNav/APRR/SG-Nav/UniGoal） |
+| 空 `configs/` | **已删** |
+
+原则：新改动只挂正式唯一路径；不平行加 compose/runner/defaults；不引入 Manager/Factory/Registry。证据见 `reports/architecture_cleanup_20261216.md`。
 
 ## 3.1 Docker 镜像规划
 
@@ -216,7 +249,7 @@ VLN_Mobilemanipulator/
 | Ranger 底盘碰撞半长/半宽 ≈0.651/0.435 m；外接 R≈0.783 m；ApexNav 默认膨胀 0.18 m **小于** 足迹 | MuJoCo `base_link_col`；`apexnav_rangercr10_frontier_inflation.md` |
 | Habitat→ROS odom 航向须 `hab_yaw+π`（与 `(-z,-x)` 位移一致）；否则恒差 180° 导致 TURN_LEFT 空转 | `hab_yaw_to_ros`；`ros_dynamic_publisher.py` |
 | ApexNav `optimistic=false` 时未知格进 ESDF 障碍；膨胀↑会进一步吃掉 free | `sdf_map2d.cpp`；足迹对照实验 |
-| 适配膨胀档：**默认 `inf020_soft030`（硬0.20+软R=0.30/w=2.0+lock）**；历史 `inf020_soft010` / `legacy018`(P0) / `halfwidth` / `halfwidth_softcost` / `mid030` / `ranger_safe`；`lock_obstacles_inflation` 解耦 Habitat radius | `overlay_*.yaml`；`run_integrate_defaults.env`；`sdf_map2d` lock |
+| 适配膨胀档：**默认 `inf020_soft030`（硬0.20+软R=0.30/w=2.0+lock）**；历史 `inf020_soft010` / `legacy018`(P0) / `halfwidth` / `halfwidth_softcost` / `mid030` / `ranger_safe`；`lock_obstacles_inflation` 解耦 Habitat radius | `overlay_*.yaml`；`run_mm_formal_defaults.env`；`sdf_map2d` lock |
 | 软代价距离场须用 inflate-only ESDF（`distance_buffer_obs_`），勿用含 UNKNOWN 的 `getDistance`（optimistic=false 会压 frontier） | `astar2d::edgeTraversalCost` |
 | 在线 ≥0.30 m 半径即可把开阔图 free 压到 ≈0–1；窄场景 yaw 修复后仍 `NO_PASSABLE` | `real_yawfix_open_mid030_*`；`real_yawfix_narrow_legacy018_*` |
 | HM3D val 100 景；ObjectNav-v2 val content 36 与场景对齐；MP3D 11 景可用但本轮未跑 | `scene_datasets/hm3d/val`；`objectnav/hm3d/v2/val/content` |
@@ -237,10 +270,10 @@ VLN_Mobilemanipulator/
 | 云台 LOOK 旧对照：`LOOK_BACKEND=gimbal` + 空 `PPO_RAISE_JSON`；`fixed_base_gimbal` 只改姿态不改光心相对底盘 | `camera_modes.py` |
 | 0.7× FK：抬臂后 TCP AGL≈0.811 m（目标 0.88±0.02 未达）；D455 optical≈0.881 m 且水平（≠TCP） | `ppo_raise_habitat_fk_070.json`；`apexnav_rangercr10_ppo_raise_s070.md` |
 | PPO/ApexNav 交接：抬臂完成保持 `arm_q`，再 26 步环视；二者不同时控底盘/臂 | `--ppo_raise_json`；`handover.json` |
-| 底盘 MOVE/TURN（**默认保持** `EXEC_BACKEND=ppo_chassis`，勿擅自切回 kinematic-only）：宿主 MuJoCo `vel_cmd` unit segment（`move_forward`/`turn_*`）→ Habitat 回放 body-frame ΔSE2 + `probe_base_motion`；MuJoCo 无 HM3D；对照回退 `kinematic` | `run_mujoco_chassis_segment`；`run_ppo_chassis_bundle_host.sh`；`run_integrate_defaults.env`；`--exec_backend` |
+| 底盘 MOVE/TURN（**默认保持** `EXEC_BACKEND=ppo_chassis`，勿擅自切回 kinematic-only）：宿主 MuJoCo `vel_cmd` unit segment（`move_forward`/`turn_*`）→ Habitat 回放 body-frame ΔSE2 + `probe_base_motion`；MuJoCo 无 HM3D；对照回退 `kinematic` | `run_mujoco_chassis_segment`；`run_ppo_chassis_bundle_host.sh`；`run_mm_formal_defaults.env`；`--exec_backend` |
 | hy1 ppo_chassis 冒烟（2026-11-23）：`.../apexnav_real_integrate/ppo_chassis_hy1_20261123_220210_hy1_plant_0`；默认 demo 2fps；同目录 7fps 仅作点名复查（用户曾确认可见轮运动） | 该 run 目录；`PROGRESS.md` |
 | PPO 倒车（`model_9999`，`vx=-0.25`，z040）：0.15/0.25/0.40 m 目标均真实后退（Δ≈−0.19/−0.29/−0.42，yaw/横漂 <3 mm）；unit=`move_backward.json`；**禁止**用前进片段取负伪造 | `ppo_reverse_validation_model9999/`；`run_ppo_reverse_validation.sh` |
-| `REVERSE_PLANNING_MODE=A\|B\|C`（**默认 C**）：C=PPO 基元 Hybrid A*（非 KinoAstar/非 Reeds–Shepp）；A/B 仅历史复现；KinoAstar 现为 Dubins+非负 arc | `reverse_planning.py`；`run_integrate_defaults.env`；`run_apexnav_real_episode.sh` |
+| `REVERSE_PLANNING_MODE=A\|B\|C`（**默认 C**）：C=PPO 基元 Hybrid A*（非 KinoAstar/非 Reeds–Shepp）；A/B 仅历史复现；KinoAstar 现为 Dubins+非负 arc | `reverse_planning.py`；`run_mm_formal_defaults.env`；`run_apexnav_real_episode.sh` |
 | HY1 plant 同 spawn 消融（orig 预算）：A moved≈0.85/blocked=29；B≈2.92/23/rev≈1.16 m；C≈4.23/13/rev≈1.74 m；三者均 budget exhausted（非 ObjectNav 成功） | `reports/hy1_reverse_planning_ablation.md`；`reports/hy1_reverse_planning/` |
 | BaseCommandFilter 官方：`lock_output=True, hysteresis=0`（抬臂/LOOK/底盘共用） | `ppo_mujoco_raise._official_base_filter` |
 | stage416 导航构型（z030）：MuJoCo TCP_xy≈0.75 m（旧 9999+z040≈0.92，−18%）；TCP_AGL≈1.18 m 持平；0.7× 前向 cam offset **0.52**（旧 0.65）；`HYBRID_TIP_EXTRA_M=0.07`；转向扫掠直径≈1.19 m | `reports/.../compact_ppo_stage416_v1/geometry_compare.json` |

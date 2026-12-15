@@ -19,6 +19,7 @@
 - 不得把计划、意图或未跑通步骤写成已完成。
 - 同一内容只维护一份：规则→`AGENTS.md`，稳定知识→`MEMORY.md`，最新状态→`PROGRESS.md`，历史过程→`PROCESS.md`；细节证据→`reports/` / `runs/`。
 - `MEMORY.md` 不重复 `PROGRESS.md` 的状态表；`PROCESS.md` 不粘贴完整实验报告。
+- **代码定位**：本仓已启用 **CodeGraph**（本地符号/调用图索引）。查函数、类、调用方/被调方、改动影响时，优先用 `codegraph query|explore|node|callers|callees|impact`（或已安装的 CodeGraph MCP）；再辅以 `rg`/读文件。CodeGraph **不是**工程记忆库，不得替代上述四文件；`.codegraph/` 本机数据勿提交。
 
 ### 任务完成
 
@@ -103,17 +104,18 @@
 ## 主会话与子代理（Ranger 整合期）
 
 - **唯一工作区**：`/home/ubuntu/locomani/VLN_Mobilemanipulator`（禁止再开 `*_integrate` / `*_agentA*` / `B_VLN_*` 并列目录作日常入口）。
-- **主会话唯一统筹**：分支整合、公共文件、编译、仿真调度、结果验收与最终交付。统一工作分支：`cursor/habitat-rangercr10-scale070`。
+- **Git 分支**：`main`＝稳定基线；`develop`＝唯一开发分支。临时任务分支合入后删除；禁止长期并列多条开发线。历史：`cursor/habitat-rangercr10-scale070`、`cursor/mm-formal600-diagnose-20261210`（归档 tag `archive/mm-formal600-diagnose-20261210`）。
+- **主会话唯一统筹**：分支整合、公共文件、编译、仿真调度、结果验收与最终交付。
 - **子代理**：仅承担边界清晰的任务（审查、日志分析、指标汇总）。每项任务须写明输入、负责文件、输出；**同一文件串行**；默认在同一工作区内改码，由主会话验收。
 - **子代理 Git**：不得另开并列 clone 作长期工作区；不得 push 公共远端（除非主会话明确要求）；不得动他人容器。
-- **在线仿真锁**：主会话统一调度。取得 `/home/ubuntu/locomani/_sim_host_run.lock` 后方可启动仿真；持有至相关运行结束再释放。等跑期间可并行分析已有日志。
-- **统一运行入口**：`adapters/habitat_rangercr10/scripts/run_apexnav_real_episode.sh`。  
-  **正式 1000 轮配置源**：先 `source .../run_mm_formal_defaults.env`（或 `run_integrate_defaults.env`）。批量：`evaluation/scripts/run_mm_objectnav_batch.sh`。  
-关键开关：`INFLATION_PROFILE`（**默认 `inf020_soft030`**）、`REVERSE_PLANNING_MODE`（**默认 `C`**）、`LOOK_BACKEND`（**默认 `ppo_ee_rpy`**）、`EXEC_BACKEND`（**默认 `ppo_chassis`**）、`MAX_STEPS=400` / `MAX_EXPLORE_ACTIONS=374`、`ENABLE_VISUAL_CONFIRM_STOP`、`CAMERA_FORWARD_OFFSET_M=0.52`（stage416 z030）、`EPISODE_LIST`→`mm_objectnav_1000_v1_large600_stage416_final.json`、`SAVE_DEMO_FRAMES`（正式 **0**）、`SAVE_STEP_FRAMES`（正式 **0**）、`CONTAINER`、`CATKIN_DEVEL_PREFIX`（缺 integrate devel 时用 `/workspace/ApexNav/devel`）。 
- **默认保持**：PPO LOOK/EXEC；soft030 + C；**`PLAN_DIAG_ENABLE=true`**；FORCE_SPAWN 须映射到容器 `/workspace/...`（缺失则硬失败）。
-  **正式评估**：**`metric_version=mm_v1` / `mm_success`**（视觉确认 STOP ∧ GT 观测）；旧 `SR_proxy`/VIEW_POINTS 仅历史。官方 Habitat SR/SPL = N/A。  
-  **Demo**：正式关逐帧 third/compose；代表性案例再 2fps；未经要求勿 7fps。  
-  `run_apexnav_real_episode_agentA.sh` / `_agentB.sh` 及旧 formal150/`legacy018` 批脚本仅历史复现。
-- **容器**：整合评测用 `vln-rangercr10-integrate`（`docker-compose.integrate.yml`，挂载本仓根目录）。`vln-rangercr10-agentA-navinf` / `vln-rangercr10-agentB-nofrontier` 已退役，勿再启动。
+- **在线仿真锁**：主会话统一调度。`scripts/host_sim_lock.sh`（默认 `LOCK_OWNER=integrate`）；取得 `/home/ubuntu/locomani/_sim_host_run.lock` 后方可启动仿真；持有至相关运行结束再释放。
+- **正式唯一路径**：  
+  1. 容器 `vln-rangercr10-integrate`（`adapters/habitat_rangercr10/docker-compose.integrate.yml`）  
+  2. `source adapters/habitat_rangercr10/scripts/run_mm_formal_defaults.env`（**唯一**正式配置源）  
+  3. 单轮 `adapters/habitat_rangercr10/scripts/run_apexnav_real_episode.sh`；批量 `adapters/habitat_rangercr10/evaluation/scripts/run_mm_objectnav_batch.sh`  
+  4. 清单 `EPISODE_LIST`→`mm_objectnav_1000_v1_large600_stage416_final.json`；PPO stage416 `model_18000` + z030；LOOK=`ppo_ee_rpy`；EXEC=`ppo_chassis`；膨胀 `inf020_soft030`；规划 `REVERSE_PLANNING_MODE=C`；`MAX_STEPS=400`/`MAX_EXPLORE_ACTIONS=374`；`CAMERA_FORWARD_OFFSET_M=0.52`；指标 `mm_v1`  
+  **已删除退役入口**（勿恢复）：`run_integrate_defaults.env`、agentA/B compose/`*_agentA/B.sh`。历史仅靠 Git/tag/`reports/`。  
+  Demo：正式关逐帧；代表性案例 2fps；勿默认 7fps。FORCE_SPAWN 须容器 `/workspace/...` 路径。
 - **机载 RGB 截图**：用 `env.observe_ee_only()`；禁止只调 `sync_agent_sensors()` 后读 `ee_rgb`（会贴地假视角）。
 - **中间产物**：污染/失败重试/wrapper pid/`*_clear` 重复件/look bundle `*.jsonl` 可删；保留最终 `ppo_look_*`、成功 demo 与证据目录。
+- **架构精简原则**：新功能只挂正式路径；不平行再加 compose/runner/defaults；不引入 Manager/Factory/Registry。

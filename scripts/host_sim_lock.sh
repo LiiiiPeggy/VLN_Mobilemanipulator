@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# Shared A/B host simulation lock. Covers build/start/run/cleanup.
+# ################################
+# Shared host simulation lock for formal integrate runs.
+# ################################
 set -euo pipefail
 LOCK=${SIM_HOST_LOCK:-/home/ubuntu/locomani/_sim_host_run.lock}
-OWNER=${LOCK_OWNER:-agentA_navinf}
+OWNER=${LOCK_OWNER:-integrate}
 cmd=${1:-status}
 case "$cmd" in
   acquire)
