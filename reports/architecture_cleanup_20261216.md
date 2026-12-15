@@ -77,4 +77,4 @@
 | 本轮增删行 | 见 cleanup commit `git show --stat` |
 
 最终分支：`develop`（由 `cursor/habitat-rangercr10-scale070` 更名）；归档 tag `archive/mm-formal600-diagnose-20261210` → `ae665a6`。
-清理 commit：`0f68f38`（+219 / −5792 行，36 files）。最终 tip：`0f67204`。
+清理主体 commit：`0f68f38`（+219 / −5792 行，36 files）。`develop` tip 以 `origin/develop` 为准（报告回填链 `0f67204`→`9c910ef`）。
