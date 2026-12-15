@@ -61,6 +61,5 @@
 
 ## Git
 
-见 `develop` tip（本报告提交后 `git rev-parse HEAD`）。
-
-最终 tip：`484662869fc57e9f09a03997689e0ceae836232b`。
+- 主体清理：`4846628`
+- 记忆对齐提交后 tip 以 `origin/develop` 为准
