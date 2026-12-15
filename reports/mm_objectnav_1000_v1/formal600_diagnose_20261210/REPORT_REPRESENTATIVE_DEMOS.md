@@ -12,29 +12,42 @@ Demo 重跑批次：`mm_diagnose_repdemos_20261213`（`SAVE_DEMO_FRAMES=1`）
 
 ---
 
+## 一键打开视频
+
+1. [Demo 01 · large_chair_076](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_01_success/demo.mp4)
+2. [Demo 02 · large_sofa_fill_089](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_02_success/demo.mp4)
+3. [Demo 03 · large_toilet_059](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_03_blocked/demo.mp4)
+4. [Demo 04 · large_bed_076](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_04_turn_blocked/demo.mp4)
+5. [Demo 05 · large_chair_fill_087](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_05_approach/demo.mp4)
+6. [Demo 06 · large_chair_052](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_06_execution/demo.mp4)
+7. [Demo 07 · large_sofa_088](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_07_exploration/demo.mp4)
+8. [Demo 08 · large_bed_002](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_08_false_positive/demo.mp4)
+9. [Demo 09 · large_chair_066](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_09_observed_no_success/demo.mp4)
+10. [Demo 10 · large_plant_fill_099](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_10_observed_no_success/demo.mp4)
+
+媒体根目录：[representative_demos_20261213](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/)
+
 ## Demo 索引
 
-| Demo | Episode ID | 类别 | fix30 | 重跑视频 | 主要瓶颈 | 关键 Step | 视频路径 |
+| Demo | Episode ID | 类别 | fix30 | 重跑视频 | 主要瓶颈 | 关键 Step | 视频 |
 |---|---|---|---|---|---|---|---|
-| 01 | large_chair_076 | chair | MM✓ | 分歧失败 | 感知/确认不稳定 | fix30 STOP≈59 | `.../demo_01_success/demo.mp4` |
-| 02 | large_sofa_fill_089 | sofa | MM✓ | MM✓ | （正常成功基线） | STOP≈80 | `.../demo_02_success/demo.mp4` |
-| 03 | large_toilet_059 | toilet | ✗ | ✗ | 窄廊底盘碰撞 | first_block≈3 | `.../demo_03_blocked/demo.mp4` |
-| 04 | large_bed_076 | bed | ✗ | ✗ | 接近后转向/碰撞 | LOS+blocked | `.../demo_04_turn_blocked/demo.mp4` |
-| 05 | large_chair_fill_087 | chair | 错STOP | MM✓ | LOS 站立偏远（fix30） | STOP 时 GT≈1.02–1.09 m | `.../demo_05_approach/demo.mp4` |
-| 06 | large_chair_052 | chair | ✗ | ✗ | 规划可行但执行阻塞 | blocked≈200+ | `.../demo_06_execution/demo.mp4` |
-| 07 | large_sofa_088 | sofa | ✗ | ✗ | 探索中臂/底盘碰撞 | Link2/base | `.../demo_07_exploration/demo.mp4` |
-| 08 | large_bed_002 | bed | 错STOP | 错STOP | ObjectMap 错误确认 | STOP≈38，GT 实例=0 | `.../demo_08_false_positive/demo.mp4` |
-| 09 | large_chair_066 | chair | 曾观测未确认 | 同 | 到达观察区但未确认 | suppress/预算 | `.../demo_09_observed_no_success/demo.mp4` |
-| 10 | large_plant_fill_099 | plant | 曾观测未确认 | 同 | 远距离可见未确认 | 终帧距离≫1 m | `.../demo_10_observed_no_success/demo.mp4` |
-
-媒体完整路径前缀：`/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/`
+| 01 | large_chair_076 | chair | MM✓ | 分歧失败 | 感知/确认不稳定 | fix30 STOP≈59 | [打开视频](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_01_success/demo.mp4) |
+| 02 | large_sofa_fill_089 | sofa | MM✓ | MM✓ | （正常成功基线） | STOP≈80 | [打开视频](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_02_success/demo.mp4) |
+| 03 | large_toilet_059 | toilet | ✗ | ✗ | 窄廊底盘碰撞 | first_block≈3 | [打开视频](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_03_blocked/demo.mp4) |
+| 04 | large_bed_076 | bed | ✗ | ✗ | 接近后转向/碰撞 | LOS+blocked | [打开视频](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_04_turn_blocked/demo.mp4) |
+| 05 | large_chair_fill_087 | chair | 错STOP | MM✓ | LOS 站立偏远（fix30） | STOP 时 GT≈1.02–1.09 m | [打开视频](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_05_approach/demo.mp4) |
+| 06 | large_chair_052 | chair | ✗ | ✗ | 规划可行但执行阻塞 | blocked≈200+ | [打开视频](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_06_execution/demo.mp4) |
+| 07 | large_sofa_088 | sofa | ✗ | ✗ | 探索中臂/底盘碰撞 | Link2/base | [打开视频](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_07_exploration/demo.mp4) |
+| 08 | large_bed_002 | bed | 错STOP | 错STOP | ObjectMap 错误确认 | STOP≈38，GT 实例=0 | [打开视频](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_08_false_positive/demo.mp4) |
+| 09 | large_chair_066 | chair | 曾观测未确认 | 同 | 到达观察区但未确认 | suppress/预算 | [打开视频](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_09_observed_no_success/demo.mp4) |
+| 10 | large_plant_fill_099 | plant | 曾观测未确认 | 同 | 远距离可见未确认 | 终帧距离≫1 m | [打开视频](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_10_observed_no_success/demo.mp4) |
 
 ---
 
 ### Demo 01：large_chair_076 — fix30 成功（重跑分歧）
 
-- 视频：`.../demo_01_success/demo.mp4`（重跑，**未复现成功**）
-- 关键截图：`.../demo_01_success/keyframes/`；fix30 STOP：`diagnose_fix30_.../large_chair_076/evidence/stop_*.png`
+- 视频：[打开 Demo 01](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_01_success/demo.mp4)（重跑，**未复现成功**）
+- 关键截图：[keyframes](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_01_success/keyframes/)；fix30 STOP：[evidence](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/diagnose_fix30_pair_20261213/mm1000_mm_diagnose_fix30_pair_20261213_large_chair_076/evidence/)
 - 实验版本：fix30=`76d3fd8` 成功；repdemo 重跑同配置失败
 - 目标类别：chair
 - 最终结果：fix30 MM-SR✓（STOP 帧 GT 中位距离 0.75 m，可见比 12.8%）；重跑 `observed_but_no_confirmed_stop`
@@ -50,8 +63,8 @@ Demo 重跑批次：`mm_diagnose_repdemos_20261213`（`SAVE_DEMO_FRAMES=1`）
 
 ### Demo 02：large_sofa_fill_089 — 正常成功
 
-- 视频：`.../demo_02_success/demo.mp4`
-- 关键截图：`.../demo_02_success/keyframes/` + `stop_evidence/`
+- 视频：[打开 Demo 02](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_02_success/demo.mp4)
+- 关键截图：[keyframes](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_02_success/keyframes/) · [stop_evidence](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_02_success/stop_evidence/)
 - 实验版本：fix30 与 repdemo 均成功（`76d3fd8`）
 - 目标类别：sofa
 - 最终结果：MM-SR✓；STOP 中位距离 ≈0.85 m，可见比 ≈24%
@@ -67,8 +80,8 @@ Demo 重跑批次：`mm_diagnose_repdemos_20261213`（`SAVE_DEMO_FRAMES=1`）
 
 ### Demo 03：large_toilet_059 — 窄廊底盘碰撞
 
-- 视频：`.../demo_03_blocked/demo.mp4`
-- 关键截图：`.../demo_03_blocked/keyframes/`
+- 视频：[打开 Demo 03](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_03_blocked/demo.mp4)
+- 关键截图：[keyframes](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_03_blocked/keyframes/)
 - 实验版本：fix30 / repdemo 一致失败
 - 目标类别：toilet
 - 最终结果：`planner_stop`；从未 LOS/ObjectMap 接近
@@ -84,8 +97,8 @@ Demo 重跑批次：`mm_diagnose_repdemos_20261213`（`SAVE_DEMO_FRAMES=1`）
 
 ### Demo 04：large_bed_076 — 接近后转向/碰撞失败
 
-- 视频：`.../demo_04_turn_blocked/demo.mp4`
-- 关键截图：`.../demo_04_turn_blocked/keyframes/`
+- 视频：[打开 Demo 04](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_04_turn_blocked/demo.mp4)
+- 关键截图：[keyframes](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_04_turn_blocked/keyframes/)
 - 实验版本：fix30（LOS+suppress）；repdemo（LOS 多、suppress 少）均失败
 - 目标类别：bed
 - 最终结果：`planner_stop`；终帧无 GT 有效观测
@@ -101,8 +114,8 @@ Demo 重跑批次：`mm_diagnose_repdemos_20261213`（`SAVE_DEMO_FRAMES=1`）
 
 ### Demo 05：large_chair_fill_087 — LOS 接近偏远 / 错误 STOP（fix30）
 
-- 视频：`.../demo_05_approach/demo.mp4`（**重跑变为成功**）
-- 关键截图：重跑成功关键帧；fix30 失败证据见 `diagnose_fix30_.../evidence/`
+- 视频：[打开 Demo 05](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_05_approach/demo.mp4)（**重跑变为成功**）
+- 关键截图：[keyframes](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_05_approach/keyframes/)；fix30 失败证据：[evidence](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/diagnose_fix30_pair_20261213/mm1000_mm_diagnose_fix30_pair_20261213_large_chair_fill_087/evidence/)
 - 实验版本：fix30 错 STOP；repdemo 成功（分歧）
 - 目标类别：chair
 - 最终结果：fix30 `wrong_or_invalid_observation_at_stop`——GT 可见但中位距离 **1.02–1.09 m**（阈值 1.0）；重跑成功
@@ -118,8 +131,8 @@ Demo 重跑批次：`mm_diagnose_repdemos_20261213`（`SAVE_DEMO_FRAMES=1`）
 
 ### Demo 06：large_chair_052 — 规划/执行阻塞
 
-- 视频：`.../demo_06_execution/demo.mp4`
-- 关键截图：`.../demo_06_execution/keyframes/`
+- 视频：[打开 Demo 06](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_06_execution/demo.mp4)
+- 关键截图：[keyframes](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_06_execution/keyframes/)
 - 实验版本：两侧一致失败
 - 目标类别：chair
 - 最终结果：长轨迹 `planner_stop`；LOS=0
@@ -135,8 +148,8 @@ Demo 重跑批次：`mm_diagnose_repdemos_20261213`（`SAVE_DEMO_FRAMES=1`）
 
 ### Demo 07：large_sofa_088 — 探索失败（臂/机体碰撞）
 
-- 视频：`.../demo_07_exploration/demo.mp4`
-- 关键截图：`.../demo_07_exploration/keyframes/`
+- 视频：[打开 Demo 07](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_07_exploration/demo.mp4)
+- 关键截图：[keyframes](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_07_exploration/keyframes/)
 - 实验版本：两侧失败
 - 目标类别：sofa
 - 最终结果：`planner_stop`；路径较长仍无可靠目标接近
@@ -152,8 +165,8 @@ Demo 重跑批次：`mm_diagnose_repdemos_20261213`（`SAVE_DEMO_FRAMES=1`）
 
 ### Demo 08：large_bed_002 — ObjectMap 错误 STOP
 
-- 视频：`.../demo_08_false_positive/demo.mp4`
-- 关键截图：`stop_evidence/` + keyframes
+- 视频：[打开 Demo 08](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_08_false_positive/demo.mp4)
+- 关键截图：[keyframes](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_08_false_positive/keyframes/) · [stop_evidence](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_08_false_positive/stop_evidence/)
 - 实验版本：两侧均为 `wrong_or_invalid_observation_at_stop`
 - 目标类别：bed
 - 最终结果：在线 `objectmap_reliable` 触发 STOP；STOP 帧 GT **0 可见实例**
@@ -169,8 +182,8 @@ Demo 重跑批次：`mm_diagnose_repdemos_20261213`（`SAVE_DEMO_FRAMES=1`）
 
 ### Demo 09：large_chair_066 — 曾观测但未确认
 
-- 视频：`.../demo_09_observed_no_success/demo.mp4`
-- 关键截图：`.../demo_09_observed_no_success/keyframes/`
+- 视频：[打开 Demo 09](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_09_observed_no_success/demo.mp4)
+- 关键截图：[keyframes](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_09_observed_no_success/keyframes/)
 - 实验版本：fix30 `observed_but_no_confirmed_stop`；重跑预算耗尽同类
 - 目标类别：chair
 - 最终结果：episode 内 GT/观测曾成立，但无正确自动 STOP；终帧距离 ≈2.1 m
@@ -186,8 +199,8 @@ Demo 重跑批次：`mm_diagnose_repdemos_20261213`（`SAVE_DEMO_FRAMES=1`）
 
 ### Demo 10：large_plant_fill_099 — 远距离“观测”未确认
 
-- 视频：`.../demo_10_observed_no_success/demo.mp4`
-- 关键截图：`.../demo_10_observed_no_success/keyframes/`
+- 视频：[打开 Demo 10](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_10_observed_no_success/demo.mp4)
+- 关键截图：[keyframes](file:///media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/mm_objectnav_1000_v1/representative_demos_20261213/demo_10_observed_no_success/keyframes/)
 - 实验版本：两侧 `observed_but_no_confirmed_stop`
 - 目标类别：plant
 - 最终结果：评估器曾判 episode 级观测，但终帧距离 3–5 m，无确认 STOP
