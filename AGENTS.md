@@ -113,9 +113,9 @@
   1. 容器 `vln-rangercr10-integrate`（`adapters/habitat_rangercr10/docker-compose.integrate.yml`）  
   2. `source adapters/habitat_rangercr10/scripts/run_mm_formal_defaults.env`（**唯一**正式配置源）  
   3. 单轮 `adapters/habitat_rangercr10/scripts/run_apexnav_real_episode.sh`；批量 `adapters/habitat_rangercr10/evaluation/scripts/run_mm_objectnav_batch.sh`  
-  4. 清单 `EPISODE_LIST`→`mm_objectnav_1000_v1_large600_stage416_final.json`；PPO stage416 `model_18000` + z030；LOOK=`ppo_ee_rpy`；EXEC=`ppo_chassis`；膨胀 `inf020_soft030`；规划 `REVERSE_PLANNING_MODE=C`；`MAX_STEPS=400`/`MAX_EXPLORE_ACTIONS=374`；`CAMERA_FORWARD_OFFSET_M=0.52`；指标 `mm_v1`  
-  **已删除退役入口**（勿恢复）：`run_integrate_defaults.env`、agentA/B compose/`*_agentA/B.sh`。历史仅靠 Git/tag/`reports/`。  
+  4. 清单 `EPISODE_LIST`→`mm_objectnav_1000_v1_large600_stage416_final.json`；PPO stage416 `model_18000` + z030；LOOK=`ppo_ee_rpy`；EXEC=`ppo_chassis`；膨胀 **仅** `inf020_soft030`；规划 **仅** `REVERSE_PLANNING_MODE=C`；`MAX_STEPS=400`/`MAX_EXPLORE_ACTIONS=374`；`CAMERA_FORWARD_OFFSET_M=0.52`；指标 `mm_v1`  
+  **已删除**（勿恢复）：`run_integrate_defaults.env`、agentA/B 入口、Scheme A/B、gimbal blocked-recovery、历史 overlay 多档。历史仅靠 Git/tag/`reports/`。  
   Demo：正式关逐帧；代表性案例 2fps；勿默认 7fps。FORCE_SPAWN 须容器 `/workspace/...` 路径。
 - **机载 RGB 截图**：用 `env.observe_ee_only()`；禁止只调 `sync_agent_sensors()` 后读 `ee_rgb`（会贴地假视角）。
-- **中间产物**：污染/失败重试/wrapper pid/`*_clear` 重复件/look bundle `*.jsonl` 可删；保留最终 `ppo_look_*`、成功 demo 与证据目录。
-- **架构精简原则**：新功能只挂正式路径；不平行再加 compose/runner/defaults；不引入 Manager/Factory/Registry。
+- **中间产物**：污染/失败重试/wrapper pid/`*_clear` 重复件/look bundle `*.jsonl` 可删；保留最终 `ppo_look_*`、成功 demo 与证据目录。本地 runner 临时态已由 `.gitignore` 覆盖，勿提交。
+- **架构精简**：阶段已结束。新功能只挂正式路径；不平行加 compose/runner/defaults；不引入 Manager/Factory/Registry。下一阶段 Compact Ranger 单独提交。
