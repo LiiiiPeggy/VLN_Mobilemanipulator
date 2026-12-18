@@ -1,0 +1,6 @@
+{
+  "shared_npz": "/media/ubuntu/D/VLN_shared/reports/fullscale_camera_workspace/samples/joint_workspace_samples.npz",
+  "n_total": 30750,
+  "n_collision_free": 19028,
+  "seed": 0
+}

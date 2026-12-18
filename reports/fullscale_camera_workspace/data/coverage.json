@@ -1,0 +1,315 @@
+{
+  "assumptions": {
+    "table_height_m": 0.75,
+    "table_depth_m": 0.6,
+    "table_width_m": 1.2,
+    "table_front_x_m": 0.9,
+    "shelf_heights_m": [
+      0.4,
+      0.8,
+      1.2,
+      1.6
+    ],
+    "shelf_depth_m": 0.35,
+    "shelf_front_x_m": 1.0,
+    "target_cube_m": 0.08,
+    "floor_target_xy": [
+      1.2,
+      0.0
+    ],
+    "note": "ASSUMED furniture sizes for geometry illustration, not HM3D assets"
+  },
+  "intrinsics": {
+    "fx": 388.1910413097385,
+    "fy": 388.1910413097385,
+    "cx": 320.0,
+    "cy": 240.0,
+    "width": 640.0,
+    "height": 480.0,
+    "hfov_deg": 79.0,
+    "vfov_deg": 63.453048374758716,
+    "pixel_model": "square_pixels_from_hfov",
+    "source": "measure_fullscale_camera_workspace.pinhole_from_hfov"
+  },
+  "modes": {
+    "default_horizontal": {
+      "optical_agl": 0.8800023642890944,
+      "pitch_deg": -0.023023155248650996,
+      "table_plane_visible_height": {
+        "z_agl_min": 0.7234424507175925,
+        "z_agl_max": 1.0369348567233656,
+        "hits_agl": [
+          1.0369348567233656,
+          0.879900275134444,
+          0.7234424507175925
+        ]
+      },
+      "shelf_plane_visible_height": {
+        "z_agl_min": 0.7542539769284488,
+        "z_agl_max": 1.0060500057186084,
+        "hits_agl": [
+          1.0060500057186084,
+          0.8799203666290839,
+          0.7542539769284488
+        ]
+      },
+      "targets": {
+        "floor": {
+          "projection": {
+            "u": 117.38306437501691,
+            "v": 1310.947852208257,
+            "z": 0.3044296101299736,
+            "in_frame": false
+          },
+          "approx_pixel_width": 102.0113756067299,
+          "geometric_visible": false,
+          "detection_success": "not_evaluated_offline"
+        },
+        "table_inner": {
+          "projection": {
+            "u": 77.36834998029246,
+            "v": 377.30382536334093,
+            "z": 0.2541282427584589,
+            "in_frame": true
+          },
+          "approx_pixel_width": 122.20319539334388,
+          "geometric_visible": true,
+          "detection_success": "not_evaluated_offline"
+        },
+        "shelf_0p8": {
+          "projection": {
+            "u": 17.897382033186545,
+            "v": 315.8961754008447,
+            "z": 0.20410815628367568,
+            "in_frame": true
+          },
+          "approx_pixel_width": 152.15111375371748,
+          "geometric_visible": true,
+          "detection_success": "not_evaluated_offline"
+        },
+        "shelf_1p2": {
+          "projection": {
+            "u": 17.72960117371008,
+            "v": -445.39906961937857,
+            "z": 0.20394742434268645,
+            "in_frame": false
+          },
+          "approx_pixel_width": 152.2710247744922,
+          "geometric_visible": false,
+          "detection_success": "not_evaluated_offline"
+        }
+      },
+      "near_field_blind_m": 2.297012498405786
+    },
+    "pitch_down_30": {
+      "optical_agl": 0.8800023642890944,
+      "pitch_deg": -30.0,
+      "table_plane_visible_height": {
+        "z_agl_min": 0.40974224268932713,
+        "z_agl_max": 0.887660426309332,
+        "hits_agl": [
+          0.887660426309332,
+          0.733320392701198,
+          0.40974224268932713
+        ]
+      },
+      "shelf_plane_visible_height": {
+        "z_agl_min": 0.5022910422642213,
+        "z_agl_max": 0.8861532935236898,
+        "hits_agl": [
+          0.8861532935236898,
+          0.7621879061606791,
+          0.5022910422642213
+        ]
+      },
+      "targets": {
+        "floor": {
+          "projection": {
+            "u": 229.74158014213475,
+            "v": 566.8983717737151,
+            "z": 0.6833254097156138,
+            "in_frame": false
+          },
+          "approx_pixel_width": 45.4472830414775,
+          "geometric_visible": false,
+          "detection_success": "not_evaluated_offline"
+        },
+        "table_inner": {
+          "projection": {
+            "u": 87.28206026863526,
+            "v": 168.1018791524022,
+            "z": 0.2650241395263919,
+            "in_frame": true
+          },
+          "approx_pixel_width": 117.17907417896362,
+          "geometric_visible": true,
+          "detection_success": "not_evaluated_offline"
+        },
+        "shelf_0p8": {
+          "projection": {
+            "u": 6.483468152595606,
+            "v": 107.02549209770825,
+            "z": 0.19672286933717012,
+            "in_frame": true
+          },
+          "approx_pixel_width": 157.86310666073277,
+          "geometric_visible": true,
+          "detection_success": "not_evaluated_offline"
+        },
+        "shelf_1p2": {
+          "projection": null,
+          "approx_pixel_width": null,
+          "geometric_visible": false,
+          "detection_success": "not_evaluated_offline"
+        }
+      },
+      "near_field_blind_m": 1.3698056495551647
+    },
+    "pitch_up_30": {
+      "optical_agl": 0.8800023642890944,
+      "pitch_deg": 30.0,
+      "table_plane_visible_height": {
+        "z_agl_min": 0.8728187412592872,
+        "z_agl_max": 1.3523678890871758,
+        "hits_agl": [
+          1.3523678890871758,
+          1.0266843358769908,
+          0.8728187412592872
+        ]
+      },
+      "shelf_plane_visible_height": {
+        "z_agl_min": 0.8742325028296825,
+        "z_agl_max": 1.2594047389652647,
+        "hits_agl": [
+          1.2594047389652647,
+          0.9978168224175097,
+          0.8742325028296825
+        ]
+      },
+      "targets": {
+        "floor": {
+          "projection": null,
+          "approx_pixel_width": null,
+          "geometric_visible": false,
+          "detection_success": "not_evaluated_offline"
+        },
+        "table_inner": {
+          "projection": {
+            "u": -32.38970491550816,
+            "v": 694.6252702872588,
+            "z": 0.17502177523729756,
+            "in_frame": false
+          },
+          "approx_pixel_width": 177.43668330797004,
+          "geometric_visible": false,
+          "detection_success": "not_evaluated_offline"
+        },
+        "shelf_0p8": {
+          "projection": {
+            "u": -73.54053709015227,
+            "v": 578.5350287100695,
+            "z": 0.1567205050480758,
+            "in_frame": false
+          },
+          "approx_pixel_width": 198.15711604076645,
+          "geometric_visible": false,
+          "detection_success": "not_evaluated_offline"
+        },
+        "shelf_1p2": {
+          "projection": {
+            "u": 147.1030937194162,
+            "v": 11.759852629461392,
+            "z": 0.35672050504807573,
+            "in_frame": true
+          },
+          "approx_pixel_width": 87.05774651388127,
+          "geometric_visible": true,
+          "detection_success": "not_evaluated_offline"
+        }
+      },
+      "near_field_blind_m": 31.311738607979805
+    }
+  },
+  "occlusion_example": {
+    "camera_optical_pos_b": [
+      0.8959393726553887,
+      -0.1588802037306936,
+      0.4729023642890944
+    ],
+    "camera_optical_agl": 0.8800023642890944,
+    "table_edge_xyz_b": [
+      0.9,
+      0.0,
+      0.3429
+    ],
+    "table_edge_agl": 0.75,
+    "target_xyz_b": [
+      1.25,
+      0.0,
+      0.3829
+    ],
+    "target_agl": 0.79,
+    "los_hit_front_plane_agl": 0.8789701510654641,
+    "occluded_by_table_edge": false,
+    "assumptions": {
+      "table_height_m": 0.75,
+      "table_depth_m": 0.6,
+      "table_width_m": 1.2,
+      "table_front_x_m": 0.9,
+      "shelf_heights_m": [
+        0.4,
+        0.8,
+        1.2,
+        1.6
+      ],
+      "shelf_depth_m": 0.35,
+      "shelf_front_x_m": 1.0,
+      "target_cube_m": 0.08,
+      "floor_target_xy": [
+        1.2,
+        0.0
+      ],
+      "note": "ASSUMED furniture sizes for geometry illustration, not HM3D assets"
+    }
+  },
+  "multi_view_shelf_union": {
+    "bands": [
+      {
+        "z_agl_min": 0.7542539769284488,
+        "z_agl_max": 1.0060500057186084,
+        "hits_agl": [
+          1.0060500057186084,
+          0.8799203666290839,
+          0.7542539769284488
+        ]
+      },
+      {
+        "z_agl_min": 0.5022910422642213,
+        "z_agl_max": 0.8861532935236898,
+        "hits_agl": [
+          0.8861532935236898,
+          0.7621879061606791,
+          0.5022910422642213
+        ]
+      },
+      {
+        "z_agl_min": 0.8742325028296825,
+        "z_agl_max": 1.2594047389652647,
+        "hits_agl": [
+          1.2594047389652647,
+          0.9978168224175097,
+          0.8742325028296825
+        ]
+      }
+    ],
+    "z_agl_min": 0.5022910422642213,
+    "z_agl_max": 1.2594047389652647,
+    "note": "same optical position, pitch-only; translation modes reported separately from samples"
+  },
+  "vfov_vs_optical_axis": {
+    "single_frame_hfov_deg": 79.0,
+    "single_frame_vfov_deg": 63.453048374758716,
+    "optical_axis_adjust": "arm pitch/yaw of camera optical frame",
+    "multi_view_union": "union of frusta over reachable poses"
+  }
+}

@@ -1,0 +1,440 @@
+{
+  "policy": "/home/ubuntu/locomani/LocoManip_Lab/models/ranger_cr10/stage416/model_18000.pt",
+  "sha256": "58d468a99a581696e99e3caf02121230148998dfd4bd72ee3f0e3cc2a8883cdc",
+  "command_box": {
+    "FULL_BOUNDS_pos_xyz_m": [
+      [
+        0.0,
+        0.6
+      ],
+      [
+        -0.435,
+        0.065
+      ],
+      [
+        -0.4,
+        0.6
+      ]
+    ],
+    "FULL_BOUNDS_rpy_deg": [
+      [
+        -30,
+        30
+      ],
+      [
+        -30,
+        30
+      ],
+      [
+        -30,
+        30
+      ]
+    ],
+    "relative_to": "stage416_default_TCP_[0.6998,-0.065,0.4727]",
+    "note": "command limits \u2260 guaranteed stable tracking"
+  },
+  "trajectories": {
+    "raise_z030": {
+      "exists": true,
+      "path": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_raise_stage416_m18000_z030.json",
+      "ee_pos_err_final": 0.08530095835513425,
+      "ee_ori_err_deg_final": 5.456976755255715,
+      "base_drift_m": 0.0006171708634397188,
+      "tcp_agl_mujoco_m": 1.1835418219773977,
+      "n_policy_steps": 90,
+      "control": {
+        "type": "teleop_conditioned_ee_pose",
+        "vel_cmd": [
+          0.0,
+          0.0
+        ],
+        "ee_offset_pos": [
+          0.0,
+          0.0,
+          0.3
+        ],
+        "ee_offset_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "note": "Native ee_command_from_offset; not IK joint targets"
+      },
+      "pose": {
+        "name": "raise_z030",
+        "q": [
+          0.11299133284770226,
+          0.5839518817836991,
+          -1.951606706508803,
+          -1.777112081167631,
+          -1.5528778184957106,
+          0.008087597554592972
+        ],
+        "tcp_pos_b": [
+          0.7387441798966092,
+          -0.14088591451296795,
+          0.7717344702428622
+        ],
+        "tcp_agl_m": 1.1788344702428621,
+        "optical_pos_b": [
+          0.740863150606471,
+          -0.20075639637650824,
+          0.8712390661950364
+        ],
+        "optical_agl_m": 1.2783390661950365,
+        "optical_R": [
+          [
+            0.09489720974272171,
+            -0.003925937417016054,
+            0.9954793350936239
+          ],
+          [
+            -0.9954546534093236,
+            0.007696585818793615,
+            0.09492521041565867
+          ],
+          [
+            -0.008034462568772634,
+            -0.9999626740944538,
+            -0.0031777081520135563
+          ]
+        ],
+        "pitch_deg": -0.1820695720534735,
+        "yaw_deg": 5.447042816673075,
+        "roll_deg": -0.46034807300269914,
+        "forward_offset_m": 0.740863150606471,
+        "lateral_offset_m": -0.20075639637650824,
+        "joint_slack_rad": 0.8270086671522977,
+        "source": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_raise_stage416_m18000_z030.json"
+      }
+    },
+    "raise_z000": {
+      "exists": true,
+      "path": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_raise_stage416_m18000_z000.json",
+      "ee_pos_err_final": 0.09704141099313611,
+      "ee_ori_err_deg_final": 2.6955177999369253,
+      "base_drift_m": 0.0004658230620456524,
+      "tcp_agl_mujoco_m": 0.8578969072593087,
+      "n_policy_steps": 65,
+      "control": {
+        "type": "teleop_conditioned_ee_pose",
+        "vel_cmd": [
+          0.0,
+          0.0
+        ],
+        "ee_offset_pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ee_offset_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "note": "Native ee_command_from_offset; not IK joint targets"
+      },
+      "pose": {
+        "name": "raise_z000",
+        "q": [
+          0.15123650216380735,
+          0.4938948730267429,
+          -2.4991422723781045,
+          -1.139595238912193,
+          -1.466723760680537,
+          0.0001253852984473062
+        ],
+        "tcp_pos_b": [
+          0.7514656415337537,
+          -0.14271624121357274,
+          0.446093934885272
+        ],
+        "tcp_agl_m": 0.853193934885272,
+        "optical_pos_b": [
+          0.7506836025024888,
+          -0.20179786603720679,
+          0.5460883310992606
+        ],
+        "optical_agl_m": 0.9531883310992606,
+        "optical_R": [
+          [
+            0.0471426807907931,
+            -0.003223188092200512,
+            0.9988829654701192
+          ],
+          [
+            -0.9988881438666739,
+            -0.00036137302517442343,
+            0.047141759111509696
+          ],
+          [
+            0.00020902260241354516,
+            -0.9999947402201966,
+            -0.0032366404639236337
+          ]
+        ],
+        "pitch_deg": -0.1854461621691501,
+        "yaw_deg": 2.702039436007494,
+        "roll_deg": 0.011976175758768096,
+        "forward_offset_m": 0.7506836025024888,
+        "lateral_offset_m": -0.20179786603720679,
+        "joint_slack_rad": 0.3608577276218954,
+        "source": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_raise_stage416_m18000_z000.json"
+      }
+    },
+    "look_level": {
+      "exists": true,
+      "path": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_look_bundle_stage416_m18000_z030/look_level.json",
+      "ee_pos_err_final": 0.0853008920150732,
+      "ee_ori_err_deg_final": 5.456979185281966,
+      "base_drift_m": 0.0009793354174469668,
+      "tcp_agl_mujoco_m": 1.1835419032006131,
+      "n_policy_steps": 85,
+      "control": {
+        "type": "teleop_conditioned_ee_pose",
+        "vel_cmd": [
+          0.0,
+          0.0
+        ],
+        "ee_offset_pos": [
+          0.0,
+          0.0,
+          0.3
+        ],
+        "ee_offset_rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "note": "LOOK uses trained teleop-PPO EE orientation; Z hold keeps raised height. Not gimbal / not IK."
+      },
+      "pose": {
+        "name": "look_level",
+        "q": [
+          0.11299145901521142,
+          0.5839520597897557,
+          -1.9516066673714594,
+          -1.7771122522472667,
+          -1.552877732099664,
+          0.00808764439777315
+        ],
+        "tcp_pos_b": [
+          0.7387440912034731,
+          -0.1408858863855988,
+          0.7717345430764383
+        ],
+        "tcp_agl_m": 1.1788345430764382,
+        "optical_pos_b": [
+          0.7408630601706622,
+          -0.20075637329482315,
+          0.8712391360298074
+        ],
+        "optical_agl_m": 1.2783391360298073,
+        "optical_R": [
+          [
+            0.09489724951793814,
+            -0.003925896369409791,
+            0.9954793314638062
+          ],
+          [
+            -0.9954546492350127,
+            0.007696637213144193,
+            0.0949252500234095
+          ],
+          [
+            -0.008034509961892443,
+            -0.9999626738600322,
+            -0.0031776620912789015
+          ]
+        ],
+        "pitch_deg": -0.18206693295445206,
+        "yaw_deg": 5.4470450955359455,
+        "roll_deg": -0.4603507884624206,
+        "forward_offset_m": 0.7408630601706622,
+        "lateral_offset_m": -0.20075637329482315,
+        "joint_slack_rad": 0.8270085409847885,
+        "source": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_look_bundle_stage416_m18000_z030/look_level.json"
+      }
+    },
+    "look_up": {
+      "exists": true,
+      "path": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_look_bundle_stage416_m18000_z030/look_up.json",
+      "ee_pos_err_final": 0.09267827469349642,
+      "ee_ori_err_deg_final": 1.3224239500428625,
+      "base_drift_m": 0.0009878046264305564,
+      "tcp_agl_mujoco_m": 1.1904600171909332,
+      "n_policy_steps": 85,
+      "control": {
+        "type": "teleop_conditioned_ee_pose",
+        "vel_cmd": [
+          0.0,
+          0.0
+        ],
+        "ee_offset_pos": [
+          0.0,
+          0.0,
+          0.3
+        ],
+        "ee_offset_rpy": [
+          0.0,
+          -0.5235987755982988,
+          0.0
+        ],
+        "note": "LOOK uses trained teleop-PPO EE orientation; Z hold keeps raised height. Not gimbal / not IK."
+      },
+      "pose": {
+        "name": "look_up",
+        "q": [
+          0.1802267059126111,
+          0.6476371455079829,
+          -2.2210837825401923,
+          -1.034412755240478,
+          -1.4334740354452955,
+          -0.0778458695795019
+        ],
+        "tcp_pos_b": [
+          0.7593725052724563,
+          -0.13574688098189472,
+          0.7786378419341643
+        ],
+        "tcp_agl_m": 1.1857378419341642,
+        "optical_pos_b": [
+          0.7069782195141746,
+          -0.19615102562558331,
+          0.8628774251524535
+        ],
+        "optical_agl_m": 1.2699774251524536,
+        "optical_R": [
+          [
+            0.022510459747548058,
+            0.5037833852897798,
+            0.8635366696949949
+          ],
+          [
+            -0.999743521185792,
+            0.013489485367573216,
+            0.01819136145403089
+          ],
+          [
+            -0.002484159613871861,
+            -0.8637246867436906,
+            0.5039578300418851
+          ]
+        ],
+        "pitch_deg": 30.262195209138078,
+        "yaw_deg": 1.206820891234471,
+        "roll_deg": -0.16478800622899045,
+        "forward_offset_m": 0.7069782195141746,
+        "lateral_offset_m": -0.19615102562558331,
+        "joint_slack_rad": 0.6389162174598075,
+        "source": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_look_bundle_stage416_m18000_z030/look_up.json"
+      }
+    },
+    "look_down": {
+      "exists": true,
+      "path": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_look_bundle_stage416_m18000_z030/look_down.json",
+      "ee_pos_err_final": 0.06924303727485001,
+      "ee_ori_err_deg_final": 6.320658114439888,
+      "base_drift_m": 0.0010260277953828385,
+      "tcp_agl_mujoco_m": 1.2136289540021448,
+      "n_policy_steps": 85,
+      "control": {
+        "type": "teleop_conditioned_ee_pose",
+        "vel_cmd": [
+          0.0,
+          0.0
+        ],
+        "ee_offset_pos": [
+          0.0,
+          0.0,
+          0.3
+        ],
+        "ee_offset_rpy": [
+          0.0,
+          0.5235987755982988,
+          0.0
+        ],
+        "note": "LOOK uses trained teleop-PPO EE orientation; Z hold keeps raised height. Not gimbal / not IK."
+      },
+      "pose": {
+        "name": "look_down",
+        "q": [
+          0.16504188418697377,
+          0.4451532097288627,
+          -1.6451260848729754,
+          -2.4285280404185383,
+          -1.5298812764453114,
+          0.07585384068162901
+        ],
+        "tcp_pos_b": [
+          0.7057328763965802,
+          -0.12755843715415188,
+          0.8017833476023636
+        ],
+        "tcp_agl_m": 1.2088833476023635,
+        "optical_pos_b": [
+          0.7547950907481176,
+          -0.18649059576585014,
+          0.8890188280867206
+        ],
+        "optical_agl_m": 1.2961188280867206,
+        "optical_R": [
+          [
+            0.09314621945187941,
+            -0.4699520974267255,
+            0.8777635261994217
+          ],
+          [
+            -0.9944998697914523,
+            -0.001507376383740469,
+            0.10472696310512328
+          ],
+          [
+            -0.04789353595848221,
+            -0.8826906332009299,
+            -0.46750770611053505
+          ]
+        ],
+        "pitch_deg": -27.87263758817973,
+        "yaw_deg": 6.803861511093875,
+        "roll_deg": -3.1057419803353543,
+        "forward_offset_m": 0.7547950907481176,
+        "lateral_offset_m": -0.18649059576585014,
+        "joint_slack_rad": 0.7114719595814618,
+        "source": "/media/ubuntu/D/VLN_shared/runs/habitat_rangercr10/ppo_look_bundle_stage416_m18000_z030/look_down.json"
+      }
+    }
+  },
+  "steady_eval": {
+    "path": "/home/ubuntu/locomani/LocoManip_Lab/outputs/stage416/ppo_precision_20k_seed42/eval_steady_special_416_18000.csv",
+    "by_category": {
+      "default": {
+        "n_seeds": 3,
+        "success50_5_mean": 0.011111111111111112,
+        "pos_median_mm_mean": 96.83913981062894,
+        "base_drift_mm_mean": 6.516715201238791,
+        "dz": 0.0,
+        "pitch_deg": 0.0
+      },
+      "high_60_pitch30": {
+        "n_seeds": 3,
+        "success50_5_mean": 0.9277777777777777,
+        "pos_median_mm_mean": 34.37500997497756,
+        "base_drift_mm_mean": 5.8311643078923225,
+        "dz": 0.6,
+        "pitch_deg": 30.0
+      }
+    }
+  },
+  "status": {
+    "ik_reachable": "measured_in_this_report",
+    "command_box_limits": "FULL_BOUNDS from workspace_limits.py (stage416)",
+    "policy_stable_tracking": "only poses with trajectory/eval evidence below; 0.88m stage410 home not directly re-rolled this session",
+    "scale_cross_check": "0.7\u00d7 Habitat FK raised optical\u22480.881m (ppo_raise_habitat_fk_070.json) \u2248 1.0\u00d7 stage410 optical; do not treat scale product as new measurement"
+  },
+  "heldout_eval": {
+    "path": "/home/ubuntu/locomani/LocoManip_Lab/outputs/stage416/ppo_precision_20k_seed42/eval_heldout_416_18000.csv",
+    "n": 120,
+    "success50_5_mean": 0.5883333333333335
+  }
+}

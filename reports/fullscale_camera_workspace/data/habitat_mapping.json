@@ -1,0 +1,296 @@
+{
+  "habitat_default_init": {
+    "optical_in_agent": [
+      0.0,
+      0.88,
+      0.0
+    ],
+    "look": "horizontal_forward",
+    "roll": 0.0,
+    "note": "ApexNav/HM3D ObjectNav aligned; ignores real forward/lateral mount bias at init"
+  },
+  "real_default_reference": {
+    "optical_in_base": [
+      0.8959393726553887,
+      -0.1588802037306936,
+      0.4729023642890944
+    ],
+    "optical_agl": 0.8800023642890944,
+    "forward_bias_m": 0.8959393726553887,
+    "lateral_bias_m": -0.1588802037306936,
+    "as_hab_agent_xyz": [
+      0.8959393726553887,
+      0.8800023642890944,
+      0.1588802037306936
+    ],
+    "mapping_error_vs_habit_init": {
+      "dxy_m": 0.9099177317821859,
+      "dz_m": 2.3642890943920136e-06,
+      "pitch_deg": -0.023023155248650996,
+      "yaw_deg": 0.011350693557542221,
+      "roll_deg": 0.005291003302143479
+    }
+  },
+  "coordinate_notes": {
+    "base": "X forward, Y left, Z up; wheel contact z_world=0; base_link_z=0.4071",
+    "optical": "OpenCV +X right +Y down +Z forward",
+    "habitat_agent": "Y up; report overlay deltas so init stays at 0.88 without double-counting mount XY bias",
+    "rotation_units": "degrees in JSON summaries; radians in solvers"
+  },
+  "candidate_overlays": [
+    {
+      "name": "horizontal_forward_0p88",
+      "relative_to_real_default": {
+        "d_forward_m": 0.00039387081193931195,
+        "d_left_m": 0.20425825060541528,
+        "d_up_m": 2.520185420684662e-06,
+        "dpitch_deg": 0.022887549881497778,
+        "dyaw_deg": -0.011999495755464152,
+        "droll_deg": -0.005355222225661297,
+        "rotation_order": "R = Rz(dyaw) @ Ry(dpitch) @ Rx(droll) on optical axes expressed in base/Habitat-up",
+        "optical_axis": "+Z_optical_forward_OpenCV; Habitat_render = optical @ Rx(pi)"
+      },
+      "habitat_camera_xyz_if_overlay": [
+        0.00039387081193931195,
+        0.8800025201854207,
+        -0.20425825060541528
+      ],
+      "continuous_verified": true,
+      "policy_evidence": "unverified"
+    },
+    {
+      "name": "high_look_down",
+      "relative_to_real_default": {
+        "d_forward_m": -0.7792554450336608,
+        "d_left_m": 0.8316235313233825,
+        "d_up_m": 0.47002290869057695,
+        "dpitch_deg": -29.97648262846486,
+        "dyaw_deg": -0.012793141556446105,
+        "droll_deg": -0.004906839891808476,
+        "rotation_order": "R = Rz(dyaw) @ Ry(dpitch) @ Rx(droll) on optical axes expressed in base/Habitat-up",
+        "optical_axis": "+Z_optical_forward_OpenCV; Habitat_render = optical @ Rx(pi)"
+      },
+      "habitat_camera_xyz_if_overlay": [
+        -0.7792554450336608,
+        1.350022908690577,
+        -0.8316235313233825
+      ],
+      "continuous_verified": true,
+      "policy_evidence": "unverified"
+    },
+    {
+      "name": "low_observe",
+      "relative_to_real_default": {
+        "d_forward_m": 0.343878492781185,
+        "d_left_m": 0.6781376094197548,
+        "d_up_m": -0.3300021528601277,
+        "dpitch_deg": 10.023041492165307,
+        "dyaw_deg": -0.01137708593465727,
+        "droll_deg": -0.005280103409555142,
+        "rotation_order": "R = Rz(dyaw) @ Ry(dpitch) @ Rx(droll) on optical axes expressed in base/Habitat-up",
+        "optical_axis": "+Z_optical_forward_OpenCV; Habitat_render = optical @ Rx(pi)"
+      },
+      "habitat_camera_xyz_if_overlay": [
+        0.343878492781185,
+        0.5499978471398723,
+        -0.6781376094197548
+      ],
+      "continuous_verified": true,
+      "policy_evidence": "unverified"
+    },
+    {
+      "name": "forward_reach_level",
+      "relative_to_real_default": {
+        "d_forward_m": 0.2540596149000006,
+        "d_left_m": 0.20423669324344057,
+        "d_up_m": -1.9222887208680817e-06,
+        "dpitch_deg": 0.02301046067754983,
+        "dyaw_deg": -0.011438617510101256,
+        "droll_deg": -0.00528078607884374,
+        "rotation_order": "R = Rz(dyaw) @ Ry(dpitch) @ Rx(droll) on optical axes expressed in base/Habitat-up",
+        "optical_axis": "+Z_optical_forward_OpenCV; Habitat_render = optical @ Rx(pi)"
+      },
+      "habitat_camera_xyz_if_overlay": [
+        0.2540596149000006,
+        0.8799980777112791,
+        -0.20423669324344057
+      ],
+      "continuous_verified": true,
+      "policy_evidence": "unverified"
+    },
+    {
+      "name": "left_side_view",
+      "relative_to_real_default": {
+        "d_forward_m": 0.04371096553086451,
+        "d_left_m": 0.47747870403255177,
+        "d_up_m": -1.1343535415431205e-06,
+        "dpitch_deg": 0.022942253546578514,
+        "dyaw_deg": 34.98884710111873,
+        "droll_deg": -0.005229098780125754,
+        "rotation_order": "R = Rz(dyaw) @ Ry(dpitch) @ Rx(droll) on optical axes expressed in base/Habitat-up",
+        "optical_axis": "+Z_optical_forward_OpenCV; Habitat_render = optical @ Rx(pi)"
+      },
+      "habitat_camera_xyz_if_overlay": [
+        0.04371096553086451,
+        0.8799988656464585,
+        -0.47747870403255177
+      ],
+      "continuous_verified": true,
+      "policy_evidence": "unverified"
+    },
+    {
+      "name": "right_side_view",
+      "relative_to_real_default": {
+        "d_forward_m": -0.3105693528979454,
+        "d_left_m": -0.12824930923310704,
+        "d_up_m": 0.028704807919620157,
+        "dpitch_deg": -0.7824138731514078,
+        "dyaw_deg": -34.637467525909,
+        "droll_deg": -3.831628560723053,
+        "rotation_order": "R = Rz(dyaw) @ Ry(dpitch) @ Rx(droll) on optical axes expressed in base/Habitat-up",
+        "optical_axis": "+Z_optical_forward_OpenCV; Habitat_render = optical @ Rx(pi)"
+      },
+      "habitat_camera_xyz_if_overlay": [
+        -0.3105693528979454,
+        0.9087048079196202,
+        0.12824930923310704
+      ],
+      "continuous_verified": true,
+      "policy_evidence": "unverified"
+    },
+    {
+      "name": "policy_z030_level",
+      "relative_to_real_default": {
+        "d_forward_m": -0.1550762220489177,
+        "d_left_m": -0.04187619264581466,
+        "d_up_m": 0.39833670190594206,
+        "dpitch_deg": -0.15904641680482248,
+        "dyaw_deg": 5.435692123115532,
+        "droll_deg": -0.46563907630484264,
+        "rotation_order": "R = Rz(dyaw) @ Ry(dpitch) @ Rx(droll) on optical axes expressed in base/Habitat-up",
+        "optical_axis": "+Z_optical_forward_OpenCV; Habitat_render = optical @ Rx(pi)"
+      },
+      "habitat_camera_xyz_if_overlay": [
+        -0.1550762220489177,
+        1.2783367019059422,
+        0.04187619264581466
+      ],
+      "continuous_verified": true,
+      "policy_evidence": "stage416_model_18000_trajectory"
+    },
+    {
+      "name": "policy_look_up",
+      "relative_to_real_default": {
+        "d_forward_m": -0.1889611531412141,
+        "d_left_m": -0.03727082189488973,
+        "d_up_m": 0.3899750608633592,
+        "dpitch_deg": 30.28521836438673,
+        "dyaw_deg": 1.1954701976769286,
+        "droll_deg": -0.17007900953113392,
+        "rotation_order": "R = Rz(dyaw) @ Ry(dpitch) @ Rx(droll) on optical axes expressed in base/Habitat-up",
+        "optical_axis": "+Z_optical_forward_OpenCV; Habitat_render = optical @ Rx(pi)"
+      },
+      "habitat_camera_xyz_if_overlay": [
+        -0.1889611531412141,
+        1.2699750608633593,
+        0.03727082189488973
+      ],
+      "continuous_verified": true,
+      "policy_evidence": "stage416_model_18000_trajectory"
+    },
+    {
+      "name": "policy_look_down",
+      "relative_to_real_default": {
+        "d_forward_m": -0.14114428190727113,
+        "d_left_m": -0.027610392035156556,
+        "d_up_m": 0.41611646379762623,
+        "dpitch_deg": -27.84961443293108,
+        "dyaw_deg": 6.792510817536333,
+        "droll_deg": -3.111032983637498,
+        "rotation_order": "R = Rz(dyaw) @ Ry(dpitch) @ Rx(droll) on optical axes expressed in base/Habitat-up",
+        "optical_axis": "+Z_optical_forward_OpenCV; Habitat_render = optical @ Rx(pi)"
+      },
+      "habitat_camera_xyz_if_overlay": [
+        -0.14114428190727113,
+        1.2961164637976261,
+        0.027610392035156556
+      ],
+      "continuous_verified": true,
+      "policy_evidence": "stage416_model_18000_trajectory"
+    },
+    {
+      "name": "policy_z000",
+      "relative_to_real_default": {
+        "d_forward_m": -0.14525577015289992,
+        "d_left_m": -0.0429176623065132,
+        "d_up_m": 0.0731859668101662,
+        "dpitch_deg": -0.1624230069204991,
+        "dyaw_deg": 2.690688742449952,
+        "droll_deg": 0.006685172456624616,
+        "rotation_order": "R = Rz(dyaw) @ Ry(dpitch) @ Rx(droll) on optical axes expressed in base/Habitat-up",
+        "optical_axis": "+Z_optical_forward_OpenCV; Habitat_render = optical @ Rx(pi)"
+      },
+      "habitat_camera_xyz_if_overlay": [
+        -0.14525577015289992,
+        0.9531859668101662,
+        0.0429176623065132
+      ],
+      "continuous_verified": true,
+      "policy_evidence": "stage416_model_18000_trajectory"
+    }
+  ],
+  "conversion_tests_requested": [
+    {
+      "name": "zero_increment",
+      "d": [
+        0,
+        0,
+        0
+      ],
+      "rpy_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "raise_plus_0p10",
+      "d": [
+        0,
+        0,
+        0.1
+      ],
+      "rpy_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "lateral_plus_0p10",
+      "d": [
+        0,
+        0.1,
+        0
+      ],
+      "rpy_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "look_down_30",
+      "d": [
+        0,
+        0,
+        0
+      ],
+      "rpy_deg": [
+        0,
+        -30,
+        0
+      ]
+    }
+  ]
+}
