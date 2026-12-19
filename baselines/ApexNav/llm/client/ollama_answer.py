@@ -10,6 +10,10 @@ def ollama_respond(model, prompt):
     }
     history = system_prompts + [msg]
     
-    response = chat(model=model, messages=history, stream=False),
+    ################################
+    # qwen3:8b thinking traces break short-answer parsing.
+    ################################
+    response = chat(model=model, messages=history, stream=False, think=False),
     return response[0].message.content
+    ################################
     

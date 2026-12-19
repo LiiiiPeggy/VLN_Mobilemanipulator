@@ -23,6 +23,21 @@ export TRANSFORMERS_CACHE=/shared/cache/huggingface
 export TORCH_HOME=/shared/cache/torch
 export TRANSFORMERS_OFFLINE=1
 export HF_HUB_OFFLINE=1
+################################
+# ApexNav LLM is local Ollama qwen3:8b; bridge net cannot use container localhost.
+################################
+GW="$(python - <<'PY'
+import socket, struct
+with open("/proc/net/route") as f:
+    for line in f.readlines()[1:]:
+        fields = line.split()
+        if fields[1] == "00000000":
+            print(socket.inet_ntoa(struct.pack("<L", int(fields[2], 16))))
+            break
+PY
+)"
+export OLLAMA_HOST="${OLLAMA_HOST:-http://${GW}:11434}"
+################################
 
 set +u
 source /opt/ros/noetic/setup.bash

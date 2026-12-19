@@ -13,6 +13,17 @@ import heapq
  
 from src.utils import resize_image
 from src.const import *
+################################
+# Local Ollama qwen3:8b adapter
+from src.llm_local import (
+    call_ollama_chat,
+    chat_extra_kwargs,
+    clean_llm_text,
+    local_ollama_enabled,
+    retry_sleep_seconds,
+    strip_images_enabled,
+)
+################################
 
 
 
@@ -30,9 +41,13 @@ qwen_client = OpenAI(
 
 def format_content(contents):
     formated_content = []
+    ################################
+    # qwen3:8b is text-only: keep captions, drop image_url payloads.
+    drop_images = strip_images_enabled()
+    ################################
     for c in contents:
         formated_content.append({"type": "text", "text": c[0]})
-        if len(c) == 2:
+        if len(c) == 2 and not drop_images:
             formated_content.append(
                 {
                     "type": "image_url",
@@ -89,6 +104,12 @@ def call_openai_api(sys_prompt, contents) -> Optional[str]:
     ]
     while retry_count < max_tries:
         try:
+            ################################
+            # Native /api/chat with think=false; OpenAI-compat may spend tokens on reasoning.
+            if local_ollama_enabled():
+                return call_ollama_chat(sys_prompt, contents, temperature=0.7, num_predict=1024)
+            extra = chat_extra_kwargs()
+            ################################
             if mode == 'gpt':
                 completion = gpt_client.chat.completions.create(
                     model=GPT_MODEL,
@@ -96,6 +117,7 @@ def call_openai_api(sys_prompt, contents) -> Optional[str]:
                     temperature=0.95,
                     max_tokens=4096,
                     presence_penalty=0,
+                    **extra,
                 )
             else:
                 completion = qwen_client.chat.completions.create(
@@ -105,8 +127,11 @@ def call_openai_api(sys_prompt, contents) -> Optional[str]:
                     max_tokens=4096,
                     top_p=0.7,
                     presence_penalty=0,
+                    **extra,
                 )
-            return completion.choices[0].message.content
+            ################################
+            return clean_llm_text(completion.choices[0].message.content)
+            ################################
         except openai.RateLimitError as e:
             print("Rate limit error, waiting for 60s")
             time.sleep(30)
@@ -117,7 +142,9 @@ def call_openai_api(sys_prompt, contents) -> Optional[str]:
             err_text = str(e).lower()
             if "content management policy" in err_text or "response was filtered" in err_text:
                 return "Continue Exploration"
-            time.sleep(60)
+            ################################
+            time.sleep(retry_sleep_seconds())
+            ################################
             retry_count += 1
             continue
 

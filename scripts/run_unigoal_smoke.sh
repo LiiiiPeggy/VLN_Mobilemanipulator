@@ -10,9 +10,22 @@ set -a
 # shellcheck disable=SC1091
 source "$ROOT/baselines/UniGoal/.env"
 set +a
+################################
+# Force local Ollama qwen3:8b after sourcing .env.
+################################
+docker start vln-unigoal >/dev/null 2>&1 || true
+GW="$(docker exec vln-unigoal bash -lc "ip route | awk '/default/{print \$3; exit}'")"
+export GPT_MODEL="${GPT_MODEL_LOCAL:-qwen3:8b}"
+export GPT_VLM_MODEL="$GPT_MODEL"
+export OPENAI_API_KEY=ollama
+export GPT_OPENAI_KEY=ollama
+export OPENAI_BASE_URL="http://${GW}:11434/v1"
+export GPT_END_POINT="$OPENAI_BASE_URL"
+export OLLAMA_STRIP_IMAGES="${OLLAMA_STRIP_IMAGES:-1}"
+################################
 LOG="/workspace/runs/${STAMP}_${GOAL_TYPE}.log"
 docker exec -e OPENAI_API_KEY -e GPT_OPENAI_KEY -e OPENAI_BASE_URL -e GPT_END_POINT \
-  -e GPT_MODEL -e GPT_VLM_MODEL \
+  -e GPT_MODEL -e GPT_VLM_MODEL -e OLLAMA_STRIP_IMAGES \
   -e BERT_BASE_UNCASED_PATH=/shared/cache/huggingface/bert-base-uncased \
   -e HF_HUB_OFFLINE=1 -e TRANSFORMERS_OFFLINE=1 \
   -e OPENAI_TIMEOUT="${OPENAI_TIMEOUT:-180}" \

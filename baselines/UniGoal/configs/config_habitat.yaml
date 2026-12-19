@@ -68,7 +68,11 @@ map_size_cm: 3600
 map_resolution: 5
 
 # LLM and VLM
-llm_model: "llama3.2-vision"
-vlm_model: "llama3.2-vision"
+################################
+# Local Ollama qwen3:8b. Bridge containers override base_url via OPENAI_BASE_URL.
+################################
+llm_model: "qwen3:8b"
+vlm_model: "qwen3:8b"
 api_key: "ollama"
 base_url: "http://localhost:11434/v1/"
+################################

@@ -112,10 +112,15 @@ def main(cfg, start_ratio=0.0, end_ratio=1.0, specific = None):
         scene_data_list = scene_data_list[specific:specific + 1]
         logging.info(f"Specific scene {specific} selected for evaluation.")
     else:
-        random.shuffle(scene_data_list)
+        ################################
+        # Native ObjectNav: keep sorted scene order unless MSGNAV_SHUFFLE=1.
+        ################################
+        if os.environ.get("MSGNAV_SHUFFLE", "0") == "1":
+            random.shuffle(scene_data_list)
         scene_data_list = scene_data_list[
             int(start_ratio * num_scene) : int(end_ratio * num_scene)
         ]
+        ################################
     for scene_data_file in scene_data_list:
         with open(os.path.join(cfg.test_data_dir, scene_data_file), "r") as f:
             num_episode += len(json.load(f)["episodes"])
@@ -220,6 +225,13 @@ def main(cfg, start_ratio=0.0, end_ratio=1.0, specific = None):
             tsdf_bnds, scene_size = get_scene_bnds(scene.pathfinder, floor_height)
             num_step = int(math.sqrt(scene_size) * cfg.max_step_room_size_ratio)
             num_step = max(num_step, 50)
+            ################################
+            # Cap to unified Habitat-style action budget when configured.
+            ################################
+            max_ep_steps = int(getattr(cfg, "max_episode_steps", 0) or 0)
+            if max_ep_steps > 0:
+                num_step = min(num_step, max_ep_steps)
+            ################################
             tsdf_planner = TSDFPlanner(
                 vol_bnds=tsdf_bnds,
                 voxel_size=cfg.tsdf_grid_size,

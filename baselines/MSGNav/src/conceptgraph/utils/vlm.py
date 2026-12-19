@@ -100,15 +100,29 @@ Do not include any additional information in your response.
 system_prompt = system_prompt_only_top
 
 # Prefer env / const (MSGNav .env); never hardcode secrets or official-only defaults here.
-gpt_model = os.getenv("GPT_MODEL", "gpt-5.6-sol")
+################################
+# Native/local default: Ollama qwen3:8b. Endpoint still comes from env.
+################################
+gpt_model = os.getenv("GPT_MODEL", "qwen3:8b")
+################################
 
 
 def get_openai_client():
     client = OpenAI(
-        base_url=os.getenv("GPT_END_POINT", os.getenv("OPENAI_BASE_URL", "https://model8.run/v1")),
-        api_key=os.getenv("OPENAI_API_KEY", os.getenv("GPT_OPENAI_KEY", "")),
+        base_url=os.getenv("GPT_END_POINT", os.getenv("OPENAI_BASE_URL", "http://127.0.0.1:11434/v1")),
+        api_key=os.getenv("OPENAI_API_KEY", os.getenv("GPT_OPENAI_KEY", "ollama")),
     )
     return client
+
+
+################################
+# qwen3:8b is text-only; keep label text and drop image payloads.
+################################
+def _local_text_only() -> bool:
+    endpoint = os.getenv("GPT_END_POINT") or os.getenv("OPENAI_BASE_URL") or ""
+    flag = os.getenv("USE_LOCAL_OLLAMA", "").strip().lower()
+    return flag in ("1", "true", "yes") or "11434" in endpoint
+################################
 
 
 # Function to encode the image as base64
@@ -268,9 +282,14 @@ def get_obj_rel_from_image_gpt4v(client: OpenAI, image_path: str, label_list: li
 
     vlm_answer = []
     try:
-        response = client.chat.completions.create(
-            model=f"{gpt_model}",
-            messages=[
+        ################################
+        if _local_text_only():
+            rel_messages = [
+                {"role": "system", "content": system_prompt_only_top},
+                {"role": "user", "content": user_query},
+            ]
+        else:
+            rel_messages = [
                 {"role": "system", "content": system_prompt_only_top},
                 {
                     "role": "user",
@@ -284,7 +303,11 @@ def get_obj_rel_from_image_gpt4v(client: OpenAI, image_path: str, label_list: li
                     ],
                 },
                 {"role": "user", "content": user_query},
-            ],
+            ]
+        ################################
+        response = client.chat.completions.create(
+            model=f"{gpt_model}",
+            messages=rel_messages,
         )
 
         vlm_answer_str = response.choices[0].message.content
@@ -312,21 +335,29 @@ def get_obj_captions_from_image_gpt4v(
 
     user_query = f"Here is the list of labels for the annotations of the objects in the image: {label_list}. Please accurately caption the objects in the image."
 
-    messages = [
-        {"role": "system", "content": system_prompt_captions},
-        {
-            "role": "user",
-            "content": [
-                {
-                    "type": "image_url",
-                    "image_url": {
-                        "url": f"data:image/jpeg;base64,{base64_image}",
+    ################################
+    if _local_text_only():
+        messages = [
+            {"role": "system", "content": system_prompt_captions},
+            {"role": "user", "content": user_query},
+        ]
+    else:
+        messages = [
+            {"role": "system", "content": system_prompt_captions},
+            {
+                "role": "user",
+                "content": [
+                    {
+                        "type": "image_url",
+                        "image_url": {
+                            "url": f"data:image/jpeg;base64,{base64_image}",
+                        },
                     },
-                },
-            ],
-        },
-        {"role": "user", "content": user_query},
-    ]
+                ],
+            },
+            {"role": "user", "content": user_query},
+        ]
+    ################################
 
     vlm_answer_captions = []
     try:

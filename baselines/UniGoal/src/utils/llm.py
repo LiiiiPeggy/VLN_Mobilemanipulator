@@ -66,6 +66,28 @@ class LLM:
         client = _openai_client(self.api_key, self.base_url)
 
         def _do():
+            ################################
+            # Local qwen3:8b: disable thinking traces.
+            ################################
+            if "11434" in str(self.base_url):
+                import json, urllib.request
+                host = str(self.base_url).replace("/v1", "").rstrip("/")
+                payload = {
+                    "model": self.llm_model,
+                    "think": False,
+                    "stream": False,
+                    "messages": [{"role": "user", "content": prompt}],
+                }
+                req = urllib.request.Request(
+                    host + "/api/chat",
+                    data=json.dumps(payload).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=float(os.getenv("OPENAI_TIMEOUT", "180"))) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                text = ((data.get("message") or {}).get("content") or "")
+                return text.replace("<think>", "").replace("</think>", "").strip()
             chat_completion = client.chat.completions.create(
                 messages=[
                     {
@@ -75,7 +97,9 @@ class LLM:
                 ],
                 model=self.llm_model,
             )
-            return chat_completion.choices[0].message.content
+            text = chat_completion.choices[0].message.content or ""
+            return text.replace("<think>", "").replace("</think>", "").strip()
+            ################################
 
         return _call_with_retry(_do)
 
@@ -108,23 +132,53 @@ class VLM:
         client = _openai_client(self.api_key, self.base_url)
 
         def _do():
+            ################################
+            # qwen3:8b is text-only; drop image payloads unless OLLAMA_STRIP_IMAGES=0.
+            ################################
+            strip = os.getenv("OLLAMA_STRIP_IMAGES", "1").strip().lower() not in (
+                "0",
+                "false",
+                "no",
+            )
+            if "11434" in str(self.base_url):
+                import json, urllib.request
+                host = str(self.base_url).replace("/v1", "").rstrip("/")
+                payload = {
+                    "model": self.vlm_model,
+                    "think": False,
+                    "stream": False,
+                    "messages": [{"role": "user", "content": prompt}],
+                }
+                req = urllib.request.Request(
+                    host + "/api/chat",
+                    data=json.dumps(payload).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=float(os.getenv("OPENAI_TIMEOUT", "180"))) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                text = ((data.get("message") or {}).get("content") or "")
+                return text.replace("<think>", "").replace("</think>", "").strip()
+            content = [
+                {"type": "text", "text": prompt},
+                {
+                    "type": "image_url",
+                    "image_url": {
+                        "url": "data:image/jpeg;base64," + image_str
+                    },
+                },
+            ]
             chat_completion = client.chat.completions.create(
                 messages=[
                     {
                         'role': 'user',
-                        'content': [
-                            {"type": "text", "text": prompt},
-                            {
-                                "type": "image_url",
-                                "image_url": {
-                                    "url": "data:image/jpeg;base64," + image_str
-                                },
-                            },
-                        ]
+                        'content': content,
                     }
                 ],
                 model=self.vlm_model,
             )
-            return chat_completion.choices[0].message.content
+            text = chat_completion.choices[0].message.content or ""
+            return text.replace("<think>", "").replace("</think>", "").strip()
+            ################################
 
         return _call_with_retry(_do)

@@ -167,14 +167,23 @@ class SceneGraph():
         self.reason_visualization = ''
         self.is_navigation = is_navigation
         # ################################
-        # VLN adapt: model8 OpenAI-compat by default; set SGNAV_LLM_BACKEND=ollama for local
+        # VLN adapt: local Ollama qwen3:8b through OpenAI-compat /v1 by default.
         # ################################
         self.llm_backend = os.getenv("SGNAV_LLM_BACKEND", "openai").lower()
-        self.llm_base_url = os.getenv("OPENAI_BASE_URL", os.getenv("GPT_END_POINT", "https://model8.run/v1"))
+        self.llm_base_url = os.getenv(
+            "OPENAI_BASE_URL",
+            os.getenv("GPT_END_POINT", "http://127.0.0.1:11434/v1"),
+        )
         self.llm_api_key = os.getenv("OPENAI_API_KEY", os.getenv("GPT_OPENAI_KEY", "ollama"))
-        default_model = "gpt-5.6-luna" if self.llm_backend != "ollama" else "llama3.2-vision"
+        default_model = "qwen3:8b"
         self.llm_name = os.getenv("GPT_MODEL", default_model)
         self.vlm_name = os.getenv("GPT_VLM_MODEL", self.llm_name)
+        # qwen3:8b is text-only; drop image payloads unless OLLAMA_STRIP_IMAGES=0.
+        self.strip_images = os.getenv("OLLAMA_STRIP_IMAGES", "1").strip().lower() not in (
+            "0",
+            "false",
+            "no",
+        )
         self._openai_client = None
         # ################################
         self.seg_xyxy = None
@@ -849,11 +858,34 @@ Object pair(s):
             return response.message.content
 
         def _do():
+            ################################
+            # Prefer native Ollama /api/chat with think=false for qwen3:8b.
+            ################################
+            if "11434" in str(self.llm_base_url):
+                import json, urllib.request
+                host = self.llm_base_url.replace("/v1", "").rstrip("/")
+                payload = {
+                    "model": self.llm_name,
+                    "think": False,
+                    "stream": False,
+                    "messages": [{"role": "user", "content": prompt}],
+                }
+                req = urllib.request.Request(
+                    host + "/api/chat",
+                    data=json.dumps(payload).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=float(os.getenv("OPENAI_TIMEOUT", "180"))) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                text = ((data.get("message") or {}).get("content") or "")
+                return text.replace("<think>", "").replace("</think>", "").strip()
             chat_completion = self._get_openai_client().chat.completions.create(
                 messages=[{'role': 'user', 'content': prompt}],
                 model=self.llm_name,
             )
-            return chat_completion.choices[0].message.content
+            text = chat_completion.choices[0].message.content or ""
+            return text.replace("<think>", "").replace("</think>", "").strip()
 
         return self._openai_call_with_retry(_do, soft_default="")
 
@@ -886,20 +918,48 @@ Object pair(s):
             return response.message.content
 
         def _do():
+            ################################
+            # qwen3:8b cannot consume images; keep the text prompt only.
+            ################################
+            if self.strip_images:
+                content = prompt
+            else:
+                content = [
+                    {"type": "text", "text": prompt},
+                    {
+                        "type": "image_url",
+                        "image_url": {"url": "data:image/jpeg;base64," + image_str},
+                    },
+                ]
+            if "11434" in str(self.llm_base_url):
+                import json, urllib.request
+                host = self.llm_base_url.replace("/v1", "").rstrip("/")
+                user_content = content if isinstance(content, str) else prompt
+                payload = {
+                    "model": self.vlm_name,
+                    "think": False,
+                    "stream": False,
+                    "messages": [{"role": "user", "content": user_content}],
+                }
+                req = urllib.request.Request(
+                    host + "/api/chat",
+                    data=json.dumps(payload).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=float(os.getenv("OPENAI_TIMEOUT", "180"))) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                text = ((data.get("message") or {}).get("content") or "")
+                return text.replace("<think>", "").replace("</think>", "").strip()
             chat_completion = self._get_openai_client().chat.completions.create(
                 messages=[{
                     'role': 'user',
-                    'content': [
-                        {"type": "text", "text": prompt},
-                        {
-                            "type": "image_url",
-                            "image_url": {"url": "data:image/jpeg;base64," + image_str},
-                        },
-                    ],
+                    'content': content,
                 }],
                 model=self.vlm_name,
             )
-            return chat_completion.choices[0].message.content
+            text = chat_completion.choices[0].message.content or ""
+            return text.replace("<think>", "").replace("</think>", "").strip()
 
         return self._openai_call_with_retry(_do, soft_default="")
     # ################################

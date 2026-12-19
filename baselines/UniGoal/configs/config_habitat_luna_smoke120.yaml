@@ -65,7 +65,11 @@ turn_angle: 15
 num_sem_categories: 16
 map_size_cm: 3600
 map_resolution: 5
-llm_model: "gpt-5.6-luna"
-vlm_model: "gpt-5.6-luna"
-api_key: "ENV"
-base_url: "https://model8.run/v1"
+################################
+# Local Ollama qwen3:8b (runtime scripts inject gateway URL).
+################################
+llm_model: "qwen3:8b"
+vlm_model: "qwen3:8b"
+api_key: "ollama"
+base_url: "http://localhost:11434/v1"
+################################

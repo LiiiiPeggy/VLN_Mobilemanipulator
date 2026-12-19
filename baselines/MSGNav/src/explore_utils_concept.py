@@ -14,6 +14,17 @@ import ollama
 import re
 from src.utils import resize_image
 from src.const import *
+################################
+# Local Ollama qwen3:8b adapter
+from src.llm_local import (
+    call_ollama_chat,
+    chat_extra_kwargs,
+    clean_llm_text,
+    local_ollama_enabled,
+    retry_sleep_seconds,
+    strip_images_enabled,
+)
+################################
 
 # Use env-backed keys from const.py (never hardcode secrets here).
 END_POINT = Qwen_END_POINT if API_MODE == "qwen" else GPT_END_POINT
@@ -38,20 +49,26 @@ def get_ollama_response(sys_prompt, contents):
     #logging.info(message)
     a = time.time()
     try:
+        ################################
+        # Use local qwen3:8b instead of the upstream hardcoded gpt-oss:120b.
         response = ollama.chat(
-            model='gpt-oss:120b',
+            model=os.getenv("GPT_MODEL", os.getenv("OLLAMA_MODEL", "qwen3:8b")),
             messages=formated_content,
             options={
                 "temperature": 0.7,
-            }
+            },
+            think=False,
         )
+        ################################
         #logging.info(f"Raw Response: {response.message.content}")
         b = time.time()
         global times, all_time
         times += 1
         all_time += (b - a)
         #logging.info(f"Average time per response: {all_time / times:.2f} seconds")
-        return response.message.content
+        ################################
+        return clean_llm_text(response.message.content)
+        ################################
     except Exception as e:
         print("Error: ", e)
     return None
@@ -61,8 +78,11 @@ def format_content_llama_img(sys_prompt, contents):
     formated_content = []
     formated_content.append({"role": "system", "content": sys_prompt})
     
+    ################################
+    drop_images = strip_images_enabled()
+    ################################
     for c in contents:
-        if len(c) == 2:
+        if len(c) == 2 and not drop_images:
             formated_content.append(
                 {
                     "role": "user",
@@ -76,9 +96,12 @@ def format_content_llama_img(sys_prompt, contents):
 
 def format_content(contents):
     formated_content = []
+    ################################
+    drop_images = strip_images_enabled()
+    ################################
     for c in contents:
         formated_content.append({"type": "text", "text": c[0]})
-        if len(c) == 2:
+        if len(c) == 2 and not drop_images:
             formated_content.append(
                 {
                     "type": "image_url",
@@ -102,6 +125,8 @@ def call_openai_api(sys_prompt, contents) -> Optional[str]:
     while retry_count < max_tries:
         try:
             ################################
+            if local_ollama_enabled():
+                return call_ollama_chat(sys_prompt, contents, temperature=0.7, num_predict=1024)
             # Adapter: record token usage for cost probes
             _model = GPT_MODEL if API_MODE == "gpt" else QWEN_MODEL
             completion = client.chat.completions.create(
@@ -111,6 +136,7 @@ def call_openai_api(sys_prompt, contents) -> Optional[str]:
                 max_tokens=4096,
                 top_p=0.95,
                 presence_penalty=0,
+                **chat_extra_kwargs(),
             )
             try:
                 from src.api_usage import record_completion
@@ -118,7 +144,7 @@ def call_openai_api(sys_prompt, contents) -> Optional[str]:
             except Exception:
                 pass
             ################################
-            return completion.choices[0].message.content
+            return clean_llm_text(completion.choices[0].message.content)
         except openai.RateLimitError as e:
             print("Rate limit error, waiting for 60s")
             time.sleep(30)
@@ -136,7 +162,7 @@ def call_openai_api(sys_prompt, contents) -> Optional[str]:
             except Exception:
                 pass
             ################################
-            time.sleep(60)
+            time.sleep(retry_sleep_seconds())
             retry_count += 1
             continue
 
@@ -153,6 +179,8 @@ def call_openai_api_sg(sys_prompt, contents) -> Optional[str]:
     while retry_count < max_tries:
         try:
             ################################
+            if local_ollama_enabled():
+                return call_ollama_chat(sys_prompt, contents, temperature=0.7, num_predict=1024)
             # Adapter: record token usage for cost probes
             _model = GPT_MODEL if API_MODE == "gpt" else os.getenv(
                 "QWEN_SG_MODEL", "qwen3-235b-a22b-instruct-2507"
@@ -164,6 +192,7 @@ def call_openai_api_sg(sys_prompt, contents) -> Optional[str]:
                 max_tokens=4096,
                 top_p=0.95,
                 presence_penalty=0,
+                **chat_extra_kwargs(),
             )
             try:
                 from src.api_usage import record_completion
@@ -171,7 +200,7 @@ def call_openai_api_sg(sys_prompt, contents) -> Optional[str]:
             except Exception:
                 pass
             ################################
-            return completion.choices[0].message.content
+            return clean_llm_text(completion.choices[0].message.content)
         except openai.RateLimitError as e:
             print("Rate limit error, waiting for 60s")
             time.sleep(30)
@@ -179,7 +208,9 @@ def call_openai_api_sg(sys_prompt, contents) -> Optional[str]:
             continue
         except Exception as e:
             print("Error: ", e)
-            time.sleep(60)
+            ################################
+            time.sleep(retry_sleep_seconds())
+            ################################
             retry_count += 1
             continue
 

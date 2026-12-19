@@ -33,6 +33,21 @@ sleep 2
 
 export HF_HOME=/shared/cache/huggingface
 export TRANSFORMERS_CACHE=/shared/cache/huggingface
+################################
+# Local Ollama qwen3:8b via host gateway (ApexNav container is bridge-networked).
+################################
+GW="$(python - <<'PY'
+import socket, struct
+with open("/proc/net/route") as f:
+    for line in f.readlines()[1:]:
+        fields = line.split()
+        if fields[1] == "00000000":
+            print(socket.inet_ntoa(struct.pack("<L", int(fields[2], 16))))
+            break
+PY
+)"
+export OLLAMA_HOST="${OLLAMA_HOST:-http://${GW}:11434}"
+################################
 export TORCH_HOME=/shared/cache/torch
 
 nohup python -u -m vlm.detector.grounding_dino --port 12181 > "$VLM_LOG/gdino_12181.log" 2>&1 &
