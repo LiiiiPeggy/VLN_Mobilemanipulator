@@ -1,0 +1,13 @@
+{
+  "recorded_sha256": "26949db88c33201e623f49f301e2c1943dcad9d7cea82facb8257f3e578b9d29",
+  "current_sha256": "2c6874a2d1a75bbb095a24836d76d4981ddb1cb5fcc62c27b9942ad75ffd3461",
+  "sha_equal": false,
+  "list_n": 600,
+  "habitat_content_n": 600,
+  "match_scene_cat_start_rot": 600,
+  "list_only": 0,
+  "habitat_only": 0,
+  "habitat_goals": 1168,
+  "habitat_view_points": 290219,
+  "note": "SHA differs, but Habitat content matches current list 600/600 on scene+category+start pose. Difference is serialization/metadata, not task identity. VLFM reuse remains valid if its run used this Habitat content set."
+}

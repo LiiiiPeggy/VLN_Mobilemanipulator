@@ -1,0 +1,332 @@
+{
+  "sha256": "743acd34151be004539537f4bc861fc883b838d67c4c1c41a38cb060ad2adc7f",
+  "n": 400,
+  "invalid": [
+    {
+      "id": "small_bowl_054",
+      "category": "bowl",
+      "start_position": [
+        -5.14634,
+        1.32964,
+        -2.67933
+      ],
+      "start_source": "objectnav_v2_start",
+      "start_source_episode_id": "3",
+      "floor_id": 10,
+      "n_view_points": 48,
+      "first_vp_iou": 0.0
+    },
+    {
+      "id": "small_bottle_003",
+      "category": "bottle",
+      "start_position": [
+        -2.64478,
+        -4.28387,
+        -2.4088
+      ],
+      "start_source": "objectnav_v2_start",
+      "start_source_episode_id": "5",
+      "floor_id": 8,
+      "n_view_points": 48,
+      "first_vp_iou": 0.0
+    },
+    {
+      "id": "small_bottle_008",
+      "category": "bottle",
+      "start_position": [
+        -2.39586,
+        -4.27036,
+        -0.49762
+      ],
+      "start_source": "objectnav_v2_start",
+      "start_source_episode_id": "5",
+      "floor_id": 14,
+      "n_view_points": 48,
+      "first_vp_iou": 0.0
+    },
+    {
+      "id": "small_bottle_042",
+      "category": "bottle",
+      "start_position": [
+        -3.40735,
+        -4.27036,
+        -4.63089
+      ],
+      "start_source": "objectnav_v2_start",
+      "start_source_episode_id": "1",
+      "floor_id": 16,
+      "n_view_points": 48,
+      "first_vp_iou": 0.0
+    },
+    {
+      "id": "small_bottle_074",
+      "category": "bottle",
+      "start_position": [
+        0.75961,
+        -4.09177,
+        -2.96806
+      ],
+      "start_source": "objectnav_v2_start",
+      "start_source_episode_id": "2",
+      "floor_id": 8,
+      "n_view_points": 48,
+      "first_vp_iou": 0.0
+    }
+  ],
+  "official_7mx_n": 28,
+  "official_7mx_starts": [
+    {
+      "episode_id": "5",
+      "category": "chair",
+      "start_position": [
+        -2.39586,
+        -4.27036,
+        -0.49762
+      ]
+    },
+    {
+      "episode_id": "4",
+      "category": "sofa",
+      "start_position": [
+        -0.23339,
+        -2.12036,
+        -3.03961
+      ]
+    },
+    {
+      "episode_id": "4",
+      "category": "bed",
+      "start_position": [
+        -4.21239,
+        1.32964,
+        -4.94078
+      ]
+    },
+    {
+      "episode_id": "4",
+      "category": "chair",
+      "start_position": [
+        -2.55014,
+        4.52964,
+        -1.95773
+      ]
+    },
+    {
+      "episode_id": "3",
+      "category": "sofa",
+      "start_position": [
+        -2.57088,
+        -2.12036,
+        -5.20982
+      ]
+    },
+    {
+      "episode_id": "2",
+      "category": "plant",
+      "start_position": [
+        0.75961,
+        -4.09177,
+        -2.96806
+      ]
+    },
+    {
+      "episode_id": "1",
+      "category": "toilet",
+      "start_position": [
+        3.51382,
+        1.32964,
+        -0.71575
+      ]
+    },
+    {
+      "episode_id": "2",
+      "category": "sofa",
+      "start_position": [
+        0.10663,
+        -2.15297,
+        0.62359
+      ]
+    },
+    {
+      "episode_id": "2",
+      "category": "toilet",
+      "start_position": [
+        3.28117,
+        1.32964,
+        -0.99785
+      ]
+    },
+    {
+      "episode_id": "3",
+      "category": "chair",
+      "start_position": [
+        -5.14634,
+        1.32964,
+        -2.67933
+      ]
+    },
+    {
+      "episode_id": "1",
+      "category": "chair",
+      "start_position": [
+        -0.85913,
+        4.52964,
+        -1.96765
+      ]
+    },
+    {
+      "episode_id": "2",
+      "category": "bed",
+      "start_position": [
+        -3.44229,
+        1.32964,
+        -5.14747
+      ]
+    },
+    {
+      "episode_id": "5",
+      "category": "sofa",
+      "start_position": [
+        -2.64478,
+        -4.28387,
+        -2.4088
+      ]
+    },
+    {
+      "episode_id": "1",
+      "category": "bed",
+      "start_position": [
+        -3.93418,
+        1.32964,
+        -5.2355
+      ]
+    },
+    {
+      "episode_id": "4",
+      "category": "plant",
+      "start_position": [
+        2.79494,
+        1.32964,
+        -3.44854
+      ]
+    },
+    {
+      "episode_id": "0",
+      "category": "bed",
+      "start_position": [
+        -4.5038,
+        1.32964,
+        -4.52845
+      ]
+    },
+    {
+      "episode_id": "3",
+      "category": "bed",
+      "start_position": [
+        -3.47522,
+        4.52964,
+        -3.94318
+      ]
+    },
+    {
+      "episode_id": "0",
+      "category": "chair",
+      "start_position": [
+        -3.21463,
+        4.52964,
+        -3.94714
+      ]
+    },
+    {
+      "episode_id": "0",
+      "category": "sofa",
+      "start_position": [
+        0.64883,
+        -2.17036,
+        -1.43842
+      ]
+    },
+    {
+      "episode_id": "4",
+      "category": "toilet",
+      "start_position": [
+        -3.64227,
+        1.32964,
+        -2.12196
+      ]
+    },
+    {
+      "episode_id": "5",
+      "category": "plant",
+      "start_position": [
+        -1.82675,
+        1.32964,
+        -3.78944
+      ]
+    },
+    {
+      "episode_id": "3",
+      "category": "toilet",
+      "start_position": [
+        4.78137,
+        1.32964,
+        -1.64515
+      ]
+    },
+    {
+      "episode_id": "2",
+      "category": "chair",
+      "start_position": [
+        1.85099,
+        1.34554,
+        -2.93477
+      ]
+    },
+    {
+      "episode_id": "3",
+      "category": "plant",
+      "start_position": [
+        -4.48906,
+        1.32964,
+        -2.0169
+      ]
+    },
+    {
+      "episode_id": "0",
+      "category": "toilet",
+      "start_position": [
+        -3.69338,
+        1.32964,
+        -2.40542
+      ]
+    },
+    {
+      "episode_id": "1",
+      "category": "sofa",
+      "start_position": [
+        -3.40735,
+        -4.27036,
+        -4.63089
+      ]
+    },
+    {
+      "episode_id": "0",
+      "category": "plant",
+      "start_position": [
+        -1.6927,
+        1.32964,
+        -3.43636
+      ]
+    },
+    {
+      "episode_id": "1",
+      "category": "plant",
+      "start_position": [
+        2.79214,
+        1.32964,
+        -2.04475
+      ]
+    }
+  ],
+  "note": "5 invalid starts are official ObjectNav-v2 starts that failed current cylinder navigability. Replacement and IoU still need Habitat checks after the host sim lock is free. View-point IoU in the list is currently 0.0 even on some invalid records, so IoU is not yet a freeze criterion."
+}

@@ -1,0 +1,65 @@
+{
+  "apexnav": {
+    "run": "/media/ubuntu/D/VLN_shared/runs/ApexNav/native_small_qwen3vl_20261220_061228",
+    "episodes": [
+      {
+        "category": "bottle",
+        "scene": "4ok3usBNeis",
+        "result": "success",
+        "dtg": 0.1842,
+        "note": "Confirmed and stopped within 0.2 m."
+      },
+      {
+        "category": "bowl",
+        "scene": "5cdEh9F2hJL",
+        "result": "infeasible",
+        "dtg": 8.2304,
+        "note": "failure_check.py: target not on the same floor as the start. This is a floor/feasibility label, not a detector miss by itself."
+      },
+      {
+        "category": "remote",
+        "scene": "6s7QHgap2fW",
+        "result": "[no frontier] false negative",
+        "dtg": 11.4621,
+        "note": "No remaining frontier, and the agent had previously passed near the goal without confirming."
+      },
+      {
+        "category": "cup",
+        "scene": "CrMo8WxCyVb",
+        "result": "[stepout] false negative",
+        "dtg": 8.6493,
+        "note": "500-step budget exhausted after previously passing near the goal without STOP confirmation."
+      }
+    ]
+  },
+  "msgnav": {
+    "run": "/media/ubuntu/D/VLN_shared/runs/MSGNav/native_small_pilot_20261220_045617",
+    "protocol": "native MSGNav, not unified cylinder table",
+    "episodes": [
+      {
+        "category": "bottle",
+        "dtg": 0.8466,
+        "vlm": "[no]",
+        "note": "Geodesic already 0.85 m, below 1 m but above 0.2 m success; VLM refused confirmation. Mix of approach gap and confirmation failure."
+      },
+      {
+        "category": "bowl",
+        "dtg": 6.6322,
+        "vlm": "[yes]",
+        "note": "VLM confirmed a detected instance, but geodesic to the evaluation viewpoint is 6.63 m. Wrong confirmation / wrong instance, not a crash."
+      },
+      {
+        "category": "remote",
+        "dtg": 6.0473,
+        "vlm": null,
+        "note": "No frontier left; VLM returned \"No Frontier is available.\" Parser marked query failure. Target not confirmed."
+      },
+      {
+        "category": "cup",
+        "dtg": 2.1401,
+        "vlm": "[yes]",
+        "note": "VLM yes after 2 queries, but geodesic 2.14 m. Confirmation at the wrong place or incomplete approach."
+      }
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "list": "adapters/habitat_rangercr10/evaluation/lists/objectnav_native_hm3dv2_small400_v3.json",
+  "sha256": "7106ff567fcb840c032c4d841921a80db5e6e34fde01060debe504148bd21cd7",
+  "n": 400,
+  "per_category": {
+    "bottle": {"n": 100, "ok": 100, "n_scenes": 13, "n_instances": 74},
+    "bowl": {"n": 100, "ok": 100, "n_scenes": 14, "n_instances": 40},
+    "cup": {"n": 100, "ok": 100, "n_scenes": 7, "n_instances": 17},
+    "remote": {"n": 100, "ok": 100, "n_scenes": 6, "n_instances": 16}
+  },
+  "habitat_content": "/media/ubuntu/D/VLN_shared/datasets/objectnav/hm3d/v2_native_small400_v3",
+  "category_to_task_category_id": {"bottle": 0, "bowl": 1, "cup": 2, "remote": 3},
+  "checks": {
+    "start_navigable": 400,
+    "min_geodesic_m": 2.0045,
+    "visible_viewpoint": 400,
+    "min_visible_pixels": 224,
+    "camera": "640x480, HFOV 79, height 0.88, pitch 0"
+  },
+  "repairs": [
+    "Replaced 5 non-navigable starts in 7MXmsvcQjpJ.",
+    "Corrected viewpoint yaw so the unified camera faces the object.",
+    "Resampled starts whose geodesic distance to a viewpoint was below 2 m.",
+    "Rebuilt 12 cup and 5 bowl episodes onto floors where same-class objects are visible.",
+    "Replaced 3 bottle episodes from wcojb4TFT35 because the only bottle instance was never visible."
+  ],
+  "note": "Detector and Qwen outputs were not used to select or replace tasks."
+}

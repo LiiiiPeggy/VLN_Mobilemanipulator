@@ -1,0 +1,118 @@
+{
+  "run": "/media/ubuntu/D/VLN_shared/runs/ApexNav/native_large600_qwen3vl_20261220_apex_native_qwen3vl_fix",
+  "completed": 600,
+  "sr": 67.33,
+  "spl": 34.07,
+  "soft_spl": 37.7,
+  "dtg": 1.8201,
+  "result_counts": {
+    "false positive": 122,
+    "success": 404,
+    "stepout feasible": 36,
+    "[stepout] false negative": 18,
+    "no frontier": 7,
+    "stucking": 8,
+    "[stucking] false negative": 4,
+    "infeasible": 1
+  },
+  "mean_steps": 175.905,
+  "n_500": 56,
+  "max_left_streak": 18,
+  "left_streak_ge_30": 0,
+  "visual_confirm_false": 601,
+  "visual_confirm_true": 0,
+  "reach_confirm_look": 0,
+  "approach_blacklist": 0,
+  "wall_s": 32441,
+  "per_category": {
+    "chair": {
+      "success": 80,
+      "n": 100,
+      "false positive": 10,
+      "[stepout] false negative": 1,
+      "no frontier": 2,
+      "stepout feasible": 5,
+      "stucking": 2
+    },
+    "bed": {
+      "success": 83,
+      "n": 100,
+      "false positive": 16,
+      "stepout feasible": 1
+    },
+    "couch": {
+      "success": 76,
+      "n": 99,
+      "false positive": 14,
+      "[stucking] false negative": 3,
+      "[stepout] false negative": 2,
+      "stepout feasible": 4
+    },
+    "toilet": {
+      "false positive": 46,
+      "n": 100,
+      "success": 52,
+      "stepout feasible": 2
+    },
+    "tv": {
+      "success": 51,
+      "n": 100,
+      "false positive": 23,
+      "[stepout] false negative": 8,
+      "stepout feasible": 16,
+      "no frontier": 1,
+      "stucking": 1
+    },
+    "potted plant": {
+      "success": 62,
+      "n": 100,
+      "false positive": 13,
+      "no frontier": 4,
+      "stucking": 5,
+      "stepout feasible": 8,
+      "[stepout] false negative": 7,
+      "[stucking] false negative": 1
+    },
+    "infeasible": {
+      "infeasible": 1,
+      "n": 1
+    }
+  },
+  "per_category_sr": {
+    "chair": {
+      "success": 80,
+      "n": 100,
+      "sr": 80.0
+    },
+    "bed": {
+      "success": 83,
+      "n": 100,
+      "sr": 83.0
+    },
+    "couch": {
+      "success": 76,
+      "n": 99,
+      "sr": 76.77
+    },
+    "toilet": {
+      "success": 52,
+      "n": 100,
+      "sr": 52.0
+    },
+    "tv": {
+      "success": 51,
+      "n": 100,
+      "sr": 51.0
+    },
+    "potted plant": {
+      "success": 62,
+      "n": 100,
+      "sr": 62.0
+    },
+    "infeasible": {
+      "success": 0,
+      "n": 1,
+      "sr": 0.0
+    }
+  }
+}
